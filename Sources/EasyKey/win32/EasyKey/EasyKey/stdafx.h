@@ -72,6 +72,9 @@ extern bool isGameApp(const string& exe);
 extern void setGameApp(const string& exe, const bool& on, HWND candidateHwnd = NULL);
 extern const vector<string>& getGameApps();
 extern void exitGameChat();
+//apps EasyKey stays out of (password managers by default): keys reach them untouched
+extern bool isExcludedApp(const string& exe);
+extern void setExcludedApp(const string& exe, const bool& on);
 extern void checkHooks();
 extern bool isPasswordFieldActive();
 extern void invalidatePasswordFieldCache();

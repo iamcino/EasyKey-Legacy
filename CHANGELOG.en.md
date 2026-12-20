@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### New
+
+- Turn off typing per app: tray menu › **Turn off typing in (app name)**. In that app keys go straight through, as in a password field. KeePass, KeePassXC, Bitwarden and 1Password are off from the start, so a master password typed in them no longer gets marks.
+
 ### Fixed
 
 - The Glass tray icon no longer has bright specks inside its border at the four corners: the light edge is now the outermost ring of pixels alone, fading along the rounded corners, instead of also lighting the second ring of pixels in each corner.

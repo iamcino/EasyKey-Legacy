@@ -4,6 +4,10 @@
 
 ## Chưa phát hành
 
+### Tính năng mới
+
+- Tắt bộ gõ trong từng ứng dụng: menu khay › **Tắt bộ gõ trong (tên ứng dụng)**. Trong ứng dụng đó phím đi thẳng vào như trong ô mật khẩu. KeePass, KeePassXC, Bitwarden và 1Password được tắt sẵn, nên mật khẩu chính gõ trong chúng không còn bị bỏ dấu.
+
 ### Sửa lỗi
 
 - Biểu tượng khay kiểu Glass không còn đốm sáng ở bốn góc bên trong viền: viền sáng nay chỉ là một đường điểm ảnh ngoài cùng, mờ dần theo góc bo, thay vì sáng cả lớp điểm ảnh thứ hai ở mỗi góc.

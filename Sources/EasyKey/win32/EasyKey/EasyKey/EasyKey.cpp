@@ -22,6 +22,7 @@ See LICENSE and NOTICE.
 #include "../../../app-core/PasswordState.h"
 #include "../../../app-core/ExeName.h"
 #include "../../../app-core/DefaultGames.h"
+#include "../../../app-core/ExcludedApps.h"
 #include "../../../app-core/AppProfileState.h"
 #include "../../../app-core/PacketDelivery.h"
 #include "../../../app-core/ImeGate.h"
@@ -202,6 +203,13 @@ void syncEngineConfig() {
 //app-core/GameModeState (this layer keeps the HWND mapping and the side effects)
 static vector<string> _gameApps;
 static vector<string> _disabledDefaultGames;
+
+//apps EasyKey stays out of (password managers by default, see app-core/ExcludedApps):
+//while one is in front, every key reaches it untouched, as in a password field.
+//Set when a foreground window is committed and read by the hook; both run on the hook thread
+static vector<string> _excludedApps;
+static vector<string> _disabledDefaultExcludedApps;
+static std::atomic<bool> _foregroundExcluded{ false };
 
 //newline-separated exe names, same bytes gameApps has always used
 static void loadExeNameList(LPCTSTR key, vector<string>& out) {
@@ -509,6 +517,9 @@ void EasyKeyInit() {
 	//No such value means every built-in is on.
 	loadExeNameList(_T("gameApps"), _gameApps);
 	loadExeNameList(_T("disabledDefaultGames"), _disabledDefaultGames);
+	//apps EasyKey stays out of, same shape: names the user added, and built-ins switched off
+	loadExeNameList(_T("excludedApps"), _excludedApps);
+	loadExeNameList(_T("disabledDefaultExcludedApps"), _disabledDefaultExcludedApps);
 
 	//init hook
 #ifdef EASYKEY_TEST_RIG
@@ -1198,6 +1209,45 @@ static void stopPasswordProbeWorker() {
 		CloseHandle(_probeStopEvent);
 		_probeStopEvent = NULL;
 	}
+}
+
+bool isExcludedApp(const string& exe) {
+	return isExcludedApp(exe, _excludedApps, _disabledDefaultExcludedApps);
+}
+
+void setExcludedApp(const string& exe, const bool& on) {
+	if (exe.empty() || exe.length() > MAX_PATH)
+		return;
+	for (char ch : exe) {
+		if ((unsigned char)ch < 32 || (unsigned char)ch == 127)
+			return;
+	}
+	auto drop = [&](vector<string>& list) {
+		list.erase(std::remove_if(list.begin(), list.end(), [&](const string& item) {
+			return isSameExe(item, exe);
+		}), list.end());
+	};
+	const char* canonicalDefault = defaultExcludedCanonicalName(exe);
+	if (canonicalDefault) {
+		drop(_disabledDefaultExcludedApps);
+		if (!on)
+			_disabledDefaultExcludedApps.push_back(canonicalDefault);
+		saveExeNameList(_T("disabledDefaultExcludedApps"), _disabledDefaultExcludedApps);
+		//a saved copy would still count, so switching a built-in off drops it
+		if (!on) {
+			drop(_excludedApps);
+			saveExeNameList(_T("excludedApps"), _excludedApps);
+		}
+	} else {
+		drop(_excludedApps);
+		if (on)
+			_excludedApps.push_back(exe);
+		saveExeNameList(_T("excludedApps"), _excludedApps);
+	}
+	//the app in front may be the one just changed
+	HWND fg = GetForegroundWindow();
+	if (fg)
+		_foregroundExcluded.store(isExcludedApp(exeNameOfWindow(fg)), std::memory_order_release);
 }
 
 static void resetTypingSessionOnHookThread() {
@@ -2520,6 +2570,7 @@ static void commitForegroundWindow(HWND hwnd, bool fromHook) {
 	if (decision == AppProfileState::Decision::AlreadyCommitted) {
 		// Already active foreground window, keep active typing session completely intact!
 	} else if (decision == AppProfileState::Decision::CommitGame) {
+		_foregroundExcluded.store(isExcludedApp(exe), std::memory_order_release);
 		updateForegroundCandidateCache(root);
 		// CommitGame already means the exe is a saved game. Bind it and enter
 		// combat whether or not the lobby filter accepts the window. Session
@@ -2534,6 +2585,7 @@ static void commitForegroundWindow(HWND hwnd, bool fromHook) {
 			PostMessage(s_rawInputWindow, WM_DEFERRED_FOREGROUND, (WPARAM)hwnd, 0);
 		}
 	} else if (decision == AppProfileState::Decision::CommitApp) {
+		_foregroundExcluded.store(isExcludedApp(exe), std::memory_order_release);
 		startNewSession();
 		vStartSentence();
 		EasyKeyHelper::setLastStableApp(exe, false);
@@ -2715,6 +2767,17 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	}
 
 	bool passwordRaw = isPasswordRawActiveOnHookThread(nowTick);
+	//an app EasyKey stays out of: keys pass raw, as in a password field. Entering
+	//one drops the word in progress, so nothing typed there is carried out of it
+	bool excludedRaw = _foregroundExcluded.load(std::memory_order_acquire);
+	static bool s_wasExcludedRaw = false;
+	if (excludedRaw != s_wasExcludedRaw) {
+		s_wasExcludedRaw = excludedRaw;
+		if (excludedRaw)
+			resetTypingSessionOnHookThread();
+		if (vDebugKeyLog)
+			writeDebugLine(excludedRaw ? "keys pass raw: excluded app" : "keys back to the engine (excluded app left)");
+	}
 	flushHeld(pollHeldKeys(nowTick));
 #ifdef EASYKEY_HOOK_PROFILE
 	hookProfile.mark(1);
@@ -2727,7 +2790,7 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	//injected keys stamped EASYKEY_RIG_MARKER, HeldKeyAdmit.h). Combat game mode never holds.
 	//The injected bit and dwExtraInfo are the entry copies. A replay left in
 	//the global slot must not change this decision.
-	if (!isReplay && heldKeyAdmissible(postFlush.admitInjected, postFlush.admitExtra, s_rigAdmitInjected)
+	if (!isReplay && !excludedRaw && heldKeyAdmissible(postFlush.admitInjected, postFlush.admitExtra, s_rigAdmitInjected)
 		&& (!_game.inGame || _game.chatOpen)) {
 		HeldKey held;
 		held.vkCode = postFlush.heldVk;
@@ -2760,7 +2823,7 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 			sprintf_s(line, "keys back to the engine (password state=%d)", pwState);
 		writeDebugLine(line);
 	}
-	if (passwordRaw) {
+	if (passwordRaw || excludedRaw) {
 		if (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN)
 			_inputBypassedEngine = true;
 		return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);

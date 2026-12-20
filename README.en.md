@@ -119,6 +119,8 @@ If the game runs as administrator, EasyKey shows **Admin required**. Turn on **R
 
 **Remember Vietnamese/English per app** is on by default (Advanced › Apps). When you switch windows, EasyKey restores the mode saved for that exe, including Microsoft Store apps hosted in `ApplicationFrameHost.exe`. **Remember the encoding per app** is on by default too. Game mode does not overwrite this memory.
 
+**Turn off typing in an app**: tray menu › **Turn off typing in (app name)**, for the app you just used. In that app every key goes straight through, with no marks and no shortcuts, as in a password field. Click again to turn it back on. KeePass, KeePassXC, Bitwarden and 1Password are off from the start; clear the check on that row to type Vietnamese in them.
+
 **Auto-raw in password fields** is on by default (Advanced › Typing). In a password field, EasyKey adds no marks and expands no shortcuts. A Windows `Edit` control with the password style is recognized at once. A web field is recognized through UI Automation or MSAA when the field reports that it is a password. EasyKey does not read the field. During the short wait for that first answer, keys stay raw.
 
 In Chrome, Edge, and Brave, EasyKey selects the last character before deleting it in the address bar and the browser's other fields, so letters are not doubled. Inside web pages it only sends ordinary backspaces.

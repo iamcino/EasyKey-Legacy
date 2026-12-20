@@ -119,6 +119,8 @@ Game chạy quyền Admin thì EasyKey báo **Cần quyền Admin**. Bật **Ch�
 
 **Nhớ chế độ Việt/Anh theo từng ứng dụng** bật mặc định (Nâng cao › Ứng dụng). Đổi cửa sổ là EasyKey lấy lại chế độ đã lưu của file exe đó, kể cả ứng dụng Microsoft Store nằm trong `ApplicationFrameHost.exe`. **Nhớ bảng mã theo từng ứng dụng** cũng bật mặc định. Chế độ game không ghi đè phần nhớ này.
 
+**Tắt bộ gõ trong một ứng dụng**: menu khay › **Tắt bộ gõ trong (tên ứng dụng)**, áp cho ứng dụng bạn vừa dùng. Trong ứng dụng đó mọi phím đi thẳng vào, không bỏ dấu, không gõ tắt, như trong ô mật khẩu. Bấm lần nữa để bật lại. KeePass, KeePassXC, Bitwarden và 1Password được tắt sẵn; bỏ dấu tích ở dòng đó nếu bạn muốn gõ tiếng Việt trong chúng.
+
 **Tự động gõ thô trong ô mật khẩu** bật mặc định (Nâng cao › Gõ). Trong ô mật khẩu, EasyKey không bỏ dấu và không bung gõ tắt. Ô `Edit` của Windows có cờ mật khẩu được nhận ra ngay. Ô web được nhận qua UI Automation hoặc MSAA nếu ô đó báo là ô mật khẩu. EasyKey không đọc chữ trong ô. Trong khoảng chờ rất ngắn của lần hỏi đầu, phím được giữ thô.
 
 Chrome, Edge và Brave: ở thanh địa chỉ và các ô khác của trình duyệt, EasyKey chọn ký tự cuối trước khi xoá, để không bị lặp chữ. Trong trang web, EasyKey chỉ xoá lùi như bình thường.
