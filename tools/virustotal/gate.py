@@ -144,6 +144,11 @@ def main(argv=None):
     if errors:
         for problem in errors:
             print("vt-gate: FAIL: " + problem)
+        if payload is not None:
+            _name, _entry = _exe_entry(payload.get("results") or {})
+            if isinstance(_entry, dict):
+                for fe in _entry.get("flagged_engines") or []:
+                    print("vt-gate: FLAGGED " + str(fe.get("engine")) + " " + str(fe.get("category")) + " " + str(fe.get("result")))
         return 1
 
     print("vt-gate: PASS malicious=0")
