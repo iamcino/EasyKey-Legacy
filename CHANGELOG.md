@@ -4,6 +4,10 @@
 
 ## Chưa phát hành
 
+### Sửa lỗi
+
+- Biểu tượng khay kiểu Glass không còn đốm sáng ở bốn góc bên trong viền: viền sáng nay chỉ là một đường điểm ảnh ngoài cùng, mờ dần theo góc bo, thay vì sáng cả lớp điểm ảnh thứ hai ở mỗi góc.
+
 ## 1.6.0 - 2026-12-20
 
 ### Tính năng mới

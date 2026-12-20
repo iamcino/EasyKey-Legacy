@@ -203,12 +203,19 @@ void shadeTrayGlass(const int& size, const int& letters, const TrayGlyphColors& 
 					float shine = 1 - down / shineEnd;
 					c = mixRgb(c, white, shineStrength * shine * shine);
 				}
-				//the light edge: the outermost pixels of the tile, brightest at the top left
-				bool edge = t < 255 || at(tile, x - 1, y) < 255 || at(tile, x + 1, y) < 255 ||
-					at(tile, x, y - 1) < 255 || at(tile, x, y + 1) < 255;
-				if (edge) {
+				//the light edge: the outermost pixels of the tile, brightest at the top left. How much a pixel
+				//is edge follows the least covered of it and its neighbours: a pixel beside empty space is all
+				//edge, one beside a half-covered pixel of a rounded corner only a little. A plain yes or no lit
+				//the second ring of pixels inside each corner as fully as the rim, a bright spot in every corner
+				int least = t;
+				for (int n : { at(tile, x - 1, y), at(tile, x + 1, y), at(tile, x, y - 1), at(tile, x, y + 1) })
+					if (n < least)
+						least = n;
+				float edge = 1 - least / 255.0f;
+				edge *= edge;
+				if (edge > 0) {
 					float d = (x + y) / (2.0f * (size - 1));
-					c = mixRgb(c, white, rimStart + (rimEnd - rimStart) * d);
+					c = mixRgb(c, white, (rimStart + (rimEnd - rimStart) * d) * edge);
 				}
 				return c;
 			};
