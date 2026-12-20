@@ -7,6 +7,7 @@
 ### Sửa lỗi
 
 - Biểu tượng khay kiểu Glass không còn đốm sáng ở bốn góc bên trong viền: viền sáng nay chỉ là một đường điểm ảnh ngoài cùng, mờ dần theo góc bo, thay vì sáng cả lớp điểm ảnh thứ hai ở mỗi góc.
+- Chữ E trên biểu tượng khay (chế độ tiếng Anh) nét dày hơn, ngang với chữ V, ở cỡ 24 px trở lên (màn hình 150% trở lên); ở 16 và 20 px giữ nguyên vì không còn chỗ cho nét dày hơn mà vẫn hở giữa các gạch.
 
 ## 1.6.0 - 2026-12-20
 

@@ -7,6 +7,7 @@
 ### Fixed
 
 - The Glass tray icon no longer has bright specks inside its border at the four corners: the light edge is now the outermost ring of pixels alone, fading along the rounded corners, instead of also lighting the second ring of pixels in each corner.
+- The tray icon's E (English mode) now has heavier strokes, as heavy as the V, at 24 px and up (150% scaling and up); at 16 and 20 px it is unchanged, since there is no room for a heavier stroke that still leaves gaps between the bars.
 
 ## 1.6.0 - 2026-12-20
 

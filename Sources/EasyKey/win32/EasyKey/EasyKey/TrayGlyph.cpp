@@ -71,17 +71,22 @@ void drawTrayGlyph(const int& size, const int& letters,
 	if (ring < 2)
 		ring = 2;
 
-	//E: three bars and two gaps of about one stroke each, and its middle bar has to land on whole pixels too
+	//E: three bars on whole pixels, as heavy as the V beside it: a stroke of about the V's, and gaps of at
+	//least half a stroke, the E growing a little taller where that needs it. Bars a fifth of its height,
+	//as before, read thin next to the V from 24 px up
 	int height = (int)floorf(capHeight * 0.5f + 0.5f);
-	int stroke = (int)floorf(height / 5.0f + 0.5f);
+	int stroke = (int)floorf(capHeight * 0.13f + 0.5f);
 	if (stroke < 1)
 		stroke = 1;
 	else if (stroke < 2 && height >= 7)
 		stroke = 2;
 	if ((height - stroke) % 2)
 		height++;
+	int gap = (stroke + 1) / 2;
+	while (height - 3 * stroke < 2 * gap)
+		height += 2;
 	int top = tileTop + (capHeight - height) / 2;
-	int eWidth = (int)floorf(height * 0.7f + 0.5f);
+	int eWidth = (int)floorf(height * 0.72f + 0.5f);
 	int eLeft = inset + (side - eWidth + 1) / 2; //half a pixel right: the stem makes E heavy on the left
 
 	//V: two strokes with round ends meeting at the foot, like the app icon, as wide as it is tall
