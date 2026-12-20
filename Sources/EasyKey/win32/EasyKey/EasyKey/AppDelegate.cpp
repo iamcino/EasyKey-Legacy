@@ -32,8 +32,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"Glass dễ đọc hơn, biểu tượng khay kính mờ, chế độ Anh-Việt là chữ V trên khối rỗng, nút cập nhật cài đúng bản vừa tìm thấy."
-#define WHATS_NEW_EN L"Glass is easier to read, a frosted tray icon, Mixed mode is a V on a hollow tile, and the update button installs the version it found."
+#define WHATS_NEW_VI L"Khi chưa xác định được ô nhập có phải là ô mật khẩu hay không, EasyKey giữ nguyên phím gõ. Giao diện Glass tối có đường phân cách rõ hơn."
+#define WHATS_NEW_EN L"EasyKey leaves keystrokes unchanged when it cannot tell whether a field is a password field. Dark Glass now has clearer dividers."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)

@@ -4,6 +4,8 @@
 
 ## Chưa phát hành
 
+## 1.6.0 - 2026-12-20
+
 ### Tính năng mới
 
 - Từ bản này EasyKey mang tên **EasyKey Legacy**. Bản EasyKey mới đang được phát triển riêng; Legacy vẫn được sửa lỗi. Khi bản mới sẵn sàng, EasyKey Legacy sẽ hỏi bạn chuyển sang EasyKey mới hay ở lại, mỗi lần chạy hỏi nhiều nhất một lần. Không có lựa chọn nào được chọn sẵn, đóng hộp hỏi thì lần sau hỏi lại, đã chọn thì không hỏi nữa. Chọn chuyển thì trang tải bản mới mở ra; khi bản mới đã cài xong, Legacy tự tắt và không chạy cùng Windows nữa để hai bộ gõ không gõ chồng lên nhau, cài đặt của Legacy giữ nguyên. Lời hỏi đang tắt, chỉ bật khi bản mới ra, và không tạo thêm kết nối nào: nó nằm trong cùng file kiểm tra cập nhật như trước.

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 1.6.0 - 2026-12-20
+
 ### New
 
 - From this version EasyKey is named **EasyKey Legacy**. The new EasyKey is being built separately; Legacy keeps getting fixes. When the new one is ready, EasyKey Legacy asks whether to move to the new EasyKey or stay, at most once per run. Neither answer is preselected, closing the question means it comes back next time, and once you answer it is never asked again. Moving opens the new EasyKey's download page; once it is installed, Legacy steps aside and stops starting with Windows so the two never type over each other, and its settings are kept. The question is off for now, switched on only when the new EasyKey ships, and it adds no connection: it lives in the same update check file as before.
