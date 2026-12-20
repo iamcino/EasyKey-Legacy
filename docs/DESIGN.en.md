@@ -186,11 +186,11 @@ The interface is owner-drawn. The two languages are chosen with `TR("tiáº¿ng Viá
 **CP 1258** is always in **Typing encoding**. The tray menu's **Character encoding** submenu adds **CP 1258** only while that encoding is the one in use.
 
 ## 9. Settings storage
-- Everything is under `HKCU\Software\EasyKey`. Each option is a `REG_DWORD` with the variable's name, read with `APP_GET_DATA` and written with `APP_SET_DATA`.
+- Everything is under `HKCU\Software\EasyKey Legacy`. Each option is a `REG_DWORD` with the variable's name, read with `APP_GET_DATA` and written with `APP_SET_DATA`.
 - Binary values: `macroData` (the shortcut list), `smartSwitchKey` (per-app memory). `gameApps` and `disabledDefaultGames` are exe names, one per line.
 - On the first run, if `HKCU\Software\TuyenMai\OpenKey` exists, EasyKey copies it.
 - **Start with Windows**: the `EasyKey` value under `HKCU\...\CurrentVersion\Run`. With **Run as administrator** also on, the process starts unelevated and relaunches as administrator after verifying its own signature; an elevated logon task left by an older version is deleted on the first elevated run, at the latest the next logon.
-- **Remove EasyKey from Windows** deletes the `HKCU\Software\EasyKey` key (the shortcut list included), the startup entry, and the desktop shortcut.
+- **Remove EasyKey from Windows** deletes the `HKCU\Software\EasyKey Legacy` key (the shortcut list included), the startup entry, and the desktop shortcut.
 - **Reset all settings** does not delete `macroData`.
 
 ## 10. Updates

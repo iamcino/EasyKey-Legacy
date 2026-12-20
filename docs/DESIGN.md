@@ -186,11 +186,11 @@ Giao diện tự vẽ. Chữ hai ngôn ngữ chọn bằng `TR("tiếng Việt",
 **CP 1258** luôn có trong **Bảng mã khi gõ**. Menu khay › **Bảng mã** chỉ thêm **CP 1258** khi bảng mã đang dùng là mã đó.
 
 ## 9. Lưu cài đặt
-- Mọi cài đặt ở `HKCU\Software\EasyKey`. Mỗi tuỳ chọn là `REG_DWORD` cùng tên biến, đọc bằng `APP_GET_DATA`, ghi bằng `APP_SET_DATA`.
+- Mọi cài đặt ở `HKCU\Software\EasyKey Legacy`. Mỗi tuỳ chọn là `REG_DWORD` cùng tên biến, đọc bằng `APP_GET_DATA`, ghi bằng `APP_SET_DATA`.
 - Dữ liệu nhị phân: `macroData` (bảng gõ tắt), `smartSwitchKey` (nhớ theo ứng dụng). `gameApps` và `disabledDefaultGames` là tên exe, mỗi dòng một tên.
 - Lần đầu chạy, nếu có `HKCU\Software\TuyenMai\OpenKey`, EasyKey chép sang.
 - **Chạy cùng Windows**: giá trị `EasyKey` trong `HKCU\...\CurrentVersion\Run`. Khi bật thêm **Chạy với quyền Admin**, tiến trình khởi động không nâng quyền rồi tự khởi động lại với quyền Admin sau khi xác minh chữ ký; tác vụ đăng nhập nâng quyền của bản cũ bị xoá ở lần chạy nâng quyền đầu tiên, chậm nhất là lần đăng nhập kế tiếp.
-- **Gỡ EasyKey khỏi Windows** xoá khoá `HKCU\Software\EasyKey` (gồm bảng gõ tắt), mục chạy cùng Windows và lối tắt trên màn hình nền.
+- **Gỡ EasyKey khỏi Windows** xoá khoá `HKCU\Software\EasyKey Legacy` (gồm bảng gõ tắt), mục chạy cùng Windows và lối tắt trên màn hình nền.
 - **Đưa mọi cài đặt về mặc định** không xoá `macroData`.
 - `vSurfaceStyle`: 0 **Solid**, 1 **Glass**. Thẻ Glass có một độ đục cố định 86% (không có công tắc); chữ phụ Glass (`#57575C` sáng, `#CCCCD1` tối) đạt 4,5:1 trên thẻ, kể cả trên rãnh của thanh chọn, với mọi hình nền. Về 0 khi đưa về mặc định.
 

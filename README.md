@@ -199,7 +199,7 @@ Không. Chỉ có bản Windows x64.
 Nâng cao › Hệ thống › **Đưa mọi cài đặt về mặc định**. Hộp thoại ghi **Bảng gõ tắt vẫn được giữ nguyên.**
 
 **Gỡ EasyKey thế nào?**
-Nâng cao › Hệ thống › **Gỡ EasyKey khỏi Windows**, rồi xác nhận **Gỡ EasyKey**. EasyKey thoát, xoá mục chạy cùng Windows, lối tắt trên màn hình nền, khoá `HKCU\Software\EasyKey` và bảng gõ tắt, rồi mở thư mục chứa `EasyKey.exe` để bạn xoá file nếu muốn.
+Nâng cao › Hệ thống › **Gỡ EasyKey khỏi Windows**, rồi xác nhận **Gỡ EasyKey**. EasyKey thoát, xoá mục chạy cùng Windows, lối tắt trên màn hình nền, khoá `HKCU\Software\EasyKey Legacy` và bảng gõ tắt, rồi mở thư mục chứa `EasyKey.exe` để bạn xoá file nếu muốn.
 
 ## Xử lý sự cố
 
@@ -236,10 +236,10 @@ Thêm tiếng Việt trong Cài đặt Windows › Ngôn ngữ cũng hết gạc
 
 Nếu chữ sai lặp lại, ví dụ ra phím thô như "chaats" hoặc chữ hoa lẫn lộn, hãy bật nhật ký rồi gửi kèm báo lỗi.
 
-1. Mở PowerShell và chạy `reg add HKCU\Software\EasyKey /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
+1. Mở PowerShell và chạy `reg add "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
 2. Menu khay › **Thoát EasyKey**, rồi mở lại.
 3. Gõ cho tới khi lỗi xảy ra. Nhật ký nằm ở `%TEMP%\EasyKeyKeyLog.txt`. Đủ 2000 dòng thì file cũ được chuyển thành `EasyKeyKeyLog.old.txt`.
-4. Tắt bằng `reg delete HKCU\Software\EasyKey /v vDebugKeyLog /f`, rồi mở lại EasyKey.
+4. Tắt bằng `reg delete "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /f`, rồi mở lại EasyKey.
 
 Nhật ký ghi phím bạn bấm. Đừng gõ mật khẩu khi đang bật, và đọc lại file trước khi gửi. Nhật ký tự tắt sau 30 phút: EasyKey ghi `vDebugKeyLog` về 0, nên mở lại EasyKey không ghi tiếp. Muốn ghi tiếp thì đặt lại `vDebugKeyLog` thành 1 như bước 1 rồi mở lại EasyKey. Khi đang ghi, biểu tượng khay có chấm đỏ và chú thích của biểu tượng ghi rõ đang ghi nhật ký phím.
 

@@ -199,7 +199,7 @@ No. Windows x64 only.
 Advanced › System › **Reset all settings**. The dialog says **Your shortcut list is kept.**
 
 **How do I remove EasyKey?**
-Advanced › System › **Remove EasyKey from Windows**, then confirm **Remove**. EasyKey quits, deletes its startup entry, its desktop shortcut, the `HKCU\Software\EasyKey` key, and the shortcut list, then opens the folder that contains `EasyKey.exe` so you can delete the file if you want.
+Advanced › System › **Remove EasyKey from Windows**, then confirm **Remove**. EasyKey quits, deletes its startup entry, its desktop shortcut, the `HKCU\Software\EasyKey Legacy` key, and the shortcut list, then opens the folder that contains `EasyKey.exe` so you can delete the file if you want.
 
 ## Troubleshooting
 
@@ -236,10 +236,10 @@ Adding Vietnamese under Windows Settings › Language also removes the underline
 
 If the wrong text keeps coming back, for example raw keys such as "chaats" or capitals in the wrong places, turn on the key log and attach it to a bug report.
 
-1. Open PowerShell and run `reg add HKCU\Software\EasyKey /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
+1. Open PowerShell and run `reg add "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
 2. Tray menu › **Quit EasyKey**, then start EasyKey again.
 3. Type until the problem shows up. The log is `%TEMP%\EasyKeyKeyLog.txt`. Every 2000 lines the previous file is renamed to `EasyKeyKeyLog.old.txt`.
-4. Turn it off with `reg delete HKCU\Software\EasyKey /v vDebugKeyLog /f`, then start EasyKey again.
+4. Turn it off with `reg delete "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /f`, then start EasyKey again.
 
 The log records the keys you press. Do not type passwords while it is on, and read the file before you send it. The log turns itself off after 30 minutes: EasyKey writes `vDebugKeyLog` back to 0, so restarting EasyKey does not resume logging. To record again, set `vDebugKeyLog` to 1 as in step 1 and restart EasyKey. While it is on, the tray icon carries a red dot and its tooltip says the key log is recording.
 
