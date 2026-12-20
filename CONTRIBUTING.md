@@ -6,7 +6,7 @@ Báo lỗi, góp ý và pull request đều được nhận.
 
 ## Báo lỗi
 
-Mở [issue](https://github.com/iamcino/EasyKey/issues) và ghi:
+Mở [issue](https://github.com/iamcino/EasyKey-Legacy/issues) và ghi:
 
 - phiên bản EasyKey (Cài đặt › **Giới thiệu**, dòng **Phiên bản**) và bản Windows (`winver`)
 - chế độ (**Tiếng Việt**, **Anh-Việt** hoặc **Tiếng Anh**), có bật **Chế độ game** không, **Kiểu gõ**, **Bảng mã**, và ứng dụng hoặc game đang gõ
@@ -58,7 +58,7 @@ Bug reports, suggestions and pull requests are welcome.
 
 ### Reporting bugs
 
-Open an [issue](https://github.com/iamcino/EasyKey/issues) and include:
+Open an [issue](https://github.com/iamcino/EasyKey-Legacy/issues) and include:
 
 - the EasyKey version (Settings › **About**, the **Version** line) and the Windows version (`winver`)
 - the mode (**Vietnamese**, **Mixed** or **English**), whether **Game mode** is on, the **Input method**, the **Character encoding**, and the app or game you typed in

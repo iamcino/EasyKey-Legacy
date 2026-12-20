@@ -16,6 +16,7 @@ See LICENSE and NOTICE.
 -----------------------------------------------------------*/
 #include "EasyKeyManager.h"
 #include <shlobj.h>
+#include "../../../app-core/LegacyIdentity.h"
 
 static vector<LPCTSTR> _inputType = {
 	_T("Telex"),
@@ -54,20 +55,31 @@ void EasyKeyManager::freeEngine() {
 	EasyKeyFree();
 }
 
-static wstring desktopShortcutPath() {
+static wstring desktopShortcutPath(LPCWSTR name = LEGACY_SHORTCUT_NAME) {
 	TCHAR desktop[MAX_PATH];
 	if (FAILED(SHGetFolderPath(NULL, CSIDL_DESKTOP, NULL, 0, desktop)))
 		return L"";
-	return wstring(desktop) + L"\\EasyKey.lnk";
+	return wstring(desktop) + L"\\" + name;
+}
+
+//the shortcut an older Legacy made, counted as Legacy's only while the new EasyKey is not installed
+static wstring oldDesktopShortcutPath() {
+	return EasyKeyHelper::isSuccessorInstalled() ? L"" : desktopShortcutPath(OLD_SHORTCUT_NAME);
+}
+
+static bool fileExists(const wstring& path) {
+	return !path.empty() && GetFileAttributes(path.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 bool EasyKeyManager::hasDesktopShortcut() {
-	wstring path = desktopShortcutPath();
-	return !path.empty() && GetFileAttributes(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+	return fileExists(desktopShortcutPath()) || fileExists(oldDesktopShortcutPath());
 }
 
 void EasyKeyManager::removeDesktopShortcut() {
 	wstring path = desktopShortcutPath();
+	if (!path.empty())
+		DeleteFile(path.c_str());
+	path = oldDesktopShortcutPath();
 	if (!path.empty())
 		DeleteFile(path.c_str());
 }
@@ -82,7 +94,7 @@ void EasyKeyManager::createDesktopShortcut() {
 	if (SUCCEEDED(hres)) {
 		wstring path = EasyKeyHelper::getFullPath();
 		pShellLink->SetPath(path.c_str());
-		pShellLink->SetDescription(_T("EasyKey - Bộ gõ Tiếng Việt"));
+		pShellLink->SetDescription(_T("EasyKey Legacy - Bộ gõ Tiếng Việt"));
 		pShellLink->SetIconLocation(path.c_str(), 0);
 
 		IPersistFile* pPersistFile;

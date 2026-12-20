@@ -25,6 +25,7 @@ public:
 		wstring check;            //a switch below the text, such as "Don't remind me again"
 		bool checked = false;     //in and out
 		wstring link, linkUrl;    //a link below the text
+		bool noDefault = false;   //no answer is the main one: every button plain, Enter picks none
 	};
 	//index of the button pressed, -1 when the window was closed
 	static int show(const HWND& owner, Options& options);

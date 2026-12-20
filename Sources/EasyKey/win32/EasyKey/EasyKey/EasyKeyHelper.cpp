@@ -16,6 +16,7 @@ See LICENSE and NOTICE.
 -----------------------------------------------------------*/
 #include "EasyKeyHelper.h"
 #include "../../../app-core/AutostartPlan.h"
+#include "../../../app-core/LegacyIdentity.h"
 #include <dwmapi.h>
 #include "../../../app-core/AppProfileState.h"
 #include <stdarg.h>
@@ -35,7 +36,7 @@ See LICENSE and NOTICE.
 
 static BYTE* _regData = 0;
 
-static LPCTSTR sk = TEXT("SOFTWARE\\EasyKey");
+static LPCTSTR sk = LEGACY_SETTINGS_KEY;
 static LPCTSTR _openKeyRegPath = TEXT("SOFTWARE\\TuyenMai\\OpenKey"); //settings of OpenKey, copied once on first run
 static HKEY hKey;
 static bool _firstRun = false;
@@ -52,14 +53,34 @@ int CF_RTF = RegisterClipboardFormat(_T("Rich Text Format"));
 int CF_HTML = RegisterClipboardFormat(_T("HTML Format"));
 int CF_EASYKEY = RegisterClipboardFormat(_T("EasyKey Format"));
 
+static bool keyExists(const HKEY& root, LPCTSTR path, const REGSAM& view = 0) {
+	HKEY key;
+	if (RegOpenKeyEx(root, path, 0, KEY_READ | view, &key) != ERROR_SUCCESS)
+		return false;
+	RegCloseKey(key);
+	return true;
+}
+
+bool EasyKeyHelper::isSuccessorInstalled() {
+	//the new EasyKey's installer is per-machine and x64: its Uninstall key is in the 64-bit view
+	return keyExists(HKEY_LOCAL_MACHINE, SUCCESSOR_UNINSTALL_KEY, KEY_WOW64_64KEY);
+}
+
 void EasyKeyHelper::openRegKey() {
 	LONG nError = RegOpenKeyEx(HKEY_CURRENT_USER, sk, NULL, KEY_ALL_ACCESS, &hKey);
 	if (nError == ERROR_FILE_NOT_FOUND) 	{
+		SettingsMove move = settingsMove(false, keyExists(HKEY_CURRENT_USER, OLD_SETTINGS_KEY), isSuccessorInstalled());
 		nError = RegCreateKeyEx(HKEY_CURRENT_USER, sk, NULL, NULL, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &hKey, NULL);
 		if (nError == ERROR_SUCCESS) {
-			_firstRun = true;
-			//first run: keep the settings and macros of an existing OpenKey install
-			RegCopyTree(HKEY_CURRENT_USER, _openKeyRegPath, hKey);
+			if (move == SETTINGS_FIRST_RUN) {
+				_firstRun = true;
+				//first run: keep the settings and macros of an existing OpenKey install
+				RegCopyTree(HKEY_CURRENT_USER, _openKeyRegPath, hKey);
+			} else if (RegCopyTree(HKEY_CURRENT_USER, OLD_SETTINGS_KEY, hKey) == ERROR_SUCCESS && move == SETTINGS_MOVE_OLD) {
+				//1.6.0 and later keep their settings under "EasyKey Legacy"; the old key is
+				//left to the new EasyKey, and deleted only once its copy is complete
+				RegDeleteTree(HKEY_CURRENT_USER, OLD_SETTINGS_KEY);
+			}
 		}
 	}
 	if (nError) {
@@ -109,6 +130,10 @@ BYTE * EasyKeyHelper::getRegBinary(LPCTSTR key, DWORD& outSize) {
 }
 
 static void deleteAdminTask() {
+	//the task of an older Legacy was named "EasyKey"; once the new EasyKey is
+	//installed that name may be its own, and Legacy leaves it alone
+	if (EasyKeyHelper::isSuccessorInstalled())
+		return;
 	HRESULT comInit = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
 	ITaskService* service = NULL;
 	ITaskFolder* folder = NULL;
@@ -123,16 +148,29 @@ static void deleteAdminTask() {
 		CoUninitialize();
 }
 
+//the Run value an older Legacy wrote as "EasyKey", removed only while it still starts this exe
+static void deleteOldRunValue(const HKEY& runKey) {
+	TCHAR value[MAX_PATH * 2];
+	DWORD size = sizeof(value), type = 0;
+	if (RegQueryValueEx(runKey, OLD_RUN_VALUE, NULL, &type, (BYTE*)value, &size) != ERROR_SUCCESS || type != REG_SZ)
+		return;
+	size_t count = size / sizeof(TCHAR);
+	value[count < MAX_PATH * 2 ? count : MAX_PATH * 2 - 1] = 0;
+	if (runValueIsOurs(value, EasyKeyHelper::getFullPath()))
+		RegDeleteValue(runKey, OLD_RUN_VALUE);
+}
+
 static void setRunValue(const bool& on) {
 	HKEY runKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &runKey) != ERROR_SUCCESS)
 		return;
+	deleteOldRunValue(runKey);
 	if (on) {
 		//quoted, or a path with spaces (C:\Users\Nguyen Van A\...) makes Windows try C:\Users\Nguyen.exe first
 		wstring path = L"\"" + EasyKeyHelper::getFullPath() + L"\"";
-		RegSetValueEx(runKey, _T("EasyKey"), 0, REG_SZ, (BYTE*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
+		RegSetValueEx(runKey, LEGACY_RUN_VALUE, 0, REG_SZ, (BYTE*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
 	} else {
-		RegDeleteValue(runKey, _T("EasyKey"));
+		RegDeleteValue(runKey, LEGACY_RUN_VALUE);
 	}
 	RegCloseKey(runKey);
 }
@@ -517,8 +555,13 @@ void EasyKeyHelper::removeFromSystem() {
 	registerRunOnStartup(false);
 	TCHAR desktop[MAX_PATH], shortcut[MAX_PATH];
 	if (SUCCEEDED(SHGetFolderPath(NULL, CSIDL_DESKTOP, NULL, 0, desktop))) {
-		wsprintf(shortcut, _T("%s\\EasyKey.lnk"), desktop);
+		wsprintf(shortcut, _T("%s\\%s"), desktop, LEGACY_SHORTCUT_NAME);
 		DeleteFile(shortcut);
+		//the shortcut of an older Legacy, while the name cannot be the new EasyKey's yet
+		if (!isSuccessorInstalled()) {
+			wsprintf(shortcut, _T("%s\\%s"), desktop, OLD_SHORTCUT_NAME);
+			DeleteFile(shortcut);
+		}
 	}
 	RegDeleteTree(HKEY_CURRENT_USER, sk);
 }

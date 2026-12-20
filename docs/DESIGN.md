@@ -197,7 +197,7 @@ Giao diện tự vẽ. Chữ hai ngôn ngữ chọn bằng `TR("tiếng Việt",
 ## 10. Cập nhật
 `Updater.cpp` chạy ở luồng riêng.
 
-1. Đọc `version.json`, trường `latestWinVersion.versionName`, rồi so với bản đang chạy. Thử `raw.githubusercontent.com/iamcino/EasyKey/master/version.json` trước, không được thì `gitlab.com/cino-group/easykey/-/raw/master/version.json`. Kiểm tra lúc khởi động và mỗi 6 giờ nếu **Tự kiểm tra bản mới** đang bật (`UPDATE_CHECK_INTERVAL`).
+1. Đọc `version.json`, trường `latestWinVersion.versionName`, rồi so với bản đang chạy. Thử `raw.githubusercontent.com/iamcino/EasyKey-Legacy/master/version.json` trước, không được thì `gitlab.com/cino-group/easykey-legacy/-/raw/master/version.json`. Kiểm tra lúc khởi động và mỗi 6 giờ nếu **Tự kiểm tra bản mới** đang bật (`UPDATE_CHECK_INTERVAL`).
 2. Người dùng bấm **Cập nhật** thì tải `EasyKey.exe` và `EasyKey.exe.sha256` từ host đã trả lời lần kiểm tra. File mã kiểm tra có dạng `<64 ký tự hex>  EasyKey.exe`. Từ chối nếu SHA-256 không khớp hoặc file không bắt đầu bằng `MZ`.
 3. Ghi `EasyKey.new.<ngẫu nhiên>.exe` bằng `CREATE_NEW` và giữ handle khoá ghi và xoá. `UpdateSignature.cpp` kiểm tra chữ ký trên chính handle đó: một chữ ký SHA-256, chứng chỉ trùng từng byte với `docs/signing/EasyKey-codesign.cer` đã nhúng, chain dựng trong bộ nhớ chỉ tin chứng chỉ đó, và bắt buộc có timestamp RFC 3161 mà Windows tin. Sai thì xoá file. SHA-256 chỉ bắt file tải hỏng. Chữ ký chặn file bị tráo.
 4. Đổi tên file đang chạy thành `EasyKey.old.exe`, rồi đổi tên file mới thành `EasyKey.exe` bằng handle đã kiểm tra. Lỗi thì trả lại tên cũ.

@@ -263,7 +263,7 @@ def check_url_reachable(url, timeout=10):
 
 
 def gh_repo():
-    return "iamcino/EasyKey"
+    return "iamcino/EasyKey-Legacy"
 
 
 class Driver:
@@ -732,6 +732,7 @@ def step_verify(driver):
         vt_entry.get("link"), vt_stats.get("malicious"), vt_stats.get("suspicious"))
     gh_notes_body = g(gh_rel, "body", "") or ""
     gh_ver = None
+    gh_move_ok = False
     gh_vjson_url = None
     for a in g(gh_rel, "assets", []) or []:
         if str(g(a, "name", "")).lower() == "version.json":
@@ -743,10 +744,17 @@ def step_verify(driver):
             with urllib.request.urlopen(req, timeout=60) as resp:
                 vdata = json.loads(resp.read().decode("utf-8"))
             gh_ver = g(g(vdata, "latestWinVersion", {}), "versionName")
+            move = g(vdata, "moveOffer", None)
+            gh_move_ok = isinstance(move, dict) and isinstance(move.get("enabled"), bool)
         except Exception:
             gh_ver = None
     if gh_ver != driver.version:
         raise StepFailure("verify", f"GitHub version.json mismatch: {gh_ver} != {driver.version}")
+    # From 1.6.0 every Legacy release carries the move-offer switch: replacing this
+    # asset is how the offer is switched on or off, so a release without it would
+    # silently drop the switch for everyone on that release
+    if not gh_move_ok:
+        raise StepFailure("verify", "GitHub version.json has no moveOffer block with a boolean enabled")
 
     def replay(published_text):
         tmp = RELEASE_DIR / ".tmp-published.md"

@@ -227,7 +227,8 @@ class TestVerify(unittest.TestCase):
         self.tmpdir.cleanup()
 
     def _setup_verify_fixtures(self, gh_sha, version_name="1.2.6", notes_rc=0,
-                               vt_asset=True, vt_status="completed", vt_malicious=0):
+                               vt_asset=True, vt_status="completed", vt_malicious=0,
+                               move_offer={"enabled": False}):
         rel_dir = Path(self.tmpdir.name) / "rel"
         rel_dir.mkdir(exist_ok=True)
         release.RELEASE_DIR = rel_dir
@@ -244,7 +245,10 @@ class TestVerify(unittest.TestCase):
 
         sha = gh_sha if gh_sha is not None else "0123456789abcdef" * 4
         vt_url = "https://example.invalid/virustotal-1.2.6.json"
-        vjson = json.dumps({"latestWinVersion": {"versionName": version_name}}).encode("utf-8")
+        vdict = {"latestWinVersion": {"versionName": version_name}}
+        if move_offer is not None:
+            vdict["moveOffer"] = move_offer
+        vjson = json.dumps(vdict).encode("utf-8")
         vt_payload = {
             "version": "1.2.6",
             "results": {"EasyKey.exe": {
@@ -326,6 +330,17 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(ctx.exception.step, "verify")
         self.assertIn("mismatch", ctx.exception.message.lower())
 
+    def test_verify_version_json_without_move_offer_fails(self):
+        for move_offer in (None, {}, {"enabled": "false"}, True):
+            driver = self._setup_verify_fixtures("a" * 64, move_offer=move_offer)
+            with self.assertRaises(StepFailure) as ctx:
+                release.step_verify(driver)
+            self.assertIn("moveOffer", ctx.exception.message)
+
+    def test_verify_version_json_with_move_offer_on_passes(self):
+        driver = self._setup_verify_fixtures("a" * 64, move_offer={"enabled": True})
+        self.assertEqual(release.step_verify(driver)["verify_version_json_github"], "1.2.6")
+
     def test_verify_missing_github_exe_sha256_fails(self):
         driver = self._setup_verify_fixtures(None)
         with self.assertRaises(StepFailure) as ctx:
@@ -383,7 +398,7 @@ class TestReverify(unittest.TestCase):
                 url = getattr(req, "full_url", req)
                 if url == vt_url:
                     return io.BytesIO(json.dumps(vt_payload).encode('utf-8'))
-                return io.BytesIO(json.dumps({"latestWinVersion": {"versionName": gh_ver}}).encode('utf-8'))
+                return io.BytesIO(json.dumps({"latestWinVersion": {"versionName": gh_ver}, "moveOffer": {"enabled": False}}).encode('utf-8'))
 
             def fake_run(args, timeout=120, cwd=None):
                 if args[:2] == ["gh", "api"]:

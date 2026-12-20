@@ -8,7 +8,7 @@ Chỉ bản phát hành mới nhất được sửa lỗi bảo mật. EasyKey b
 
 ## Báo cáo lỗ hổng
 
-Không mở issue công khai cho lỗi bảo mật. Báo riêng qua [báo cáo lỗ hổng riêng tư](https://github.com/iamcino/EasyKey/security/advisories/new) của GitHub, hoặc gửi email tới duongtheson@proton.me.
+Không mở issue công khai cho lỗi bảo mật. Báo riêng qua [báo cáo lỗ hổng riêng tư](https://github.com/iamcino/EasyKey-Legacy/security/advisories/new) của GitHub, hoặc gửi email tới duongtheson@proton.me.
 
 Ghi phiên bản EasyKey (Cài đặt › **Giới thiệu**), bản Windows (`winver`), các bước tái hiện và ảnh hưởng bạn thấy. Bạn nhận phản hồi đầu tiên trong vòng 7 ngày. Khi bản sửa được phát hành, thông báo bảo mật được công bố và ghi công bạn, trừ khi bạn không muốn.
 
@@ -16,7 +16,7 @@ Phạm vi: `EasyKey.exe`, quá trình cập nhật, và lỗi có thể làm l�
 
 ## Kiểm tra bản tải về
 
-Mỗi bản phát hành được đăng ở cả [GitHub](https://github.com/iamcino/EasyKey/releases) và [GitLab](https://gitlab.com/cino-group/easykey/-/releases), cùng các file đã ký và các file để tự kiểm.
+Mỗi bản phát hành được đăng ở cả [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) và [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases), cùng các file đã ký và các file để tự kiểm.
 
 **Chữ ký số.** `EasyKey.exe` được ký Authenticode. Authenticode là chữ ký số của Windows cho file chương trình. Khoá là ECDSA P-256, mã băm là SHA-256, và chữ ký có dấu thời gian RFC 3161 (một bên thứ ba ghi nhận lúc ký). Chứng chỉ là chứng chỉ tự cấp của dự án, chưa phải chứng chỉ thương mại. Chứng chỉ hết hạn `2028-11-02T06:53:24Z`.
 
@@ -45,11 +45,11 @@ Get-FileHash .\EasyKey.exe -Algorithm SHA256
 **Chứng thực nguồn gốc.** Bản build trên GitHub Actions được GitHub ghi nhận: `EasyKey.exe` và file zip được build từ repo này. Tên zip là `EasyKey` cộng số phiên bản cộng `-Windows.zip`, ví dụ `EasyKey1.2.0-Windows.zip`. Kiểm tra file tải từ trang phát hành GitHub bằng [GitHub CLI](https://cli.github.com):
 
 ```
-gh attestation verify EasyKey.exe --repo iamcino/EasyKey
+gh attestation verify EasyKey.exe --repo iamcino/EasyKey-Legacy
 ```
 
 ```
-gh attestation verify EasyKey1.2.0-Windows.zip --repo iamcino/EasyKey
+gh attestation verify EasyKey1.2.0-Windows.zip --repo iamcino/EasyKey-Legacy
 ```
 
 Đổi `1.2.0` thành số phiên bản của file bạn tải. Bản GitLab chép nguyên các file từ GitHub thì lệnh vẫn đúng, vì lệnh so từng byte. Bản GitLab tự build không có chứng thực này. Khi đó dùng thumbprint và SHA-256.
@@ -68,7 +68,7 @@ Only the latest release gets security fixes. EasyKey tells you when a new versio
 
 ### Reporting a vulnerability
 
-Do not open a public issue for a security problem. Report it privately through GitHub's [private vulnerability reporting](https://github.com/iamcino/EasyKey/security/advisories/new), or by email to duongtheson@proton.me.
+Do not open a public issue for a security problem. Report it privately through GitHub's [private vulnerability reporting](https://github.com/iamcino/EasyKey-Legacy/security/advisories/new), or by email to duongtheson@proton.me.
 
 Include the EasyKey version (Settings › **About**), your Windows version (`winver`), the steps to reproduce and the impact you saw. You should get a first reply within 7 days. When a fix is released, the advisory is published and you are credited, unless you prefer not to be.
 
@@ -76,7 +76,7 @@ In scope: `EasyKey.exe`, the update process, and a flaw that could leak typed ke
 
 ### Verifying a download
 
-Every release is published on both [GitHub](https://github.com/iamcino/EasyKey/releases) and [GitLab](https://gitlab.com/cino-group/easykey/-/releases), with the same signed files and the files you can check yourself.
+Every release is published on both [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) and [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases), with the same signed files and the files you can check yourself.
 
 **Digital signature.** `EasyKey.exe` is Authenticode-signed. Authenticode is Windows' digital signature for a program file. The key is ECDSA P-256, the hash is SHA-256, and the signature carries an RFC 3161 timestamp (a third party records the time of signing). The certificate is the project's own, not a commercial one. It expires at `2028-11-02T06:53:24Z`.
 
@@ -105,11 +105,11 @@ Get-FileHash .\EasyKey.exe -Algorithm SHA256
 **Build provenance.** A GitHub Actions build is recorded by GitHub: `EasyKey.exe` and the zip were built from this repository. The zip name is `EasyKey`, then the version, then `-Windows.zip`, for example `EasyKey1.2.0-Windows.zip`. Check a file from the GitHub release page with the [GitHub CLI](https://cli.github.com):
 
 ```
-gh attestation verify EasyKey.exe --repo iamcino/EasyKey
+gh attestation verify EasyKey.exe --repo iamcino/EasyKey-Legacy
 ```
 
 ```
-gh attestation verify EasyKey1.2.0-Windows.zip --repo iamcino/EasyKey
+gh attestation verify EasyKey1.2.0-Windows.zip --repo iamcino/EasyKey-Legacy
 ```
 
 Replace `1.2.0` with the version of the file you downloaded. A GitLab release that copies those GitHub files still matches, because the command compares the bytes. A release GitLab built itself has no such record. Use the thumbprint and the SHA-256 for that file.

@@ -69,6 +69,9 @@ public:
 	static void removeFromSystem();
 	//true when this start created the EasyKey settings key
 	static bool isFirstRun();
+
+	//the new EasyKey is installed: its installer wrote its Uninstall key, last, after registering
+	static bool isSuccessorInstalled();
 	//name of another Vietnamese keyboard that is running, such as UniKey, or empty
 	static wstring findOtherKeyboard();
 };

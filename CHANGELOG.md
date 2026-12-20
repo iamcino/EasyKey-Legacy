@@ -4,6 +4,10 @@
 
 ## Chưa phát hành
 
+### Tính năng mới
+
+- Từ bản này EasyKey mang tên **EasyKey Legacy**. Bản EasyKey mới đang được phát triển riêng; Legacy vẫn được sửa lỗi. Khi bản mới sẵn sàng, EasyKey Legacy sẽ hỏi bạn chuyển sang EasyKey mới hay ở lại, mỗi lần chạy hỏi nhiều nhất một lần. Không có lựa chọn nào được chọn sẵn, đóng hộp hỏi thì lần sau hỏi lại, đã chọn thì không hỏi nữa. Chọn chuyển thì trang tải bản mới mở ra; khi bản mới đã cài xong, Legacy tự tắt và không chạy cùng Windows nữa để hai bộ gõ không gõ chồng lên nhau, cài đặt của Legacy giữ nguyên. Lời hỏi đang tắt, chỉ bật khi bản mới ra, và không tạo thêm kết nối nào: nó nằm trong cùng file kiểm tra cập nhật như trước.
+
 ### Sửa lỗi
 
 - Khi EasyKey không xác định được ô đang gõ có phải ô mật khẩu hay không (cây trợ năng chưa sẵn sàng hoặc cả hai truy vấn đều lỗi), nay nó giữ nguyên phím thô cho tới khi chuyển ô khác, thay vì tự coi là không phải mật khẩu và gõ tiếng Việt vào đó.
@@ -12,6 +16,9 @@
 
 ### Cải tiến
 
+- Tên hiển thị đổi thành EasyKey Legacy: cửa sổ Cài đặt, Giới thiệu, biểu tượng khay, thông báo cập nhật và thông tin của file. File vẫn là `EasyKey.exe`.
+- Repo chuyển sang [GitHub iamcino/EasyKey-Legacy](https://github.com/iamcino/EasyKey-Legacy) và [GitLab cino-group/easykey-legacy](https://gitlab.com/cino-group/easykey-legacy). Kiểm tra cập nhật, các liên kết trong Giới thiệu và tài liệu trỏ thẳng tới đó; địa chỉ cũ sẽ thuộc về bản EasyKey mới.
+- Cài đặt, mục chạy cùng Windows và lối tắt trên màn hình nền chuyển sang tên EasyKey Legacy, để không đụng với bản EasyKey mới. Lần chạy đầu của bản này tự chép cài đặt và bảng gõ tắt sang chỗ mới; không cần làm gì.
 - Giao diện gần phong cách nhà hơn: lề 16, chữ thân 14, thẻ bo 12, nút và ô nhập bo 8, thanh chọn bo 10 cao 32, công tắc 44x26 có viền khi tắt; Glass tối dùng thẻ #121722 và đường kẻ rõ hơn. Không đổi bộ gõ hay thêm cài đặt.
 - Tài liệu và hình chụp được cập nhật theo bản 1.5.1 kiểu Glass: Cài đặt sáng và tối, nhóm **Giao diện** với lựa chọn **Solid** và **Glass**, Giới thiệu, Chuyển mã, Bảng gõ tắt, bảng báo chuyển chế độ và biểu tượng khay (Anh-Việt là chữ V trên khối rỗng) ở cả tiếng Việt và tiếng Anh, cùng trang web giới thiệu.
 
@@ -326,7 +333,7 @@
 
 ### Added
 - **Cập nhật**: nếu không vào được GitHub, EasyKey tự kiểm tra và tải bản mới từ GitLab. Bản tải về vẫn phải khớp mã SHA-256 và chữ ký số EasyKey như trước.
-- Từ bản này, mỗi bản phát hành có trên cả [GitHub](https://github.com/iamcino/EasyKey/releases) và [GitLab](https://gitlab.com/cino-group/easykey/-/releases).
+- Từ bản này, mỗi bản phát hành có trên cả [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) và [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
 - **Giới thiệu**: thêm trang chủ GitLab và đường dẫn tới các phiên bản trên GitLab.
 
 ### Notes
@@ -482,7 +489,7 @@
 - Đang gõ tiếng Anh mà đổi kiểu gõ hay bảng mã thì popup hiện đúng lựa chọn mới, kèm dòng "dùng khi gõ tiếng Việt" (trước đây popup chỉ hiện "Tiếng Anh").
 - Bỏ hai tùy chọn "Tạm tắt chính tả bằng phím Ctrl" và "Tạm tắt EasyKey bằng phím Alt". Bấm Esc ngay sau một từ để lấy lại phím vừa gõ vẫn làm được việc này, còn bấm Alt một mình trên Windows lại nhảy vào thanh menu của ứng dụng.
 - Phần tiếng Anh của giao diện, README và nhật ký thay đổi thống nhất dùng "character encoding" thay cho "code table".
-- README ngắn gọn hơn, có ảnh chụp giao diện; hướng dẫn tự build chuyển sang [docs/BUILD.md](https://github.com/iamcino/EasyKey/blob/master/docs/BUILD.md).
+- README ngắn gọn hơn, có ảnh chụp giao diện; hướng dẫn tự build chuyển sang [docs/BUILD.md](https://github.com/iamcino/EasyKey-Legacy/blob/master/docs/BUILD.md).
 
 ## 1.0.4 (Windows 11 x64)
 - Sửa lỗi chọn bảng mã cũ (VNI Windows, TCVN3, Unicode tổ hợp…) hoặc Việt/Anh trong cửa sổ Cài đặt hay menu khay rồi quay lại ứng dụng thì bị trả về lựa chọn cũ, ví dụ về Unicode. EasyKey giờ nhớ lựa chọn cho đúng ứng dụng bạn đang gõ.

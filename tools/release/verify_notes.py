@@ -119,7 +119,7 @@ def render(version, root):
             failures.append(str(exc))
 
     # Rendered notes (GitHub workflow order: VI first).
-    repo = "https://github.com/iamcino/EasyKey/blob/master"
+    repo = "https://github.com/iamcino/EasyKey-Legacy/blob/master"
     if vi_section is not None and en_section is not None:
         notes = vi_section + "\n\n**English**\n\n" + en_section + "\n\n[Nh\u1eadt k\u00fd thay \u0111\u1ed5i](" + repo + "/CHANGELOG.md) \u00b7 [Changelog](" + repo + "/CHANGELOG.en.md)\n"
     elif vi_section is not None:

@@ -36,7 +36,7 @@ void AboutWindow::show() {
 }
 
 wstring AboutWindow::title() const {
-	return TR("Giới thiệu EasyKey", "About EasyKey");
+	return TR("Giới thiệu EasyKey Legacy", "About EasyKey Legacy");
 }
 
 //like About This Mac: the icon, the name and the version centred at the top, the links in one
@@ -49,7 +49,7 @@ void AboutWindow::layout() {
 	int icon = s(72);
 	addBadge(makeRect((layoutWidth - icon) / 2, y, icon, icon));
 	y += icon + s(12);
-	addText(L"EasyKey", makeRect(side, y, layoutWidth - side * 2, s(26)), fontDisplay, 0, 1);
+	addText(L"EasyKey Legacy", makeRect(side, y, layoutWidth - side * 2, s(26)), fontDisplay, 0, 1);
 	y += s(28);
 	addText(TR("Bộ gõ tiếng Việt cho Windows 11", "Vietnamese keyboard for Windows 11"), makeRect(side, y, layoutWidth - side * 2, s(18)), fontSmall, pal.sub, 1);
 	y += s(18);
@@ -60,8 +60,9 @@ void AboutWindow::layout() {
 	//GitLab's orange gives way to the contrast theme's link color
 	const DWORD gitlabOrange = ThemeHelper::isHighContrast() ? 0 : 0xFFFC6D26;
 	struct { int id; LPCTSTR label; LPCTSTR link; int mark; } rows[] = {
-		{ ID_HOME, TR("Trang chủ", "Home page"), _T("github.com/iamcino/EasyKey"), MARK_GITHUB },
-		{ ID_GITLAB, L"GitLab", _T("gitlab.com/cino-group/easykey"), MARK_GITLAB },
+		//the GitHub and GitLab marks name the site, so the links show the repository alone and fit the row
+		{ ID_HOME, TR("Trang chủ", "Home page"), _T("iamcino/EasyKey-Legacy"), MARK_GITHUB },
+		{ ID_GITLAB, L"GitLab", _T("cino-group/easykey-legacy"), MARK_GITLAB },
 		{ ID_RELEASES, TR("Các phiên bản", "Releases"), L"GitHub", MARK_GITHUB },
 		{ ID_OPENKEY, TR("Dựa trên", "Based on"), TR("OpenKey của Mai Vũ Tuyên (GPLv3)", "OpenKey by Mai Vũ Tuyên (GPLv3)"), MARK_NONE },
 	};
@@ -209,16 +210,16 @@ void AboutWindow::installUpdate() {
 void AboutWindow::onActivate(const int& id) {
 	switch (id) {
 	case ID_HOME:
-		ShellExecute(NULL, _T("open"), _T("https://github.com/iamcino/EasyKey"), NULL, NULL, SW_SHOWNORMAL);
+		ShellExecute(NULL, _T("open"), _T("https://github.com/iamcino/EasyKey-Legacy"), NULL, NULL, SW_SHOWNORMAL);
 		break;
 	case ID_GITLAB:
-		ShellExecute(NULL, _T("open"), _T("https://gitlab.com/cino-group/easykey"), NULL, NULL, SW_SHOWNORMAL);
+		ShellExecute(NULL, _T("open"), _T("https://gitlab.com/cino-group/easykey-legacy"), NULL, NULL, SW_SHOWNORMAL);
 		break;
 	case ID_RELEASES:
-		ShellExecute(NULL, _T("open"), _T("https://github.com/iamcino/EasyKey/releases"), NULL, NULL, SW_SHOWNORMAL);
+		ShellExecute(NULL, _T("open"), _T("https://github.com/iamcino/EasyKey-Legacy/releases"), NULL, NULL, SW_SHOWNORMAL);
 		break;
 	case ID_RELEASES_GITLAB:
-		ShellExecute(NULL, _T("open"), _T("https://gitlab.com/cino-group/easykey/-/releases"), NULL, NULL, SW_SHOWNORMAL);
+		ShellExecute(NULL, _T("open"), _T("https://gitlab.com/cino-group/easykey-legacy/-/releases"), NULL, NULL, SW_SHOWNORMAL);
 		break;
 	case ID_OPENKEY:
 		ShellExecute(NULL, _T("open"), _T("https://github.com/tuyenvm/OpenKey"), NULL, NULL, SW_SHOWNORMAL);

@@ -32,6 +32,8 @@ private:
 	void warnOtherKeyboard(const wstring& name);
 	//true when EasyKey moved itself and is exiting
 	bool offerToMoveApp();
+	//at start: false when the user moved to the new EasyKey, it is installed, and Legacy should exit
+	bool retireForSuccessor();
 	void showWhatsNew();
 public:
 	AppDelegate();
@@ -58,6 +60,8 @@ public: //event
 	void showNotice(const wstring& title, const wstring& detail);
 	//a background check found a newer version: mark the tray icon, the tray menu and Settings
 	void onUpdateAvailable(const int& notice);
+	//a check read the switch of the move offer (MoveOffer.h); updaterBusy while an update dialog of its own is open
+	void onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy);
 	void onUninstall();
 	void onDefaultConfig();
 

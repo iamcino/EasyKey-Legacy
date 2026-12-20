@@ -31,7 +31,9 @@ class Updater {
 public:
 	//latest version from version.json, true when it is newer than this exe.
 	//failed is set when version.json could not be read (offline, blocked)
-	static bool check(string& newVersion, bool& failed);
+	//moveOffer, when given, is set from the same version.json: whether the
+	//offer to move to the new EasyKey is switched on (MoveOffer.h)
+	static bool check(string& newVersion, bool& failed, bool* moveOffer = NULL);
 	//check, then ask and install, in the background. With silent, say nothing when already up to date or offline
 	static void checkAndOffer(const HWND& owner, const bool& silent);
 	//check in the background and report the result to the owner through

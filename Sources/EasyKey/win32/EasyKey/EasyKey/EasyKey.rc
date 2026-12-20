@@ -130,12 +130,12 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName", "EasyKey"
-            VALUE "FileDescription", "EasyKey - Bộ gõ Tiếng Việt"
+            VALUE "FileDescription", "EasyKey Legacy - Bộ gõ Tiếng Việt"
             VALUE "FileVersion", "1.5.1.0"
             VALUE "InternalName", "EasyKey.exe"
             VALUE "LegalCopyright", "Copyright (C) 2026 Cino. Based on OpenKey, Copyright (C) 2019 Mai Vũ Tuyên. GPLv3."
             VALUE "OriginalFilename", "EasyKey.exe"
-            VALUE "ProductName", "EasyKey"
+            VALUE "ProductName", "EasyKey Legacy"
             VALUE "ProductVersion", "1.5.1.0"
         END
     END
@@ -153,7 +153,7 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_APP_TITLE           "EasyKey"
+    IDS_APP_TITLE           "EasyKey Legacy"
     IDS_TRAY_TITLE          "Bấm vào đây để bật gõ Tiếng Việt"
     IDS_TRAY_TITLE_2        "Bấm vào đây để tắt gõ Tiếng Việt"
     IDS_STRING_CONVERT_COMPLETED 

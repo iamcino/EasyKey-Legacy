@@ -2,21 +2,23 @@
 
 <img src="docs/images/easykey.png" width="96" alt="EasyKey">
 
-# EasyKey
+# EasyKey Legacy
 
 A Vietnamese input method for Windows 11. One file, `EasyKey.exe`, and no installer.
 
+This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The new EasyKey is being built separately. Legacy is still maintained: bug fixes, security and Windows compatibility, no new features. When the new one is ready, EasyKey Legacy asks whether you want to move or stay; nothing moves by itself.
+
 [Tiếng Việt](README.md) · **English**
 
-[![GitHub](https://img.shields.io/github/v/release/iamcino/EasyKey?label=GitHub&logo=github&color=0a7aff)](https://github.com/iamcino/EasyKey/releases/latest)
-[![GitLab](https://img.shields.io/gitlab/v/release/cino-group/easykey?label=GitLab&logo=gitlab&color=fc6d26)](https://gitlab.com/cino-group/easykey/-/releases)
-[![MSBuild](https://github.com/iamcino/EasyKey/actions/workflows/msbuild.yml/badge.svg?branch=master)](https://github.com/iamcino/EasyKey/actions/workflows/msbuild.yml)
+[![GitHub](https://img.shields.io/github/v/release/iamcino/EasyKey-Legacy?label=GitHub&logo=github&color=0a7aff)](https://github.com/iamcino/EasyKey-Legacy/releases/latest)
+[![GitLab](https://img.shields.io/gitlab/v/release/cino-group/easykey-legacy?label=GitLab&logo=gitlab&color=fc6d26)](https://gitlab.com/cino-group/easykey-legacy/-/releases)
+[![MSBuild](https://github.com/iamcino/EasyKey-Legacy/actions/workflows/msbuild.yml/badge.svg?branch=master)](https://github.com/iamcino/EasyKey-Legacy/actions/workflows/msbuild.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0a7aff)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-green)](LICENSE)
 
-### ⬇ Download EasyKey.exe: [from GitHub](https://github.com/iamcino/EasyKey/releases/latest/download/EasyKey.exe) · [from GitLab](https://gitlab.com/cino-group/easykey/-/releases/permalink/latest/downloads/EasyKey.exe)
+### ⬇ Download EasyKey.exe: [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) · [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe)
 
-Releases: [GitHub](https://github.com/iamcino/EasyKey/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey/-/releases) · [What's new](CHANGELOG.en.md) · [Report a bug](https://github.com/iamcino/EasyKey/issues)
+Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases) · [What's new](CHANGELOG.en.md) · [Report a bug](https://github.com/iamcino/EasyKey-Legacy/issues)
 
 <img src="docs/screenshots/settings-light.png" width="420" alt="EasyKey Settings window">
 
@@ -48,7 +50,7 @@ Releases: [GitHub](https://github.com/iamcino/EasyKey/releases/latest) · [GitLa
 
 ## Start here
 
-1. Download `EasyKey.exe` [from GitHub](https://github.com/iamcino/EasyKey/releases/latest/download/EasyKey.exe) or [from GitLab](https://gitlab.com/cino-group/easykey/-/releases/permalink/latest/downloads/EasyKey.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable.
+1. Download `EasyKey.exe` [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) or [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable.
 2. The first time you open it from Downloads or a temporary folder, EasyKey asks **Move EasyKey to a permanent folder?**. **Move** copies it to `%LOCALAPPDATA%\Programs\EasyKey` and runs it from there. **Keep it here** leaves the file where it is. If OpenKey is already installed, the first run copies its settings and shortcut list from `HKCU\Software\TuyenMai\OpenKey`.
 3. Defaults: Telex, Unicode, **Vietnamese**, **Smart typing** on, **Shortcuts: ko → không** on, and **Start with Windows** on.
 
@@ -188,7 +190,7 @@ No. Keys are handled on your computer. EasyKey does not record them unless you t
 The typing engine comes from OpenKey. The interface, Mixed, game mode, and the updater are EasyKey's.
 
 **Why both GitHub and GitLab?**
-Every release is published in both places, with the same signed files. The update check tries GitHub first, then GitLab. Source: [GitHub](https://github.com/iamcino/EasyKey) and [GitLab](https://gitlab.com/cino-group/easykey).
+Every release is published in both places, with the same signed files. The update check tries GitHub first, then GitLab. Source: [GitHub](https://github.com/iamcino/EasyKey-Legacy) and [GitLab](https://gitlab.com/cino-group/easykey-legacy).
 
 **Is there a macOS, Linux, 32-bit, or ARM build?**
 No. Windows x64 only.
@@ -207,7 +209,7 @@ Releases are signed with the project's own certificate, not a commercial one. Th
 
 Antivirus software sometimes flags an input method, because it has to read keystrokes to add marks. To check that the file is a release build:
 
-- Download only from the release pages on [GitHub](https://github.com/iamcino/EasyKey/releases) or [GitLab](https://gitlab.com/cino-group/easykey/-/releases).
+- Download only from the release pages on [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) or [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
 - In PowerShell, in the file's folder, run `(Get-AuthenticodeSignature .\EasyKey.exe).SignerCertificate.Thumbprint`. It must print `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
 - Each release includes `virustotal-<version>.json`, which links to that build's VirusTotal report.
 
@@ -228,7 +230,7 @@ Adding Vietnamese under Windows Settings › Language also removes the underline
 - The app is running as administrator: turn on Advanced › System › **Run as administrator**.
 - Letters disappear or double when marks are added: try Advanced › Typing › **Send text through the clipboard**.
 - In a game: turn on [game mode](#game-mode).
-- Mixed mode got one word wrong: press **Esc** right after it. To help the guesser, [report the sentence you typed](https://github.com/iamcino/EasyKey/issues).
+- Mixed mode got one word wrong: press **Esc** right after it. To help the guesser, [report the sentence you typed](https://github.com/iamcino/EasyKey-Legacy/issues).
 
 ### Wrong text
 

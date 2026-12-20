@@ -37,7 +37,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 			return 1;
 		MessageBoxW(NULL, TR("EasyKey không xác minh được chữ ký của chính nó nên sẽ chạy không có quyền Admin.",
 			"EasyKey could not verify its own signature and will run without administrator rights."),
-			L"EasyKey", MB_OK | MB_ICONWARNING);
+			L"EasyKey Legacy", MB_OK | MB_ICONWARNING);
 	}
 #endif
 	AppDelegate app;

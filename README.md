@@ -2,21 +2,23 @@
 
 <img src="docs/images/easykey.png" width="96" alt="EasyKey">
 
-# EasyKey
+# EasyKey Legacy
 
 Bộ gõ tiếng Việt cho Windows 11. Một file `EasyKey.exe`, không có trình cài đặt.
 
+Đây là EasyKey 1.x, từ bản 1.6.0 mang tên **EasyKey Legacy**. Bản EasyKey mới đang được phát triển riêng. Legacy vẫn được bảo trì: sửa lỗi, bảo mật và tương thích Windows, không thêm tính năng mới. Khi bản mới sẵn sàng, EasyKey Legacy sẽ hỏi bạn muốn chuyển sang hay ở lại; không có gì tự chuyển.
+
 **Tiếng Việt** · [English](README.en.md)
 
-[![GitHub](https://img.shields.io/github/v/release/iamcino/EasyKey?label=GitHub&logo=github&color=0a7aff)](https://github.com/iamcino/EasyKey/releases/latest)
-[![GitLab](https://img.shields.io/gitlab/v/release/cino-group/easykey?label=GitLab&logo=gitlab&color=fc6d26)](https://gitlab.com/cino-group/easykey/-/releases)
-[![MSBuild](https://github.com/iamcino/EasyKey/actions/workflows/msbuild.yml/badge.svg?branch=master)](https://github.com/iamcino/EasyKey/actions/workflows/msbuild.yml)
+[![GitHub](https://img.shields.io/github/v/release/iamcino/EasyKey-Legacy?label=GitHub&logo=github&color=0a7aff)](https://github.com/iamcino/EasyKey-Legacy/releases/latest)
+[![GitLab](https://img.shields.io/gitlab/v/release/cino-group/easykey-legacy?label=GitLab&logo=gitlab&color=fc6d26)](https://gitlab.com/cino-group/easykey-legacy/-/releases)
+[![MSBuild](https://github.com/iamcino/EasyKey-Legacy/actions/workflows/msbuild.yml/badge.svg?branch=master)](https://github.com/iamcino/EasyKey-Legacy/actions/workflows/msbuild.yml)
 ![Nền tảng](https://img.shields.io/badge/n%E1%BB%81n%20t%E1%BA%A3ng-Windows%2011%20x64-0a7aff)
 [![Giấy phép: GPL v3](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-GPL%20v3-green)](LICENSE)
 
-### ⬇ Tải EasyKey.exe: [từ GitHub](https://github.com/iamcino/EasyKey/releases/latest/download/EasyKey.exe) · [từ GitLab](https://gitlab.com/cino-group/easykey/-/releases/permalink/latest/downloads/EasyKey.exe)
+### ⬇ Tải EasyKey.exe: [từ GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) · [từ GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe)
 
-Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey/-/releases) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/iamcino/EasyKey/issues)
+Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases) · [Có gì mới](CHANGELOG.md) · [Báo lỗi](https://github.com/iamcino/EasyKey-Legacy/issues)
 
 <img src="docs/screenshots/settings-light-vi.png" width="420" alt="Cửa sổ Cài đặt của EasyKey">
 
@@ -48,7 +50,7 @@ Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey/releases/latest) 
 
 ## Bắt đầu
 
-1. Tải `EasyKey.exe` từ [GitHub](https://github.com/iamcino/EasyKey/releases/latest/download/EasyKey.exe) hoặc [GitLab](https://gitlab.com/cino-group/easykey/-/releases/permalink/latest/downloads/EasyKey.exe), rồi mở file. Không cần quyền Admin, không cần .NET, không cần Visual C++ Redistributable.
+1. Tải `EasyKey.exe` từ [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) hoặc [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe), rồi mở file. Không cần quyền Admin, không cần .NET, không cần Visual C++ Redistributable.
 2. Lần đầu mở từ thư mục Tải về hoặc thư mục tạm, EasyKey hỏi **Chuyển EasyKey vào thư mục cố định?**. Bấm **Chuyển** thì file được chép vào `%LOCALAPPDATA%\Programs\EasyKey` và chạy từ đó. Bấm **Để nguyên** thì EasyKey ở lại chỗ cũ. Đang dùng OpenKey thì lần chạy đầu EasyKey chép cài đặt và bảng gõ tắt từ `HKCU\Software\TuyenMai\OpenKey`.
 3. Mặc định: kiểu gõ Telex, bảng mã Unicode, đang gõ **Tiếng Việt**, **Gõ thông minh** bật, **Gõ tắt: ko → không** bật, và **Chạy cùng Windows** bật.
 
@@ -188,7 +190,7 @@ Không. Phím được xử lý trên máy bạn. EasyKey không ghi phím, tr�
 Phần engine gõ kế thừa OpenKey. Giao diện, chế độ Anh-Việt, chế độ game và trình cập nhật là của EasyKey.
 
 **Vì sao có cả GitHub và GitLab?**
-Mỗi bản phát hành được đăng ở cả hai nơi, cùng các file đã ký. Kiểm tra bản mới thử GitHub trước, rồi GitLab. Mã nguồn: [GitHub](https://github.com/iamcino/EasyKey) và [GitLab](https://gitlab.com/cino-group/easykey).
+Mỗi bản phát hành được đăng ở cả hai nơi, cùng các file đã ký. Kiểm tra bản mới thử GitHub trước, rồi GitLab. Mã nguồn: [GitHub](https://github.com/iamcino/EasyKey-Legacy) và [GitLab](https://gitlab.com/cino-group/easykey-legacy).
 
 **Có bản cho macOS, Linux, x86 hay ARM không?**
 Không. Chỉ có bản Windows x64.
@@ -207,7 +209,7 @@ Bản phát hành được ký số bằng chứng chỉ của dự án, chưa p
 
 Phần mềm diệt virus đôi khi báo nhầm, vì bộ gõ phải đọc phím để bỏ dấu. Muốn chắc file là bản phát hành:
 
-- Chỉ tải từ trang phát hành trên [GitHub](https://github.com/iamcino/EasyKey/releases) hoặc [GitLab](https://gitlab.com/cino-group/easykey/-/releases).
+- Chỉ tải từ trang phát hành trên [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) hoặc [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
 - Trong PowerShell, đứng ở thư mục chứa file, chạy `(Get-AuthenticodeSignature .\EasyKey.exe).SignerCertificate.Thumbprint`. Kết quả phải là `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
 - Mỗi bản phát hành kèm `virustotal-<phiên bản>.json`, trong đó có đường dẫn tới kết quả quét trên VirusTotal.
 
@@ -228,7 +230,7 @@ Thêm tiếng Việt trong Cài đặt Windows › Ngôn ngữ cũng hết gạc
 - Ứng dụng chạy quyền Admin: bật Nâng cao › Hệ thống › **Chạy với quyền Admin**.
 - Mất chữ hoặc thừa chữ khi bỏ dấu: thử Nâng cao › Gõ › **Gửi chữ qua Clipboard**.
 - Trong game: bật [chế độ game](#chế-độ-game).
-- Anh-Việt đoán sai một từ: bấm **Esc** ngay sau từ đó. Muốn EasyKey đoán đúng hơn thì [báo câu bạn đã gõ](https://github.com/iamcino/EasyKey/issues).
+- Anh-Việt đoán sai một từ: bấm **Esc** ngay sau từ đó. Muốn EasyKey đoán đúng hơn thì [báo câu bạn đã gõ](https://github.com/iamcino/EasyKey-Legacy/issues).
 
 ### Gõ ra chữ sai
 

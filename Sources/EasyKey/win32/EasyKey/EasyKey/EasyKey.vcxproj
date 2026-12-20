@@ -107,6 +107,8 @@
     <ClInclude Include="..\..\..\app-core\SettingsGroupState.h" />
     <ClInclude Include="..\..\..\app-core\UiTextScale.h" />
     <ClInclude Include="..\..\..\app-core\UpdateNoticePolicy.h" />
+    <ClInclude Include="..\..\..\app-core\MoveOffer.h" />
+    <ClInclude Include="..\..\..\app-core\LegacyIdentity.h" />
     <ClInclude Include="..\..\..\app-core\PasswordState.h" />
     <ClInclude Include="..\..\..\app-core\AutostartPlan.h" />
     <ClInclude Include="..\..\..\app-core\VersionToken.h" />

@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### New
+
+- From this version EasyKey is named **EasyKey Legacy**. The new EasyKey is being built separately; Legacy keeps getting fixes. When the new one is ready, EasyKey Legacy asks whether to move to the new EasyKey or stay, at most once per run. Neither answer is preselected, closing the question means it comes back next time, and once you answer it is never asked again. Moving opens the new EasyKey's download page; once it is installed, Legacy steps aside and stops starting with Windows so the two never type over each other, and its settings are kept. The question is off for now, switched on only when the new EasyKey ships, and it adds no connection: it lives in the same update check file as before.
+
 ### Fixed
 
 - When EasyKey cannot tell whether the focused field is a password field (the accessibility tree is not ready yet, or both queries fail), it now keeps keys raw until focus moves, instead of treating the field as not a password and composing Vietnamese into it.
@@ -12,6 +16,9 @@
 
 ### Changed
 
+- The name shown is now EasyKey Legacy: in Settings, About, the tray icon, update notices and the file details. The file is still `EasyKey.exe`.
+- The repositories moved to [GitHub iamcino/EasyKey-Legacy](https://github.com/iamcino/EasyKey-Legacy) and [GitLab cino-group/easykey-legacy](https://gitlab.com/cino-group/easykey-legacy). The update check, the About links and the docs point there directly; the old addresses go to the new EasyKey.
+- Settings, the start-with-Windows entry and the desktop shortcut move to the EasyKey Legacy name, so they never clash with the new EasyKey. The first run of this version copies your settings and shortcut list over by itself; nothing to do.
 - The interface sits closer to the house style: 16 px margins, 14 px body text, 12 px card radius, 8 px button and input radius, a 10 px segmented track 32 px high, and 44x26 switches with an off-state border; dark Glass uses a #121722 card and clearer dividers. No typing-engine change and no new settings.
 - The documentation and screenshots now match 1.5.1 with the Glass window style: Settings in light and dark mode, the **Appearance** group with the **Solid** and **Glass** choices, About, Convert text, Shortcut list, the switch notice and the tray icons (Mixed is a V on a hollow tile), in Vietnamese and English, and on the website.
 
@@ -326,7 +333,7 @@
 
 ### Added
 - **Updates**: when GitHub can't be reached, EasyKey checks for and downloads new versions from GitLab. Downloads must still match their SHA-256 and the EasyKey signature.
-- From this version on, every release is on both [GitHub](https://github.com/iamcino/EasyKey/releases) and [GitLab](https://gitlab.com/cino-group/easykey/-/releases).
+- From this version on, every release is on both [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) and [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
 - **About**: adds the GitLab home page and a link to the releases on GitLab.
 
 ### Notes
@@ -482,7 +489,7 @@
 - While typing English, changing the input method or character encoding shows the new choice in the popup with "used when typing Vietnamese" (it used to show only "English").
 - Removed the "Hold Ctrl to skip spell check" and "Hold Alt to pause EasyKey" options. Pressing Esc right after a word already gives back the keys you typed, and pressing Alt alone on Windows moves to the app's menu bar.
 - The English UI, README and changelog now say "character encoding" everywhere instead of "code table".
-- A shorter README with screenshots; the build guide moved to [docs/BUILD.en.md](https://github.com/iamcino/EasyKey/blob/master/docs/BUILD.en.md).
+- A shorter README with screenshots; the build guide moved to [docs/BUILD.en.md](https://github.com/iamcino/EasyKey-Legacy/blob/master/docs/BUILD.en.md).
 
 ## 1.0.4 (Windows 11 x64)
 - Fixed a legacy character encoding (VNI Windows, TCVN3, Unicode combining…) or the Vietnamese/English choice going back to the previous one, for example Unicode, after picking it in Settings or the tray menu and returning to the app. EasyKey now remembers the choice for the app you are typing in.

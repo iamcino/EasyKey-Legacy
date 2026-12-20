@@ -25,6 +25,7 @@ See LICENSE and NOTICE.
 #include "MacroWindow.h"
 #include "../../../app-core/AppProfileState.h"
 #include "../../../app-core/VersionToken.h"
+#include "../../../app-core/MoveOffer.h"
 #include <commctrl.h>
 #include <Shlobj.h>
 
@@ -110,6 +111,13 @@ int AppDelegate::run(HINSTANCE instance) {
 	if (previousInstance) {
 		MessageBeep(MB_OK);
 		SendMessage(previousInstance, WM_USER + 2019, 0, 0);
+		PostQuitMessage(0);
+		return 0;
+	}
+
+	//the user chose the new EasyKey and it is installed now: Legacy stops
+	//here, before it hooks the keyboard, so the two never type at once
+	if (!retireForSuccessor()) {
 		PostQuitMessage(0);
 		return 0;
 	}
@@ -355,8 +363,70 @@ void AppDelegate::onUpdateAvailable(const int& notice) {
 		((AboutWindow*)aboutWindow)->showUpdateFound();
 	if (notice == UPDATE_NOTICE_INLINE_ONLY)
 		return; //the inline status line is the result (Unit 2 gate P2-1)
-	showNotice(TR("Đã có EasyKey ", "EasyKey ") + utf8ToWideString(Updater::availableVersion()) + TR("", " is available"),
+	showNotice(TR("Đã có EasyKey Legacy ", "EasyKey Legacy ") + utf8ToWideString(Updater::availableVersion()) + TR("", " is available"),
 		TR("Bấm vào biểu tượng ở khay hệ thống để cập nhật", "Update from the tray icon menu"));
+}
+
+#define MOVE_STATE_VALUE _T("MoveOfferState")
+//the new EasyKey's download page; fixed in the binary, never read from a host
+#define SUCCESSOR_PAGE _T("https://github.com/iamcino/EasyKey/releases/latest")
+
+static MoveState readMoveState() {
+	return moveStateFromInt(EasyKeyHelper::getRegInt(MOVE_STATE_VALUE, MOVE_UNSET));
+}
+
+//false when Legacy should exit now (see MoveOffer.h, moveStartAction)
+bool AppDelegate::retireForSuccessor() {
+	MoveState state = readMoveState();
+	if (state != MOVE_MOVING && state != MOVE_MOVED)
+		return true;
+	MoveStartAction action = moveStartAction(state, EasyKeyHelper::isSuccessorInstalled());
+	if (action == MOVE_START_RUN)
+		return true;
+	if (action == MOVE_START_STAY) {
+		//moved, but the new EasyKey was uninstalled again: Legacy runs and asks no more
+		EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_LEGACY);
+		return true;
+	}
+	//only the Run value goes; every Legacy setting stays as it is, for the new EasyKey to import if the user wants
+	EasyKeyHelper::registerRunOnStartup(false);
+	EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_MOVED);
+	MessageWindow::Options options;
+	options.heading = TR("Bạn đang dùng EasyKey mới", "You are on the new EasyKey now");
+	options.text = TR("EasyKey Legacy đã tắt và không còn chạy cùng Windows, để hai bộ gõ không gõ chồng lên nhau. Cài đặt của Legacy vẫn được giữ nguyên.",
+		"EasyKey Legacy has closed and no longer starts with Windows, so the two do not type over each other. Its settings are kept as they were.");
+	options.buttons.push_back(TR("Đóng", "Close"));
+	options.buttons.push_back(TR("Dùng lại EasyKey Legacy", "Use EasyKey Legacy again"));
+	if (MessageWindow::show(NULL, options) != 1)
+		return false;
+	//the user's own choice: Legacy runs again, beside the new EasyKey, and asks no more
+	EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_LEGACY);
+	return true;
+}
+
+void AppDelegate::onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy) {
+	static bool shownThisRun = false;
+	//an update dialog is open: the offer waits for a later check
+	if (updaterBusy || !shouldShowMoveOffer(readMoveState(), enabled, shownThisRun))
+		return;
+	shownThisRun = true;
+	MessageWindow::Options options;
+	options.heading = TR("Đã có EasyKey mới", "The new EasyKey is here");
+	options.text = TR("Bạn muốn chuyển sang EasyKey mới hay ở lại EasyKey Legacy? Legacy vẫn được sửa lỗi, và bạn không phải chọn ngay: đóng hộp này thì lần sau EasyKey hỏi lại. EasyKey mới có bộ cài riêng, tự ký, nên Windows có thể cảnh báo hoặc hỏi quyền khi cài.",
+		"Move to the new EasyKey, or stay on EasyKey Legacy? Legacy keeps getting fixes, and you do not have to choose now: close this and EasyKey asks again next time. The new EasyKey has its own self-signed installer, so Windows may warn or ask for permission when you install it.");
+	options.buttons.push_back(TR("Chuyển sang EasyKey mới", "Move to the new EasyKey"));
+	options.buttons.push_back(TR("Ở lại EasyKey Legacy", "Stay on EasyKey Legacy"));
+	options.noDefault = true; //no answer is preselected: staying and moving weigh the same
+	int answer = MessageWindow::show(NULL, options);
+	if (answer == 0) {
+		EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_MOVING);
+		ShellExecute(NULL, _T("open"), SUCCESSOR_PAGE, NULL, NULL, SW_SHOWNORMAL);
+		showNotice(TR("Đang mở trang tải EasyKey mới", "Opening the new EasyKey's download page"),
+			TR("Legacy tự tắt ở lần khởi động sau khi bản mới đã cài xong", "Legacy steps aside at the next start once the new one is installed"));
+	} else if (answer == 1) {
+		EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_LEGACY);
+	}
+	//closed without an answer: not a choice, the offer comes back on a later run
 }
 
 void AppDelegate::onUninstall() {
