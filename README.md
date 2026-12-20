@@ -22,6 +22,20 @@ Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/l
 
 <img src="docs/screenshots/settings-light-vi.png" width="420" alt="Cửa sổ Cài đặt của EasyKey">
 
+<details>
+<summary>Hình ảnh</summary>
+
+| Cài đặt tối | Nâng cao | Giới thiệu |
+|---|---|---|
+| <img src="docs/screenshots/settings-dark.png" width="280"> | <img src="docs/screenshots/settings-dark-vi.png" width="280"> | <img src="docs/screenshots/about-vi.png" width="240"> |
+
+| Chuyển mã | Bảng báo Anh-Việt | Bảng báo Tiếng Anh |
+|---|---|---|
+| <img src="docs/screenshots/convert-vi.png" width="280"> | <img src="docs/screenshots/flyout.png" width="280"> | <img src="docs/screenshots/flyout-e.png" width="280"> |
+
+</details>
+
+
 
 </div>
 

@@ -22,6 +22,20 @@ Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) ·
 
 <img src="docs/screenshots/settings-dark.png" width="420" alt="EasyKey Settings window">
 
+<details>
+<summary>Screenshots</summary>
+
+| Settings light | Advanced | About |
+|---|---|---|
+| <img src="docs/screenshots/settings-light-vi.png" width="280"> | <img src="docs/screenshots/settings-appearance.png" width="280"> | <img src="docs/screenshots/about.png" width="240"> |
+
+| Convert text | Mixed pop-up | English pop-up |
+|---|---|---|
+| <img src="docs/screenshots/convert.png" width="280"> | <img src="docs/screenshots/flyout-v.png" width="280"> | <img src="docs/screenshots/flyout-e.png" width="280"> |
+
+</details>
+
+
 
 </div>
 
