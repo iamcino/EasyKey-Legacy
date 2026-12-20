@@ -414,6 +414,16 @@ foreach(mode linked included)
     endif()
 endforeach()
 
+#Legacy 1.6.0: the remote move-offer switch, the stay/move answer and when Legacy retires
+add_executable(MoveOfferTests MoveOfferTests.cpp ${APP_CORE_DIR}/VersionInfo.cpp)
+target_include_directories(MoveOfferTests PRIVATE ${APP_CORE_DIR})
+add_test(NAME MoveOfferTests COMMAND MoveOfferTests)
+
+#Legacy 1.6.0: Legacy's names move off "EasyKey" without touching the new EasyKey's
+add_executable(LegacyIdentityTests LegacyIdentityTests.cpp)
+target_include_directories(LegacyIdentityTests PRIVATE ${APP_CORE_DIR})
+add_test(NAME LegacyIdentityTests COMMAND LegacyIdentityTests)
+
 # T4 standalone mutation harness, enabled explicitly for smoke/ASan jobs.
 option(EASYKEY_BUILD_FUZZ "Build the engine mutation harness" OFF)
 option(EASYKEY_ENABLE_ASAN "Instrument tests and fuzz harness with AddressSanitizer" OFF)

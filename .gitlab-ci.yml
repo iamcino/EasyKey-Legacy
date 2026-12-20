@@ -21,9 +21,9 @@ mirror-integrity:
   stage: mirror
   script:
     - "$ErrorActionPreference = 'Stop'"
-    - "$github = (git ls-remote https://github.com/iamcino/EasyKey.git refs/heads/master).Split(\"`t\")[0].Trim()"
+    - "$github = (git ls-remote https://github.com/iamcino/EasyKey-Legacy.git refs/heads/master).Split(\"`t\")[0].Trim()"
     - "if (-not $github) { throw \"mirror-integrity: failed to read GitHub master tip\" }"
-    - "$gitlab = (git ls-remote https://gitlab.com/cino-group/easykey.git refs/heads/master).Split(\"`t\")[0].Trim()"
+    - "$gitlab = (git ls-remote https://gitlab.com/cino-group/easykey-legacy.git refs/heads/master).Split(\"`t\")[0].Trim()"
     - "if (-not $gitlab) { throw \"mirror-integrity: failed to read GitLab master tip\" }"
     - "Write-Host \"GitHub master: $github\""
     - "Write-Host \"GitLab master: $gitlab\""

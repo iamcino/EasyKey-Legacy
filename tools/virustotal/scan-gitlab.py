@@ -35,7 +35,7 @@ def parse_args(argv):
     values = {
         "version": None,
         "repo": str(Path(__file__).resolve().parents[2]),
-        "project": os.environ.get("CI_PROJECT_PATH") or "cino-group/easykey",
+        "project": os.environ.get("CI_PROJECT_PATH") or "cino-group/easykey-legacy",
         "gitlab": os.environ.get("CI_SERVER_URL") or "https://gitlab.com",
     }
     names = {"version": "version", "repo": "repo", "project": "project", "gitlab": "gitlab"}

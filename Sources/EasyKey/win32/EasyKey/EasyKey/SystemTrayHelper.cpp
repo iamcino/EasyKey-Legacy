@@ -663,13 +663,13 @@ static void loadTrayIcon() {
 		auto lighter = [](const int& c) { return c + (255 - c) * 18 / 100; };
 		tileTopColor = RGB(lighter(GetRValue(tileColor)), lighter(GetGValue(tileColor)), lighter(GetBValue(tileColor)));
 		letterColor = RGB(0xFF, 0xFF, 0xFF);
-		lstrcpyn(nid.szTip, (!vTwoModesOnly && vMixedEnglish) ? TR("EasyKey: đang gõ Anh-Việt", "EasyKey: typing Mixed") :
-			TR("EasyKey: đang gõ tiếng Việt", "EasyKey: typing Vietnamese"), 128);
+		lstrcpyn(nid.szTip, (!vTwoModesOnly && vMixedEnglish) ? TR("EasyKey Legacy: đang gõ Anh-Việt", "EasyKey Legacy: typing Mixed") :
+			TR("EasyKey Legacy: đang gõ tiếng Việt", "EasyKey Legacy: typing Vietnamese"), 128);
 	}
 	else {
 		tileTopColor = tileColor = darkTaskbar ? RGB(0xFF, 0xFF, 0xFF) : RGB(0x1C, 0x1C, 0x1C);
 		letterColor = darkTaskbar ? RGB(0x1C, 0x1C, 0x1C) : RGB(0xFF, 0xFF, 0xFF);
-		lstrcpyn(nid.szTip, TR("EasyKey: đang gõ tiếng Anh", "EasyKey: typing English"), 128);
+		lstrcpyn(nid.szTip, TR("EasyKey Legacy: đang gõ tiếng Anh", "EasyKey Legacy: typing English"), 128);
 	}
 	//mixed mode: a hollow tile, the V of Vietnamese on it with only its ring filled. Ring and V take the accent
 	//that reads on the taskbar (the deep one on a light taskbar, the light one on a dark taskbar), the hollow

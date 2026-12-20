@@ -2,21 +2,23 @@
 
 <img src="docs/images/easykey.png" width="96" alt="EasyKey">
 
-# EasyKey
+# EasyKey Legacy
 
 A Vietnamese input method for Windows 11. One file, `EasyKey.exe`, and no installer.
 
+This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The new EasyKey is being built separately. Legacy is still maintained: bug fixes, security and Windows compatibility, no new features. When the new one is ready, EasyKey Legacy asks whether you want to move or stay; nothing moves by itself.
+
 [Tiếng Việt](README.md) · **English**
 
-[![GitHub](https://img.shields.io/github/v/release/iamcino/EasyKey?label=GitHub&logo=github&color=0a7aff)](https://github.com/iamcino/EasyKey/releases/latest)
-[![GitLab](https://img.shields.io/gitlab/v/release/cino-group/easykey?label=GitLab&logo=gitlab&color=fc6d26)](https://gitlab.com/cino-group/easykey/-/releases)
-[![MSBuild](https://github.com/iamcino/EasyKey/actions/workflows/msbuild.yml/badge.svg?branch=master)](https://github.com/iamcino/EasyKey/actions/workflows/msbuild.yml)
+[![GitHub](https://img.shields.io/github/v/release/iamcino/EasyKey-Legacy?label=GitHub&logo=github&color=0a7aff)](https://github.com/iamcino/EasyKey-Legacy/releases/latest)
+[![GitLab](https://img.shields.io/gitlab/v/release/cino-group/easykey-legacy?label=GitLab&logo=gitlab&color=fc6d26)](https://gitlab.com/cino-group/easykey-legacy/-/releases)
+[![MSBuild](https://github.com/iamcino/EasyKey-Legacy/actions/workflows/msbuild.yml/badge.svg?branch=master)](https://github.com/iamcino/EasyKey-Legacy/actions/workflows/msbuild.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0a7aff)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-green)](LICENSE)
 
-### ⬇ Download EasyKey.exe: [from GitHub](https://github.com/iamcino/EasyKey/releases/latest/download/EasyKey.exe) · [from GitLab](https://gitlab.com/cino-group/easykey/-/releases/permalink/latest/downloads/EasyKey.exe)
+### ⬇ Download EasyKey.exe: [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) · [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe)
 
-Releases: [GitHub](https://github.com/iamcino/EasyKey/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey/-/releases) · [What's new](CHANGELOG.en.md) · [Report a bug](https://github.com/iamcino/EasyKey/issues)
+Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases) · [What's new](CHANGELOG.en.md) · [Report a bug](https://github.com/iamcino/EasyKey-Legacy/issues)
 
 <img src="docs/screenshots/settings-light.png" width="420" alt="EasyKey Settings window">
 
@@ -48,7 +50,7 @@ Releases: [GitHub](https://github.com/iamcino/EasyKey/releases/latest) · [GitLa
 
 ## Start here
 
-1. Download `EasyKey.exe` [from GitHub](https://github.com/iamcino/EasyKey/releases/latest/download/EasyKey.exe) or [from GitLab](https://gitlab.com/cino-group/easykey/-/releases/permalink/latest/downloads/EasyKey.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable.
+1. Download `EasyKey.exe` [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) or [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable.
 2. The first time you open it from Downloads or a temporary folder, EasyKey asks **Move EasyKey to a permanent folder?**. **Move** copies it to `%LOCALAPPDATA%\Programs\EasyKey` and runs it from there. **Keep it here** leaves the file where it is. If OpenKey is already installed, the first run copies its settings and shortcut list from `HKCU\Software\TuyenMai\OpenKey`.
 3. Defaults: Telex, Unicode, **Vietnamese**, **Smart typing** on, **Shortcuts: ko → không** on, and **Start with Windows** on.
 
@@ -188,7 +190,7 @@ No. Keys are handled on your computer. EasyKey does not record them unless you t
 The typing engine comes from OpenKey. The interface, Mixed, game mode, and the updater are EasyKey's.
 
 **Why both GitHub and GitLab?**
-Every release is published in both places, with the same signed files. The update check tries GitHub first, then GitLab. Source: [GitHub](https://github.com/iamcino/EasyKey) and [GitLab](https://gitlab.com/cino-group/easykey).
+Every release is published in both places, with the same signed files. The update check tries GitHub first, then GitLab. Source: [GitHub](https://github.com/iamcino/EasyKey-Legacy) and [GitLab](https://gitlab.com/cino-group/easykey-legacy).
 
 **Is there a macOS, Linux, 32-bit, or ARM build?**
 No. Windows x64 only.
@@ -197,7 +199,7 @@ No. Windows x64 only.
 Advanced › System › **Reset all settings**. The dialog says **Your shortcut list is kept.**
 
 **How do I remove EasyKey?**
-Advanced › System › **Remove EasyKey from Windows**, then confirm **Remove**. EasyKey quits, deletes its startup entry, its desktop shortcut, the `HKCU\Software\EasyKey` key, and the shortcut list, then opens the folder that contains `EasyKey.exe` so you can delete the file if you want.
+Advanced › System › **Remove EasyKey from Windows**, then confirm **Remove**. EasyKey quits, deletes its startup entry, its desktop shortcut, the `HKCU\Software\EasyKey Legacy` key, and the shortcut list, then opens the folder that contains `EasyKey.exe` so you can delete the file if you want.
 
 ## Troubleshooting
 
@@ -207,7 +209,7 @@ Releases are signed with the project's own certificate, not a commercial one. Th
 
 Antivirus software sometimes flags an input method, because it has to read keystrokes to add marks. To check that the file is a release build:
 
-- Download only from the release pages on [GitHub](https://github.com/iamcino/EasyKey/releases) or [GitLab](https://gitlab.com/cino-group/easykey/-/releases).
+- Download only from the release pages on [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) or [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
 - In PowerShell, in the file's folder, run `(Get-AuthenticodeSignature .\EasyKey.exe).SignerCertificate.Thumbprint`. It must print `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
 - Each release includes `virustotal-<version>.json`, which links to that build's VirusTotal report.
 
@@ -228,16 +230,16 @@ Adding Vietnamese under Windows Settings › Language also removes the underline
 - The app is running as administrator: turn on Advanced › System › **Run as administrator**.
 - Letters disappear or double when marks are added: try Advanced › Typing › **Send text through the clipboard**.
 - In a game: turn on [game mode](#game-mode).
-- Mixed mode got one word wrong: press **Esc** right after it. To help the guesser, [report the sentence you typed](https://github.com/iamcino/EasyKey/issues).
+- Mixed mode got one word wrong: press **Esc** right after it. To help the guesser, [report the sentence you typed](https://github.com/iamcino/EasyKey-Legacy/issues).
 
 ### Wrong text
 
 If the wrong text keeps coming back, for example raw keys such as "chaats" or capitals in the wrong places, turn on the key log and attach it to a bug report.
 
-1. Open PowerShell and run `reg add HKCU\Software\EasyKey /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
+1. Open PowerShell and run `reg add "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
 2. Tray menu › **Quit EasyKey**, then start EasyKey again.
 3. Type until the problem shows up. The log is `%TEMP%\EasyKeyKeyLog.txt`. Every 2000 lines the previous file is renamed to `EasyKeyKeyLog.old.txt`.
-4. Turn it off with `reg delete HKCU\Software\EasyKey /v vDebugKeyLog /f`, then start EasyKey again.
+4. Turn it off with `reg delete "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /f`, then start EasyKey again.
 
 The log records the keys you press. Do not type passwords while it is on, and read the file before you send it. The log turns itself off after 30 minutes: EasyKey writes `vDebugKeyLog` back to 0, so restarting EasyKey does not resume logging. To record again, set `vDebugKeyLog` to 1 as in step 1 and restart EasyKey. While it is on, the tray icon carries a red dot and its tooltip says the key log is recording.
 

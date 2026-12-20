@@ -7,7 +7,7 @@ You can build EasyKey yourself instead of downloading a release. How the program
 **Build on your PC**
 
 1. Install Visual Studio with the **Desktop development with C++** workload and the **v145** toolset. `EasyKey.vcxproj` sets `PlatformToolset` to `v145` and `LanguageStandard` to `stdcpp23`. Visual Studio 2022 only has the v143 toolset, so it cannot build this tree. Visual Studio 2026 includes that toolset.
-2. Get the source: `git clone https://github.com/iamcino/EasyKey.git`, or Code › Download ZIP on GitHub.
+2. Get the source: `git clone https://github.com/iamcino/EasyKey-Legacy.git`, or Code › Download ZIP on GitHub.
 3. Open `Sources/EasyKey/win32/EasyKey/EasyKey.sln`. Choose the `Release` configuration and the `x64` platform, then Build › Build Solution.
 4. The exe is at `Sources/EasyKey/win32/EasyKey/x64/Release/EasyKey.exe`.
 

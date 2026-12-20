@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `version.json`: versionName 1.5.1, versionCode 61. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.0, versionCode 62. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 This document says how EasyKey runs and where the code lives. How to use it is in the [README](../README.en.md). How to build it is in [BUILD](BUILD.en.md). How to contribute is in [CONTRIBUTING](../CONTRIBUTING.md#english).
 
@@ -186,17 +186,17 @@ The interface is owner-drawn. The two languages are chosen with `TR("tiếng Vi�
 **CP 1258** is always in **Typing encoding**. The tray menu's **Character encoding** submenu adds **CP 1258** only while that encoding is the one in use.
 
 ## 9. Settings storage
-- Everything is under `HKCU\Software\EasyKey`. Each option is a `REG_DWORD` with the variable's name, read with `APP_GET_DATA` and written with `APP_SET_DATA`.
+- Everything is under `HKCU\Software\EasyKey Legacy`. Each option is a `REG_DWORD` with the variable's name, read with `APP_GET_DATA` and written with `APP_SET_DATA`.
 - Binary values: `macroData` (the shortcut list), `smartSwitchKey` (per-app memory). `gameApps` and `disabledDefaultGames` are exe names, one per line.
 - On the first run, if `HKCU\Software\TuyenMai\OpenKey` exists, EasyKey copies it.
 - **Start with Windows**: the `EasyKey` value under `HKCU\...\CurrentVersion\Run`. With **Run as administrator** also on, the process starts unelevated and relaunches as administrator after verifying its own signature; an elevated logon task left by an older version is deleted on the first elevated run, at the latest the next logon.
-- **Remove EasyKey from Windows** deletes the `HKCU\Software\EasyKey` key (the shortcut list included), the startup entry, and the desktop shortcut.
+- **Remove EasyKey from Windows** deletes the `HKCU\Software\EasyKey Legacy` key (the shortcut list included), the startup entry, and the desktop shortcut.
 - **Reset all settings** does not delete `macroData`.
 
 ## 10. Updates
 `Updater.cpp` runs on its own thread.
 
-1. Read `version.json`, field `latestWinVersion.versionName`, and compare it with the running build. Try `raw.githubusercontent.com/iamcino/EasyKey/master/version.json` first, then `gitlab.com/cino-group/easykey/-/raw/master/version.json`. The check runs at startup and every 6 hours while **Check for updates automatically** is on (`UPDATE_CHECK_INTERVAL`).
+1. Read `version.json`, field `latestWinVersion.versionName`, and compare it with the running build. Try `raw.githubusercontent.com/iamcino/EasyKey-Legacy/master/version.json` first, then `gitlab.com/cino-group/easykey-legacy/-/raw/master/version.json`. The check runs at startup and every 6 hours while **Check for updates automatically** is on (`UPDATE_CHECK_INTERVAL`).
 2. **Update** downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the host that answered the check. The checksum file is `<64 hex digits>  EasyKey.exe`. The download is rejected if the SHA-256 does not match or the file does not start with `MZ`.
 3. Write `EasyKey.new.<random>.exe` with `CREATE_NEW` and keep the handle, which denies other writers and deleters. `UpdateSignature.cpp` checks the signature on that handle: one SHA-256 signature, a certificate byte-for-byte equal to the embedded `docs/signing/EasyKey-codesign.cer`, a chain built in memory that trusts only that certificate, and a required RFC 3161 timestamp that Windows trusts. A failure deletes the file. The SHA-256 only catches a broken download. The signature is what rejects a swapped exe.
 4. Rename the running file to `EasyKey.old.exe`, then rename the new file to `EasyKey.exe` through the handle that was checked. On failure, the old name is put back.

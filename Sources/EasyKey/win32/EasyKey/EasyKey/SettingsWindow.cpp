@@ -53,7 +53,7 @@ static void dropAccessible(SettingsAccessible*& accessible);
 #define MIN_WINDOW_HEIGHT 210
 #define MAX_FIT_HEIGHT 640 //opening Nâng cao grows the window up to this, then it scrolls
 #define SIDE 16 //space left and right of the cards
-#define SPELLING_GUIDE_URL _T("https://github.com/iamcino/EasyKey#ki%E1%BB%83m-tra-ch%C3%ADnh-t%E1%BA%A3-ti%E1%BA%BFng-vi%E1%BB%87t")
+#define SPELLING_GUIDE_URL _T("https://github.com/iamcino/EasyKey-Legacy#ki%E1%BB%83m-tra-ch%C3%ADnh-t%E1%BA%A3-ti%E1%BA%BFng-vi%E1%BB%87t")
 
 enum ItemKind {
 	K_LANG, K_HOTKEY, K_SECTION, K_SEGMENT, K_SEGBUTTON, K_EXPANDER,
@@ -215,7 +215,7 @@ void SettingsWindow::show() {
 	GetCursorPos(&cursor);
 	MONITORINFO mi = { sizeof(mi) };
 	GetMonitorInfo(MonitorFromPoint(cursor, MONITOR_DEFAULTTOPRIMARY), &mi);
-	CreateWindowEx(0, SETTINGS_CLASS, _T("EasyKey"), WINDOW_STYLE,
+	CreateWindowEx(0, SETTINGS_CLASS, _T("EasyKey Legacy"), WINDOW_STYLE,
 		mi.rcWork.left, mi.rcWork.top, 200, 200, NULL, NULL, hInstance, this);
 	if (!hWnd)
 		return;
@@ -1095,7 +1095,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		drawChevron(g, pal.text, (ctl.left + ctl.right) / 2.0f, (float)centerY(ctl), (float)s(10), expanded);
 		break;
 	case K_VERSION: {
-		static wstring version = _T("EasyKey ") + EasyKeyHelper::getVersionString();
+		static wstring version = _T("EasyKey Legacy ") + EasyKeyHelper::getVersionString();
 		RECT text = { rc.left, rc.top, rc.right - s(2), rc.bottom };
 		drawText(g, version.c_str(), text, fontCaption, pal.sub, 2, 1);
 		break;
@@ -1959,7 +1959,7 @@ private:
 			return contrastNote(good);
 		}
 		if (item.kind == K_VERSION)
-			return _T("EasyKey ") + EasyKeyHelper::getVersionString();
+			return _T("EasyKey Legacy ") + EasyKeyHelper::getVersionString();
 		return item.label ? item.label : _T("");
 	}
 	wstring valueOf(const SettingsWindow::Item& item) const {
@@ -2065,7 +2065,7 @@ public:
 		int item;
 		if (!resolve(child, item))
 			return E_INVALIDARG;
-		return text(name, item < 0 ? T(_T("Cài đặt EasyKey"), _T("EasyKey settings")) : nameOf(owner->items[item]));
+		return text(name, item < 0 ? T(_T("Cài đặt EasyKey Legacy"), _T("EasyKey Legacy settings")) : nameOf(owner->items[item]));
 	}
 	STDMETHODIMP get_accValue(VARIANT child, BSTR* value) override {
 		int item;

@@ -10,7 +10,7 @@ EasyKey không có tài khoản, không thu thập dữ liệu sử dụng, khô
 
 EasyKey đọc phím bấm để bỏ dấu. Nó giữ trong bộ nhớ các phím của từ đang gõ, và từ ngay trước đó khi đang ở **Anh-Việt**, rồi bỏ đi. Phím không được gửi qua mạng.
 
-Phím không được ghi ra file, trừ khi bạn tự bật nhật ký. Nhật ký tắt cho đến khi giá trị `vDebugKeyLog` trong `HKCU\Software\EasyKey` khác 0. Cách bật và tắt nằm ở mục [Gõ ra chữ sai](README.md#gõ-ra-chữ-sai). File là `%TEMP%\EasyKeyKeyLog.txt`. Nhật ký ghi phím bạn bấm. Đừng gõ mật khẩu khi đang bật. Nhật ký tự tắt sau 30 phút (giá trị `vDebugKeyLog` về 0), và khi đang ghi, biểu tượng khay có chấm đỏ.
+Phím không được ghi ra file, trừ khi bạn tự bật nhật ký. Nhật ký tắt cho đến khi giá trị `vDebugKeyLog` trong `HKCU\Software\EasyKey Legacy` khác 0. Cách bật và tắt nằm ở mục [Gõ ra chữ sai](README.md#gõ-ra-chữ-sai). File là `%TEMP%\EasyKeyKeyLog.txt`. Nhật ký ghi phím bạn bấm. Đừng gõ mật khẩu khi đang bật. Nhật ký tự tắt sau 30 phút (giá trị `vDebugKeyLog` về 0), và khi đang ghi, biểu tượng khay có chấm đỏ.
 
 **Ô mật khẩu.** **Tự động gõ thô trong ô mật khẩu** bật mặc định. Khi bật, EasyKey hỏi Windows ô đang có con trỏ có phải ô mật khẩu không. Nó chỉ đọc loại ô, không đọc chữ trong ô, và không ghi kết quả xuống đĩa. Việc hỏi này có thể khiến trình duyệt Chromium bật cây trợ năng (accessibility) của nó; EasyKey không đọc nội dung cây đó.
 
@@ -22,26 +22,29 @@ Phím không được ghi ra file, trừ khi bạn tự bật nhật ký. Nhật
 
 | Mục | Vị trí |
 |-----|--------|
-| Cài đặt | `HKCU\Software\EasyKey` |
+| Cài đặt | `HKCU\Software\EasyKey Legacy` |
 | Bảng gõ tắt | giá trị `macroData` trong khoá đó |
 | Chế độ gõ và bảng mã nhớ theo ứng dụng (tên file exe, ví dụ `chrome.exe`) | giá trị `smartSwitchKey` trong khoá đó |
 | Danh sách game | giá trị `gameApps` và `disabledDefaultGames` (tên file exe) |
-| Chạy cùng Windows, nếu bật | giá trị `EasyKey` trong `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. EasyKey không còn dùng tác vụ Task Scheduler: tác vụ `EasyKey` mà bản cũ tạo sẽ bị xoá - Windows chỉ cho tiến trình nâng quyền xoá tác vụ đó, nên việc xoá hoàn tất ở lần chạy nâng quyền đầu tiên, chậm nhất là lần đăng nhập kế tiếp. Khi bật **Chạy với quyền Admin**, EasyKey khởi động không nâng quyền rồi tự khởi động lại với quyền Admin sau khi xác minh chữ ký của chính nó, nên Windows hỏi UAC mỗi phiên |
-| Lối tắt trên màn hình nền, nếu bật | `EasyKey.lnk` trên Desktop |
+| Chạy cùng Windows, nếu bật | giá trị `EasyKey Legacy` trong `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. EasyKey không còn dùng tác vụ Task Scheduler: tác vụ `EasyKey` mà bản cũ tạo sẽ bị xoá - Windows chỉ cho tiến trình nâng quyền xoá tác vụ đó, nên việc xoá hoàn tất ở lần chạy nâng quyền đầu tiên, chậm nhất là lần đăng nhập kế tiếp. Khi bật **Chạy với quyền Admin**, EasyKey khởi động không nâng quyền rồi tự khởi động lại với quyền Admin sau khi xác minh chữ ký của chính nó, nên Windows hỏi UAC mỗi phiên |
+| Lối tắt trên màn hình nền, nếu bật | `EasyKey Legacy.lnk` trên Desktop |
+| Câu trả lời cho lời mời chuyển sang EasyKey mới | giá trị `MoveOfferState` trong khoá cài đặt |
 | Nhật ký phím, chỉ khi bạn bật `vDebugKeyLog` | `%TEMP%\EasyKeyKeyLog.txt` |
 
-Lần đầu chạy, nếu chưa có `HKCU\Software\EasyKey` mà máy đã có `HKCU\Software\TuyenMai\OpenKey`, EasyKey chép khoá OpenKey sang khoá của mình. Bản gốc không bị xoá. Dữ liệu này không được gửi đi.
+Lần đầu chạy, nếu chưa có `HKCU\Software\EasyKey Legacy` mà máy đã có `HKCU\Software\TuyenMai\OpenKey`, EasyKey chép khoá OpenKey sang khoá của mình. Bản gốc không bị xoá. Dữ liệu này không được gửi đi.
 
-**Gỡ EasyKey khỏi Windows** (Nâng cao › Hệ thống), rồi xác nhận **Gỡ EasyKey**, xoá khoá `HKCU\Software\EasyKey`, mục chạy cùng Windows, tác vụ `EasyKey` và `EasyKey.lnk`. Nhật ký phím và file `EasyKey.exe` không bị xoá. Khoá OpenKey gốc cũng không bị xoá, nên lần chạy đầu sau khi gỡ có thể chép lại.
+Từ 1.6.0, mọi tên trên đều chuyển sang `EasyKey Legacy`, để không đụng với bản EasyKey mới. Lần đầu chạy 1.6.0, EasyKey chép khoá `HKCU\Software\EasyKey` cũ sang khoá mới rồi xoá khoá cũ, xoá giá trị Run `EasyKey` cũ nếu nó trỏ đúng vào file đang chạy, và vẫn coi `EasyKey.lnk` cũ là lối tắt của mình. Khi bản EasyKey mới đã được cài, Legacy để yên những tên cũ đó.
+
+**Gỡ EasyKey khỏi Windows** (Nâng cao › Hệ thống), rồi xác nhận **Gỡ EasyKey**, xoá khoá `HKCU\Software\EasyKey Legacy`, mục chạy cùng Windows, tác vụ `EasyKey` và lối tắt trên màn hình nền. Nhật ký phím và file `EasyKey.exe` không bị xoá. Khoá OpenKey gốc cũng không bị xoá, nên lần chạy đầu sau khi gỡ có thể chép lại.
 
 ## Kết nối
 
 EasyKey chỉ tự mở kết nối trong hai trường hợp sau.
 
-- **Kiểm tra bản mới.** **Tự kiểm tra bản mới** bật mặc định (Nâng cao › Hệ thống). EasyKey kiểm tra lúc mở và mỗi 6 giờ. Lần kiểm tra chỉ đọc `version.json` bằng GET, không kèm nội dung gửi lên: trước là bản đính kèm bản phát hành mới nhất ở `github.com`, không được thì ở `gitlab.com`; khi bản phát hành không có tệp đó, EasyKey đọc bản trên nhánh master của kho mã.
+- **Kiểm tra bản mới.** **Tự kiểm tra bản mới** bật mặc định (Nâng cao › Hệ thống). EasyKey kiểm tra lúc mở và mỗi 6 giờ. Lần kiểm tra chỉ đọc `version.json` bằng GET, không kèm nội dung gửi lên: trước là bản đính kèm bản phát hành mới nhất ở `github.com`, không được thì ở `gitlab.com`; khi bản phát hành không có tệp đó, EasyKey đọc bản trên nhánh master của kho mã. Kho mã là `iamcino/EasyKey-Legacy` trên GitHub và `cino-group/easykey-legacy` trên GitLab. Công tắc của lời mời chuyển sang EasyKey mới nằm trong chính tệp này, nên không có kết nối nào thêm.
 - **Cập nhật.** Chỉ khi bạn bấm **Cập nhật**. EasyKey tải `EasyKey.exe` và `EasyKey.exe.sha256` từ trang phát hành của máy chủ đã trả lời lần kiểm tra, GitHub hoặc GitLab.
 
-Liên kết trong cửa sổ **Giới thiệu EasyKey**, nút **Windows gạch đỏ chữ Việt?** và nút **Mở trang tải về** (khi cập nhật không xong) chỉ mở trình duyệt khi bạn bấm.
+Liên kết trong cửa sổ **Giới thiệu EasyKey Legacy**, nút **Chuyển sang EasyKey mới**, nút **Windows gạch đỏ chữ Việt?** và nút **Mở trang tải về** (khi cập nhật không xong) chỉ mở trình duyệt khi bạn bấm.
 
 GitHub hoặc GitLab thấy địa chỉ IP của bạn như mọi lần truy cập. Xem [tuyên bố quyền riêng tư của GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) và [của GitLab](https://about.gitlab.com/privacy/).
 
@@ -57,7 +60,7 @@ EasyKey has no account, telemetry, analytics, crash reporting or advertising. Ke
 
 EasyKey reads key presses so it can add marks. It keeps the keys of the word you are typing in memory, and the word before that while **Mixed** is on, then drops them. Keys are not sent over the network.
 
-Keys are not written to a file unless you turn the log on yourself. The log stays off until the value `vDebugKeyLog` under `HKCU\Software\EasyKey` is not zero. How to turn it on and off is in [Wrong text](README.en.md#wrong-text). The file is `%TEMP%\EasyKeyKeyLog.txt`. It records the keys you press. Do not type a password while it is on. The log stops by itself after 30 minutes (the `vDebugKeyLog` value goes back to 0), and while it records the tray icon carries a red dot.
+Keys are not written to a file unless you turn the log on yourself. The log stays off until the value `vDebugKeyLog` under `HKCU\Software\EasyKey Legacy` is not zero. How to turn it on and off is in [Wrong text](README.en.md#wrong-text). The file is `%TEMP%\EasyKeyKeyLog.txt`. It records the keys you press. Do not type a password while it is on. The log stops by itself after 30 minutes (the `vDebugKeyLog` value goes back to 0), and while it records the tray icon carries a red dot.
 
 **Password fields.** **Auto-raw in password fields** is on by default. While it is on, EasyKey asks Windows whether the control with the cursor is a password field. It reads the kind of control, not the text in it, and it does not save the answer to disk. Asking can make a Chromium browser switch on its accessibility tree; EasyKey does not read that tree's contents.
 
@@ -69,25 +72,28 @@ Keys are not written to a file unless you turn the log on yourself. The log stay
 
 | Item | Location |
 |------|----------|
-| Settings | `HKCU\Software\EasyKey` |
+| Settings | `HKCU\Software\EasyKey Legacy` |
 | Shortcut list | value `macroData` in that key |
 | Typing mode and character encoding remembered per app (the exe file name, such as `chrome.exe`) | value `smartSwitchKey` in that key |
 | Game list | values `gameApps` and `disabledDefaultGames` (exe file names) |
-| Start with Windows, if on | value `EasyKey` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. EasyKey no longer uses a Task Scheduler task: a task an older version created is deleted - Windows lets only an elevated process delete it, so the deletion completes on the first elevated run, at the latest the next logon. With **Run as administrator** on, EasyKey starts unelevated and relaunches itself as administrator after verifying its own signature, so Windows asks for UAC approval each session |
-| Desktop shortcut, if on | `EasyKey.lnk` on the desktop |
+| Start with Windows, if on | value `EasyKey Legacy` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. EasyKey no longer uses a Task Scheduler task: a task an older version created is deleted - Windows lets only an elevated process delete it, so the deletion completes on the first elevated run, at the latest the next logon. With **Run as administrator** on, EasyKey starts unelevated and relaunches itself as administrator after verifying its own signature, so Windows asks for UAC approval each session |
+| Desktop shortcut, if on | `EasyKey Legacy.lnk` on the desktop |
+| Your answer to the offer to move to the new EasyKey | value `MoveOfferState` in the settings key |
 | Key log, only when you set `vDebugKeyLog` | `%TEMP%\EasyKeyKeyLog.txt` |
 
-On the first run, if `HKCU\Software\EasyKey` does not exist yet and `HKCU\Software\TuyenMai\OpenKey` does, EasyKey copies the OpenKey key into its own. The original key is left in place. That data is not sent anywhere.
+On the first run, if `HKCU\Software\EasyKey Legacy` does not exist yet and `HKCU\Software\TuyenMai\OpenKey` does, EasyKey copies the OpenKey key into its own. The original key is left in place. That data is not sent anywhere.
 
-**Remove EasyKey from Windows** (Advanced › System), then confirm **Remove**, deletes the `HKCU\Software\EasyKey` key, the startup entry, the `EasyKey` task and `EasyKey.lnk`. The key log and `EasyKey.exe` stay. The original OpenKey key stays too, so the first run after removal can copy it again.
+From 1.6.0 every name above moves to `EasyKey Legacy`, so it never clashes with the new EasyKey. On the first run of 1.6.0, EasyKey copies the old `HKCU\Software\EasyKey` key into the new one and then deletes the old key, deletes the old `EasyKey` Run value if it starts the running file, and still treats an old `EasyKey.lnk` as its own. Once the new EasyKey is installed, Legacy leaves those old names alone.
+
+**Remove EasyKey from Windows** (Advanced › System), then confirm **Remove**, deletes the `HKCU\Software\EasyKey Legacy` key, the startup entry, the `EasyKey` task and the desktop shortcut. The key log and `EasyKey.exe` stay. The original OpenKey key stays too, so the first run after removal can copy it again.
 
 ### Connections
 
 EasyKey opens a connection on its own in only two cases.
 
-- **Update check.** **Check for updates automatically** is on by default (Advanced › System). EasyKey checks at startup and every 6 hours. The check only reads `version.json` with a GET and no request body: first the copy attached to the latest release on `github.com`, then `gitlab.com` if GitHub does not answer; when a release carries no such file, EasyKey reads the copy on the repository's master branch.
+- **Update check.** **Check for updates automatically** is on by default (Advanced › System). EasyKey checks at startup and every 6 hours. The check only reads `version.json` with a GET and no request body: first the copy attached to the latest release on `github.com`, then `gitlab.com` if GitHub does not answer; when a release carries no such file, EasyKey reads the copy on the repository's master branch. The repositories are `iamcino/EasyKey-Legacy` on GitHub and `cino-group/easykey-legacy` on GitLab. The switch of the offer to move to the new EasyKey is in this same file, so it adds no connection.
 - **Update.** Only after you choose **Update**. EasyKey downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the release page of the host that answered the check, GitHub or GitLab.
 
-Links in the **About EasyKey** window, the button **Red underlines under Vietnamese?**, and the button **Open download page** (when an update does not finish) open your browser only when you click them.
+Links in the **About EasyKey Legacy** window, the button **Move to the new EasyKey**, the button **Red underlines under Vietnamese?**, and the button **Open download page** (when an update does not finish) open your browser only when you click them.
 
 GitHub or GitLab sees your IP address, as with any visit. See the [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) and the [GitLab privacy statement](https://about.gitlab.com/privacy/).

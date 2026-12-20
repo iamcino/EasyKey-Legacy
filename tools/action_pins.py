@@ -73,7 +73,7 @@ def publish():
         git("fetch", "--depth=1", "origin", ref, env=env)
     if not previous or git("rev-parse", previous + "^{tree}") != git("rev-parse", "HEAD^{tree}"):
         git("push", f"--force-with-lease={ref}:{previous}", "origin", "HEAD:" + ref, env=env)
-    pulls = "repos/iamcino/EasyKey/pulls"
+    pulls = "repos/iamcino/EasyKey-Legacy/pulls"
     if not api(f"{pulls}?state=open&base=master&head=iamcino:{BRANCH}"):
         api(pulls, dict(title=TITLE, head=BRANCH, base="master",
                         body="Review the grouped same-major action updates and PR checks."))

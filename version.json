@@ -1,6 +1,9 @@
 {
 	"latestWinVersion": {
-		"versionName": "1.5.1",
-		"versionCode": 61
+		"versionName": "1.6.0",
+		"versionCode": 62
+	},
+	"moveOffer": {
+		"enabled": false
 	}
 }

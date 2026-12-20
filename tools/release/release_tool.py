@@ -19,8 +19,8 @@ import release as driver
 import verify_notes
 
 ROOT = driver.ROOT
-GH = "https://github.com/iamcino/EasyKey.git"
-GL = "https://gitlab.com/cino-group/easykey.git"
+GH = "https://github.com/iamcino/EasyKey-Legacy.git"
+GL = "https://gitlab.com/cino-group/easykey-legacy.git"
 API = "https://gitlab.com/api/v4/projects/cino-group%2Feasykey"
 PLAN = ("pr", "ci", "merge", "sync", "tag", "dispatch", "publish",
         "VirusTotal", "verify", "mirror", "verify-mirror", "refs", "notify", "cleanup")
@@ -442,7 +442,7 @@ class Candidate(Hosts):
                 require(os.getenv("GITLAB_TOKEN"), "set GITLAB_TOKEN for the mirror")
                 s["mirroring"] = True
                 save()
-                python("release-gitlab", "-FromGitHub", "-Ref", target, "-Project", "cino-group/easykey",
+                python("release-gitlab", "-FromGitHub", "-Ref", target, "-Project", "cino-group/easykey-legacy",
                        "-GitLab", "https://gitlab.com")
             verify_mirror(gl("/releases/"+v, optional=True), target, v)
             s["GitLab_id"] = target
@@ -505,7 +505,7 @@ class Candidate(Hosts):
             issue = gh(path)
             if "pull_request" in issue:
                 continue
-            msg = f"@{issue['user']['login']} released in https://github.com/iamcino/EasyKey/releases/tag/{self.version}"
+            msg = f"@{issue['user']['login']} released in https://github.com/iamcino/EasyKey-Legacy/releases/tag/{self.version}"
             if not any(c["body"] == msg for c in pages(gh, path+"/comments")):
                 gh(path+"/comments", "-f", "body="+msg)
             s["notified"].append(number)

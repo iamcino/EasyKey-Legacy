@@ -23,6 +23,7 @@ the MIT license, see LICENSES/MIT.txt.
 #include "UpdateSignature.h"
 #include "../../../app-core/VersionInfo.h"
 #include "../../../app-core/CmdLineToken.h"
+#include "../../../app-core/MoveOffer.h"
 #include "AppDelegate.h"
 #include "EasyKeyManager.h"
 #include "MessageWindow.h"
@@ -42,17 +43,19 @@ struct ReleaseHost {
 	const wchar_t* notesPrefix;    //+ version
 	const wchar_t* page;
 };
+//from 1.6.0 the repositories are EasyKey Legacy's own: the old names (iamcino/EasyKey,
+//cino-group/easykey) go to the new EasyKey, and an update of Legacy must never come from there
 static const ReleaseHost hosts[] = {
-	{ L"https://github.com/iamcino/EasyKey/releases/latest/download/version.json",
-	  L"https://raw.githubusercontent.com/iamcino/EasyKey/master/version.json",
-	  L"https://github.com/iamcino/EasyKey/releases/download/", L"/",
-	  L"https://github.com/iamcino/EasyKey/releases/tag/",
-	  L"https://github.com/iamcino/EasyKey/releases/latest" },
-	{ L"https://gitlab.com/cino-group/easykey/-/releases/permalink/latest/downloads/version.json",
-	  L"https://gitlab.com/cino-group/easykey/-/raw/master/version.json",
-	  L"https://gitlab.com/cino-group/easykey/-/releases/", L"/downloads/",
-	  L"https://gitlab.com/cino-group/easykey/-/releases/",
-	  L"https://gitlab.com/cino-group/easykey/-/releases" },
+	{ L"https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/version.json",
+	  L"https://raw.githubusercontent.com/iamcino/EasyKey-Legacy/master/version.json",
+	  L"https://github.com/iamcino/EasyKey-Legacy/releases/download/", L"/",
+	  L"https://github.com/iamcino/EasyKey-Legacy/releases/tag/",
+	  L"https://github.com/iamcino/EasyKey-Legacy/releases/latest" },
+	{ L"https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/version.json",
+	  L"https://gitlab.com/cino-group/easykey-legacy/-/raw/master/version.json",
+	  L"https://gitlab.com/cino-group/easykey-legacy/-/releases/", L"/downloads/",
+	  L"https://gitlab.com/cino-group/easykey-legacy/-/releases/",
+	  L"https://gitlab.com/cino-group/easykey-legacy/-/releases" },
 };
 static const LONG hostCount = (LONG)(sizeof(hosts) / sizeof(hosts[0]));
 //written by the worker thread, read by the main thread
@@ -148,7 +151,7 @@ static string sha256Hex(const string& data) {
 
 //version names, their packed numbers and the version.json parse live in
 //app-core/VersionInfo.cpp, where the test suite can reach them
-bool Updater::check(string& newVersion, bool& failed) {
+bool Updater::check(string& newVersion, bool& failed, bool* moveOffer) {
 	DWORD current = EasyKeyHelper::getVersionNumber(); //major | minor << 8 | patch << 16
 	DWORD currentNumber = ((current & 0xFF) << 16) | (current & 0xFF00) | ((current >> 16) & 0xFF);
 	string data;
@@ -165,8 +168,13 @@ bool Updater::check(string& newVersion, bool& failed) {
 		//a candidate below the running version is an anomaly: scanUpdateHost
 		//keeps the search going so a stale or compromised host cannot hide a
 		//newer release on the other host
-		if (pickHostVersionCandidate(releaseData, masterData, candidate) &&
-			scanUpdateHost(scan, candidate, (int)index, currentNumber))
+		bool picked = pickHostVersionCandidate(releaseData, masterData, candidate);
+		bool settled = picked && scanUpdateHost(scan, candidate, (int)index, currentNumber);
+		//the move offer is read from the same file the version came from, so
+		//no request is added for it (PRIVACY.md); the host that won decides
+		if (picked && moveOffer && scan.bestHost == (int)index && scan.best == candidate)
+			*moveOffer = parseMoveOfferEnabled(releaseParsed && candidate == releaseCandidate ? releaseData : masterData);
+		if (settled)
 			break;
 	}
 	if (scan.best.empty()) {
@@ -208,6 +216,7 @@ struct Job {
 	bool inlineStatus = false; //report to the owner inline, see checkInline
 	bool newer = false;
 	bool failed = false; //version.json could not be read
+	bool moveOffer = false; //version.json switched the offer to move to the new EasyKey on
 	string version, exe;
 	wstring path; //where the new exe went
 	int result = DOWNLOAD_OK;
@@ -376,7 +385,7 @@ static void download(Job* job) {
 static DWORD WINAPI runJob(LPVOID param) {
 	Job* job = (Job*)param;
 	if (job->kind == JOB_CHECK)
-		job->newer = Updater::check(job->version, job->failed);
+		job->newer = Updater::check(job->version, job->failed, &job->moveOffer);
 	else
 		download(job);
 	PostMessage(messageWindow, WM_UPDATER_DONE, 0, (LPARAM)job);
@@ -470,7 +479,7 @@ bool Updater::launchElevatedVerified() {
 static void offer(Job* job, const HWND& owner) {
 	wstring version = utf8ToWideString(job->version);
 	MessageWindow::Options options;
-	options.heading = TR("Đã có EasyKey ", "EasyKey ") + version + TR("", " is available");
+	options.heading = TR("Đã có EasyKey Legacy ", "EasyKey Legacy ") + version + TR("", " is available");
 	options.text = TR("Cập nhật ngay? EasyKey sẽ tự tải về, thay file và khởi động lại.",
 		"Update now? EasyKey downloads it, replaces itself and restarts.");
 	options.link = TR("Xem có gì mới", "See what's new");
@@ -490,7 +499,19 @@ static void offer(Job* job, const HWND& owner) {
 	}
 }
 
+static void finishJobAndAnswer(Job* job);
+
+//a finished check may also carry the switch of the move offer. The offer waits
+//while Legacy itself is out of date (its update comes first) and while an update
+//dialog of its own is open (busy)
 static void finishJob(Job* job) {
+	bool checked = job->kind == JOB_CHECK && !job->failed && !job->newer, offer = job->moveOffer;
+	finishJobAndAnswer(job);
+	if (checked)
+		AppDelegate::getInstance()->onMoveOfferSwitch(offer, busy);
+}
+
+static void finishJobAndAnswer(Job* job) {
 	//the window that asked may have closed meanwhile
 	HWND owner = job->owner && IsWindow(job->owner) ? job->owner : NULL;
 	if (job->kind == JOB_CHECK) {
@@ -517,7 +538,7 @@ static void finishJob(Job* job) {
 				AppDelegate::getInstance()->showNotice(TR("Chưa kiểm tra được bản mới", "Could not check for updates"),
 					TR("Kiểm tra mạng, hoặc cho phép EasyKey trong phần mềm diệt virus", "Check the network, or allow EasyKey in your antivirus"));
 			else if (!job->silent)
-				AppDelegate::getInstance()->showNotice(TR("EasyKey đã là bản mới nhất", "EasyKey is up to date"),
+				AppDelegate::getInstance()->showNotice(TR("EasyKey Legacy đã là bản mới nhất", "EasyKey Legacy is up to date"),
 					TR("Phiên bản ", "Version ") + EasyKeyHelper::getVersionString());
 			delete job;
 			return;

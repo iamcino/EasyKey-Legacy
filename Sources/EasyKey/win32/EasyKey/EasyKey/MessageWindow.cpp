@@ -68,7 +68,7 @@ bool MessageWindow::ask(const HWND& owner, const wstring& heading, const wstring
 }
 
 wstring MessageWindow::title() const {
-	return L"EasyKey";
+	return L"EasyKey Legacy";
 }
 
 //an alert like the ones on a Mac: the app icon, the heading and the text centred above
@@ -113,7 +113,7 @@ void MessageWindow::layout() {
 	int first = -1;
 	for (int i = 0; i < count; i++) {
 		RECT rc = sideBySide ? makeRect(pad + i * (buttonW + gap), y, buttonW, buttonH) : makeRect(pad, y, inner, buttonH);
-		int index = addButton(ID_BUTTON + i, options->buttons[i], rc, i == 0);
+		int index = addButton(ID_BUTTON + i, options->buttons[i], rc, i == 0 && !options->noDefault);
 		if (i == 0)
 			first = index;
 		if (!sideBySide)
@@ -121,8 +121,8 @@ void MessageWindow::layout() {
 	}
 	y += sideBySide ? buttonH : -gap;
 	contentHeight = y + s(18);
-	//Enter answers with the main button
-	if (focus < 0)
+	//Enter answers with the main button; a question with no main answer waits for a pick
+	if (focus < 0 && !options->noDefault)
 		focus = first;
 }
 

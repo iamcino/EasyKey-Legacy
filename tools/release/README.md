@@ -201,3 +201,23 @@ P5 is submitted for review on real captures and offline evidence;
 no JOURNEY PASS is claimed. Missing actions continue to fail closed. A failed screen capture produces
 an explicitly labeled black diagnostic placeholder, not screenshot evidence.
 The events record capture_error and screenshot_kind.
+
+## Move offer (from 1.6.0)
+
+`version.json` carries `"moveOffer": { "enabled": false }` after `latestWinVersion`.
+EasyKey Legacy 1.6.0 and later read it from the same file the update check
+already downloads, and only `true` written exactly as a JSON boolean turns the
+offer to move to the new EasyKey on (`Sources/EasyKey/app-core/MoveOffer.h`).
+The text of the offer and the page it opens are in the binary, not in the file.
+
+The update check reads the `version.json` attached to the latest release and
+reads master only when that file cannot settle the check. So to switch the
+offer on or off (it is also the kill switch for new moves):
+
+1. Edit `moveOffer.enabled` in `version.json` on master.
+2. Replace the `version.json` asset of the latest Legacy release on both hosts
+   with that file (`gh release upload <tag> version.json --clobber` on GitHub,
+   and the matching asset on GitLab).
+
+`step_verify` fails a release whose GitHub `version.json` has no `moveOffer`
+block with a boolean `enabled`, so the switch is never dropped by a release.

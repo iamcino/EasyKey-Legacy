@@ -58,7 +58,7 @@ def parse_args(argv):
     values = {
         "repo": str(Path(__file__).resolve().parents[1]),
         "ref": "master",
-        "project": os.environ.get("CI_PROJECT_PATH") or "cino-group/easykey",
+        "project": os.environ.get("CI_PROJECT_PATH") or "cino-group/easykey-legacy",
         "gitlab": os.environ.get("CI_SERVER_URL") or "https://gitlab.com",
         "pfxpath": None,
         "fromgithub": False,
@@ -278,7 +278,7 @@ def main(argv=None):
             if args["fromgithub"]:
                 step(f"Downloading GitHub release {version}")
                 gh_headers = {"User-Agent": "easykey-release"}
-                gh = request_json("GET", f"https://api.github.com/repos/iamcino/EasyKey/releases/tags/{version}", gh_headers)
+                gh = request_json("GET", f"https://api.github.com/repos/iamcino/EasyKey-Legacy/releases/tags/{version}", gh_headers)
                 assets = gh.get("assets") or []
                 if not assets:
                     raise RuntimeError(f"GitHub release {version} has no assets")
