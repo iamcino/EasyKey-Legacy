@@ -12,6 +12,7 @@
 
 ### Cải tiến
 
+- Giao diện gần phong cách nhà hơn: lề 16, chữ thân 14, thẻ bo 12, nút và ô nhập bo 8, thanh chọn bo 10 cao 32, công tắc 44x26 có viền khi tắt; Glass tối dùng thẻ #121722 và đường kẻ rõ hơn. Không đổi bộ gõ hay thêm cài đặt.
 - Tài liệu và hình chụp được cập nhật theo bản 1.5.1 kiểu Glass: Cài đặt sáng và tối, nhóm **Giao diện** với lựa chọn **Solid** và **Glass**, Giới thiệu, Chuyển mã, Bảng gõ tắt, bảng báo chuyển chế độ và biểu tượng khay (Anh-Việt là chữ V trên khối rỗng) ở cả tiếng Việt và tiếng Anh, cùng trang web giới thiệu.
 
 ## 1.5.1 - 2026-12-18

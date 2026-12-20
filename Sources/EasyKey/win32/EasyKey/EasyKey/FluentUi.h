@@ -25,7 +25,7 @@ struct FluentPalette {
 	DWORD bg, card, cardHover, cardPressed, stroke, divider, track;
 	DWORD text, sub, disabled, accent, accentHover, onAccent;
 	DWORD field, fieldHover, link, linkHover, good, warning;
-	DWORD toggleOff, knob; //a switch that is off, and the round knob of every switch
+	DWORD toggleOff, toggleOffStroke, knob; //a switch that is off, and the round knob of every switch
 	DWORD input, inputStroke; //a text field: sunk a step below the card, with a hairline edge
 	//Glass only: see-through cards over Acrylic, with the light edge of Cino-UI's Liquid Glass
 	bool glass;

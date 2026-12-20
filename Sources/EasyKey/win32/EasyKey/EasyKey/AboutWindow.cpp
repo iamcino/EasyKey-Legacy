@@ -43,7 +43,7 @@ wstring AboutWindow::title() const {
 //card of rows like the settings window's, the update check and the copyright below
 void AboutWindow::layout() {
 	int layoutWidth = clientWidth();
-	int side = s(14);
+	int side = s(16);
 	int y = s(24);
 
 	int icon = s(72);
@@ -70,8 +70,8 @@ void AboutWindow::layout() {
 	addCard(makeRect(left, y, right - left, rowH * rowCount));
 	for (int i = 0; i < rowCount; i++) {
 		if (i > 0)
-			addDivider(left + s(14), right - s(14), y);
-		addText(rows[i].label, makeRect(left + s(14), y, s(110), rowH), fontBody);
+			addDivider(left + s(16), right - s(16), y);
+		addText(rows[i].label, makeRect(left + s(16), y, s(110), rowH), fontBody);
 		int linkRight = right - s(14);
 		int linkTop = y + (rowH - s(22)) / 2;
 		if (rows[i].id == ID_RELEASES) {

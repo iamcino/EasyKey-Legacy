@@ -103,7 +103,7 @@ void MacroWindow::layout() {
 	int layoutWidth = clientWidth(), height = clientHeight();
 	if (height <= 0)
 		height = contentHeight;
-	int left = s(14), right = layoutWidth - s(14); //the margins of the settings window
+	int left = s(16), right = layoutWidth - s(16); //the margins of the settings window
 
 	//fields for a shortcut and its text, with the buttons after them
 	wstring name = getEditText(ID_NAME);
@@ -146,7 +146,7 @@ void MacroWindow::layout() {
 	addText(TR("Từ gõ tắt", "Shortcut"), makeRect(left + s(14), y, nameW - s(14), headH), fontCaption, pal.sub);
 	addText(TR("Nội dung", "Text"), makeRect(left + nameW + s(8), y, s(200), headH), fontCaption, pal.sub);
 	y += headH;
-	addDivider(left + s(14), right - s(14), y);
+	addDivider(left + s(16), right - s(16), y);
 	listArea = makeRect(left + 1, y + 1, right - left - 2, max(s(40), cardBottom - y - s(2)));
 	Control list;
 	list.kind = F_CUSTOM;

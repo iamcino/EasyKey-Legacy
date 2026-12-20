@@ -12,6 +12,7 @@
 
 ### Changed
 
+- The interface sits closer to the house style: 16 px margins, 14 px body text, 12 px card radius, 8 px button and input radius, a 10 px segmented track 32 px high, and 44x26 switches with an off-state border; dark Glass uses a #121722 card and clearer dividers. No typing-engine change and no new settings.
 - The documentation and screenshots now match 1.5.1 with the Glass window style: Settings in light and dark mode, the **Appearance** group with the **Solid** and **Glass** choices, About, Convert text, Shortcut list, the switch notice and the tray icons (Mixed is a V on a hollow tile), in Vietnamese and English, and on the website.
 
 ## 1.5.1 - 2026-12-18

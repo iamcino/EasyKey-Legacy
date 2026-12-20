@@ -52,7 +52,7 @@ static void dropAccessible(SettingsAccessible*& accessible);
 #define WINDOW_WIDTH 440 //client width in DIPs
 #define MIN_WINDOW_HEIGHT 210
 #define MAX_FIT_HEIGHT 640 //opening Nâng cao grows the window up to this, then it scrolls
-#define SIDE 14 //space left and right of the cards
+#define SIDE 16 //space left and right of the cards
 #define SPELLING_GUIDE_URL _T("https://github.com/iamcino/EasyKey#ki%E1%BB%83m-tra-ch%C3%ADnh-t%E1%BA%A3-ti%E1%BA%BFng-vi%E1%BB%87t")
 
 enum ItemKind {
@@ -302,10 +302,10 @@ void SettingsWindow::applyTheme() {
 
 void SettingsWindow::createFonts() {
 	freeFonts();
-	fontBody = createFluentFont(false, (float)s(13));
+	fontBody = createFluentFont(false, (float)s(14));
 	fontCaption = createFluentFont(false, (float)s(12));
 	fontSmall = createFluentFont(false, (float)s(12));
-	fontStrong = createFluentFont(true, (float)s(13));
+	fontStrong = createFluentFont(true, (float)s(14));
 	fontTitle = createFluentFont(true, (float)s(14));
 	fontBadge = createFluentFont(false, (float)s(14), true);
 	fontBadgeEV = createFluentFontFit(false, (float)s(13), (float)s(10), L"EV", s(18), true);
@@ -339,7 +339,7 @@ void SettingsWindow::layout() {
 		item.label = label;
 		item.hint = hint;
 		item.rc = rc;
-		item.textRight = rc.right - s(14);
+		item.textRight = rc.right - s(16);
 		items.push_back(item);
 		return (int)items.size() - 1;
 	};
@@ -349,11 +349,11 @@ void SettingsWindow::layout() {
 		return i;
 	};
 	auto placeSwitch = [&](Item& item) {
-		item.ctl = makeRect(item.rc.right - s(14) - s(40), centerY(item.rc) - s(10), s(40), s(20));
-		item.textRight = item.ctl.left - s(14);
+		item.ctl = makeRect(item.rc.right - s(16) - s(44), centerY(item.rc) - s(13), s(44), s(26));
+		item.textRight = item.ctl.left - s(16);
 	};
 	auto placeField = [&](Item& item, const int& fieldWidth) {
-		item.ctl = makeRect(item.rc.right - s(14) - fieldWidth, centerY(item.rc) - s(15), fieldWidth, s(30));
+		item.ctl = makeRect(item.rc.right - s(16) - fieldWidth, centerY(item.rc) - s(16), fieldWidth, s(32));
 		item.textRight = item.ctl.left - s(12);
 	};
 
@@ -390,14 +390,14 @@ void SettingsWindow::layout() {
 	push(K_SECTION, 0, T(_T("Kiểu gõ"), _T("Input method")), NULL, makeRect(headingLeft, y, sectionRight - headingLeft, s(16)));
 	y += s(16) + s(4);
 	vector<LPCTSTR>& inputTypes = EasyKeyManager::getInputType();
-	int segment = push(K_SEGMENT, 0, NULL, NULL, makeRect(sectionLeft, y, sectionRight - sectionLeft, s(30)));
-	y += s(30);
+	int segment = push(K_SEGMENT, 0, NULL, NULL, makeRect(sectionLeft, y, sectionRight - sectionLeft, s(32)));
+	y += s(32);
 	int count = (int)inputTypes.size();
 	int segmentWidth = (sectionRight - sectionLeft - s(4) - s(2) * (count - 1)) / max(1, count);
 	for (int t = 0; t < count; t++) {
 		int x = sectionLeft + s(2) + t * (segmentWidth + s(2));
 		int w = t == count - 1 ? sectionRight - s(2) - x : segmentWidth;
-		push(K_SEGBUTTON, t, inputTypes[t], NULL, makeRect(x, items[segment].rc.top + s(2), w, s(26)));
+		push(K_SEGBUTTON, t, inputTypes[t], NULL, makeRect(x, items[segment].rc.top + s(2), w, s(28)));
 	}
 	if (glass) {
 		y += s(8);
@@ -407,7 +407,7 @@ void SettingsWindow::layout() {
 
 	//everything else is folded into one expander (compact single-line header)
 	int expander = add(K_EXPANDER, ACT_EXPAND, T(_T("Nâng cao"), _T("Advanced")), NULL, s(38));
-	items[expander].ctl = makeRect(items[expander].rc.right - s(14) - s(16), centerY(items[expander].rc) - s(8), s(16), s(16));
+	items[expander].ctl = makeRect(items[expander].rc.right - s(16) - s(16), centerY(items[expander].rc) - s(8), s(16), s(16));
 	items[expander].textRight = items[expander].ctl.left - s(12);
 	if (expanded) {
 		bool afterLabel = false;
@@ -425,7 +425,7 @@ void SettingsWindow::layout() {
 				//each group folds; its header is a row with a chevron
 				groupOpen = (openGroups & (1 << row.id)) != 0;
 				i = add(row.kind, row.id, T(row.vi, row.en), NULL, s(38));
-				items[i].ctl = makeRect(items[i].rc.right - s(14) - s(16), centerY(items[i].rc) - s(8), s(16), s(16));
+				items[i].ctl = makeRect(items[i].rc.right - s(16) - s(16), centerY(items[i].rc) - s(8), s(16), s(16));
 				items[i].textRight = items[i].ctl.left - s(12);
 				afterLabel = groupOpen;
 				continue;
@@ -449,11 +449,11 @@ void SettingsWindow::layout() {
 						widths[n] = textWidth(fontCaption, names[n]) + s(12);
 						total += widths[n] + s(2);
 					}
-					items[i].ctl = makeRect(items[i].rc.right - s(14) - total, centerY(items[i].rc) - s(15), total, s(30));
+					items[i].ctl = makeRect(items[i].rc.right - s(16) - total, centerY(items[i].rc) - s(16), total, s(32));
 					items[i].textRight = items[i].ctl.left - s(10);
 					int x = items[i].ctl.left + s(2);
 					for (int n = 0; n < count; n++) {
-						push(kind, n, names[n], NULL, makeRect(x, items[i].ctl.top + s(2), widths[n], s(26)));
+						push(kind, n, names[n], NULL, makeRect(x, items[i].ctl.top + s(2), widths[n], s(28)));
 						x += widths[n] + s(2);
 					}
 				};
@@ -478,12 +478,12 @@ void SettingsWindow::layout() {
 
 				if (vAccentColor == CUSTOM_ACCENT) {
 					//two hex fields, each with its label above
-					int fieldWidth = (right - left - s(28) - s(10)) / 2;
-					push(K_HEXFIELD, 0, T(_T("Chế độ sáng"), _T("Light mode")), NULL, makeRect(left + s(14), y, fieldWidth, s(52)));
-					push(K_HEXFIELD, 1, T(_T("Chế độ tối"), _T("Dark mode")), NULL, makeRect(left + s(14) + fieldWidth + s(10), y, fieldWidth, s(52)));
+					int fieldWidth = (right - left - s(32) - s(10)) / 2;
+					push(K_HEXFIELD, 0, T(_T("Chế độ sáng"), _T("Light mode")), NULL, makeRect(left + s(16), y, fieldWidth, s(52)));
+					push(K_HEXFIELD, 1, T(_T("Chế độ tối"), _T("Dark mode")), NULL, makeRect(left + s(16) + fieldWidth + s(10), y, fieldWidth, s(52)));
 					for (int n = 0; n < 2; n++) {
 						Item& field = items[items.size() - 2 + n];
-						field.ctl = makeRect(field.rc.left, field.rc.top + s(20), field.rc.right - field.rc.left, s(30));
+						field.ctl = makeRect(field.rc.left, field.rc.top + s(20), field.rc.right - field.rc.left, s(32));
 					}
 					y += s(56);
 					i = add(K_SUBTOGGLE, OPT_AUTO_DARK, T(_T("Tự tạo màu cho chế độ tối"), _T("Make the dark mode shade for me")), NULL, s(40));
@@ -846,7 +846,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 	//hairlines between rows start where the text starts, as on a Mac
 	auto divider = [&](const int& inset = 14) {
 		if (!item.afterLabel)
-			drawLine(g, pal.divider, rc.left + s(inset), rc.right - s(14), rc.top);
+			drawLine(g, pal.divider, rc.left + s(inset), rc.right - s(16), rc.top);
 	};
 	//keycaps with a thicker bottom edge, like the keys they stand for
 	auto drawKeys = [&](const wstring& hotKey, int x) {
@@ -919,7 +919,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		}
 		bool linkHot = index == hotItem && hotPart == 1;
 		if (linkHot)
-			fillRound(g, link, (float)s(6), pal.cardHover);
+			fillRound(g, link, (float)s(8), pal.cardHover);
 		drawText(g, mine ? T(_T("Huỷ"), _T("Cancel")) : T(_T("Đổi"), _T("Edit")), link, fontSmall, linkHot ? pal.linkHover : pal.link, 1, 1);
 		break;
 	}
@@ -928,14 +928,14 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		break;
 	case K_SEGMENT:
 		//same track and raised pill as the choices in Giao diện, so every segmented control reads alike
-		fillRound(g, rc, (float)s(8), pal.track, pal.stroke);
+		fillRound(g, rc, (float)s(10), pal.track, pal.stroke);
 		break;
 	case K_SEGBUTTON: {
 		bool on = item.id == vInputType;
 		if (on)
-			fillRaised(g, pal, rc, (float)s(6));
+			fillRaised(g, pal, rc, (float)s(8));
 		else if (hot)
-			fillRound(g, rc, (float)s(6), pressed ? pal.cardPressed : pal.cardHover);
+			fillRound(g, rc, (float)s(8), pressed ? pal.cardPressed : pal.cardHover);
 		//one font for both states so the labels do not shift when the choice changes
 		drawText(g, item.label, rc, fontSmall, on || hot ? pal.text : pal.sub, 1, 1);
 		break;
@@ -945,7 +945,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		bool open = (openGroups & (1 << item.id)) != 0;
 		divider(42);
 		rowHover();
-		drawGroupIcon(g, item.id, (float)(rc.left + s(14)), cy - s(16) / 2.0f, s(16) / 16.0f, pal.text);
+		drawGroupIcon(g, item.id, (float)(rc.left + s(16)), cy - s(16) / 2.0f, s(16) / 16.0f, pal.text);
 		int labelLeft = rc.left + s(42);
 		drawText(g, item.label, makeRect(labelLeft, rc.top, item.textRight - labelLeft, rc.bottom - rc.top),
 			fontBody, pal.text, 0, 1);
@@ -963,14 +963,14 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		divider();
 		if (enabled)
 			rowHover();
-		drawLabel(fontBody, rc.left + s(14), textColor, enabled ? pal.sub : pal.disabled);
+		drawLabel(fontBody, rc.left + s(16), textColor, enabled ? pal.sub : pal.disabled);
 		paintSwitch(g, ctl, getOption(item.id), hot, enabled);
 		break;
 	case K_SUBCOMBO: {
 		divider();
 		rowHover();
-		drawLabel(fontBody, rc.left + s(14), pal.text, pal.sub);
-		fillRound(g, ctl, (float)s(6), hot ? pal.fieldHover : pal.field, pal.stroke);
+		drawLabel(fontBody, rc.left + s(16), pal.text, pal.sub);
+		fillRound(g, ctl, (float)s(8), hot ? pal.fieldHover : pal.field, pal.stroke);
 		RECT field = { ctl.left + s(10), ctl.top, ctl.right - s(30), ctl.bottom };
 		drawText(g, codeTableName(vCodeTable), field, fontSmall, pal.text, 0, 1);
 		drawChevron(g, pal.sub, (float)(ctl.right - s(16)), (float)centerY(ctl), (float)s(10), false);
@@ -979,8 +979,8 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 	case K_SUBBUTTON: {
 		divider();
 		bool active = isInteractive(index, 0);
-		drawLabel(fontBody, rc.left + s(14), pal.text, pal.sub);
-		fillRound(g, ctl, (float)s(6), (hot && active) ? (pressed ? pal.field : pal.fieldHover) : pal.field, pal.stroke);
+		drawLabel(fontBody, rc.left + s(16), pal.text, pal.sub);
+		fillRound(g, ctl, (float)s(8), (hot && active) ? (pressed ? pal.field : pal.fieldHover) : pal.field, pal.stroke);
 		LPCTSTR text = T(_T("Khôi phục"), _T("Reset"));
 		if (item.id == ACT_SPELLING_GUIDE)
 			text = T(_T("Xem cách sửa"), _T("How to fix"));
@@ -997,7 +997,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 	}
 	case K_SUBSEG:
 		divider();
-		drawLabel(fontBody, rc.left + s(14), pal.text, pal.sub);
+		drawLabel(fontBody, rc.left + s(16), pal.text, pal.sub);
 		fillRound(g, ctl, (float)s(8), pal.track, pal.stroke);
 		break;
 	case K_UILANG:
@@ -1005,15 +1005,15 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 	case K_SURFACE: {
 		bool on = item.id == (item.kind == K_UILANG ? vUiLanguage : item.kind == K_THEME ? vThemeMode : vSurfaceStyle);
 		if (on)
-			fillRaised(g, pal, rc, (float)s(6));
+			fillRaised(g, pal, rc, (float)s(8));
 		else if (hot)
 			fillRound(g, rc, (float)s(6), pal.cardHover);
 		drawText(g, item.label, rc, fontCaption, on || hot ? pal.text : pal.sub, 1, 1);
 		break;
 	}
 	case K_SUBLABEL: {
-		drawLine(g, pal.divider, rc.left + s(14), rc.right - s(14), rc.top);
-		RECT label = { rc.left + s(14), rc.top, rc.right - s(14), rc.bottom };
+		drawLine(g, pal.divider, rc.left + s(16), rc.right - s(14), rc.top);
+		RECT label = { rc.left + s(16), rc.top, rc.right - s(14), rc.bottom };
 		if (item.id == 1) {
 			//a quiet caption sitting low, close to the buttons it names
 			label.top += s(10);
@@ -1049,7 +1049,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		bool active = isInteractive(index, 0);
 		drawText(g, item.label, makeRect(rc.left, rc.top, rc.right - rc.left, s(18)), fontCaption, pal.sub, 0, 1);
 		//a text field like the ones in the other EasyKey windows, with the accent halo while typing
-		paintTextField(g, pal, ctl, (float)s(6), editing, hot && active);
+		paintTextField(g, pal, ctl, (float)s(8), editing, hot && active);
 		COLORREF color = item.id == 0 ? (COLORREF)vAccentLight : customDark();
 		RECT chip = makeRect(ctl.left + s(8), centerY(ctl) - s(7), s(14), s(14));
 		fillRound(g, chip, (float)s(3), argb(255, color));
@@ -1067,7 +1067,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 	case K_NOTE: {
 		bool good = false;
 		wstring text = contrastNote(good);
-		drawText(g, text.c_str(), makeRect(rc.left + s(14), rc.top, rc.right - rc.left - s(28), rc.bottom - rc.top), fontCaption, good ? pal.good : pal.warning, 0, 1);
+		drawText(g, text.c_str(), makeRect(rc.left + s(16), rc.top, rc.right - rc.left - s(28), rc.bottom - rc.top), fontCaption, good ? pal.good : pal.warning, 0, 1);
 		break;
 	}
 	case K_LINK:
@@ -1084,14 +1084,14 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 			drawLine(g, pal.divider, rc.left + 1, rc.right - 1, rc.bottom - 1);
 		} else if (pal.glass) {
 			//Glass: hover and press are drawn over the see-through card, not in its place
-			fillCard(g, pal, rc, (float)s(10), pal.card);
+			fillCard(g, pal, rc, (float)s(12), pal.card);
 			if (hot)
-				fillRound(g, rc, (float)s(10), pressed ? pal.cardPressed : pal.cardHover);
+				fillRound(g, rc, (float)s(12), pressed ? pal.cardPressed : pal.cardHover);
 		} else {
-			fillRound(g, rc, (float)s(10), pressed ? pal.cardPressed : hot ? pal.cardHover : pal.card, pal.stroke);
+			fillRound(g, rc, (float)s(12), pressed ? pal.cardPressed : hot ? pal.cardHover : pal.card, pal.stroke);
 		}
 		//bold like the Kiểu gõ heading: it is the parent of the group rows below it
-		drawLabel(fontStrong, rc.left + s(14), pal.text, pal.sub);
+		drawLabel(fontStrong, rc.left + s(16), pal.text, pal.sub);
 		drawChevron(g, pal.text, (ctl.left + ctl.right) / 2.0f, (float)centerY(ctl), (float)s(10), expanded);
 		break;
 	case K_VERSION: {
@@ -1150,14 +1150,14 @@ void SettingsWindow::paint(HDC hdc) {
 			fillCard(g, pal, toView(heroArea), (float)s(12), pal.card);
 		//Glass only: the cards under Kiểu gõ and under the footer
 		if (IntersectRect(&visible, &inputArea, &view))
-			fillCard(g, pal, toView(inputArea), (float)s(10), pal.card);
+			fillCard(g, pal, toView(inputArea), (float)s(12), pal.card);
 		if (IntersectRect(&visible, &footerArea, &view))
-			fillCard(g, pal, toView(footerArea), (float)s(10), pal.card);
+			fillCard(g, pal, toView(footerArea), (float)s(12), pal.card);
 		Gdiplus::GraphicsPath expandPath;
 		if (expanded) {
-			addRoundRect(expandPath, toView(expandArea), (float)s(10));
+			addRoundRect(expandPath, toView(expandArea), (float)s(12));
 			if (IntersectRect(&visible, &expandArea, &view))
-				fillCard(g, pal, toView(expandArea), (float)s(10), pal.card);
+				fillCard(g, pal, toView(expandArea), (float)s(12), pal.card);
 		}
 		for (int i = 0; i < (int)items.size(); i++) {
 			if (!IntersectRect(&visible, &items[i].rc, &view))

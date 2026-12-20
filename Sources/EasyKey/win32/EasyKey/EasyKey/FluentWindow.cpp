@@ -231,15 +231,15 @@ void FluentWindow::applyTheme() {
 void FluentWindow::createFonts() {
 	freeFonts();
 	//the type sizes of the settings window, so a row reads the same wherever it is
-	fontBody = createFluentFont(false, (float)s(13));
+	fontBody = createFluentFont(false, (float)s(14));
 	fontCaption = createFluentFont(false, (float)s(12));
 	fontSmall = createFluentFont(false, (float)s(12));
-	fontStrong = createFluentFont(true, (float)s(13));
+	fontStrong = createFluentFont(true, (float)s(14));
 	fontTitle = createFluentFont(true, (float)s(14));
 	fontDisplay = createFluentFont(true, (float)s(20));
 	fontBadge = createFluentFont(false, (float)s(22), true);
 
-	editFont = CreateFont(-s(13), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+	editFont = CreateFont(-s(14), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
 		CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, ThemeHelper::getFontFace());
 	for (auto& edit : edits)
 		SendMessage(edit.second, WM_SETFONT, (WPARAM)editFont, TRUE);
@@ -396,7 +396,7 @@ int FluentWindow::addSwitchRow(const int& id, const wstring& label, const wstrin
 	c.rc = rc;
 	c.on = on;
 	c.divider = divider;
-	c.ctl = makeRect(rc.right - s(14) - s(40), centerY(rc) - s(10), s(40), s(20));
+	c.ctl = makeRect(rc.right - s(16) - s(44), centerY(rc) - s(13), s(44), s(26));
 	return add(c);
 }
 
@@ -408,7 +408,7 @@ int FluentWindow::addComboRow(const int& id, const wstring& label, const wstring
 	c.value = value;
 	c.rc = rc;
 	c.divider = divider;
-	c.ctl = makeRect(rc.right - s(14) - fieldWidth, centerY(rc) - s(15), fieldWidth, s(30));
+	c.ctl = makeRect(rc.right - s(16) - fieldWidth, centerY(rc) - s(16), fieldWidth, s(32));
 	return add(c);
 }
 
@@ -649,7 +649,7 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 
 	//label of a row, with an optional hint below it
 	auto drawLabel = [&](const int& right) {
-		RECT label = { rc.left + s(14), rc.top, right, rc.bottom };
+		RECT label = { rc.left + s(16), rc.top, right, rc.bottom };
 		DWORD color = c.enabled ? pal.text : pal.disabled;
 		if (!c.hint.empty()) {
 			RECT top = label, bottom = label;
@@ -663,7 +663,7 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 	};
 	auto rowBackground = [&](const bool& hover) {
 		if (c.divider)
-			drawLine(g, pal.divider, rc.left + s(14), rc.right - s(14), rc.top);
+			drawLine(g, pal.divider, rc.left + s(16), rc.right - s(16), rc.top);
 		if (hover && c.enabled) {
 			RECT area = { rc.left + 1, rc.top + 1, rc.right - 1, rc.bottom };
 			fillRect(g, isPressed ? pal.cardPressed : pal.cardHover, area);
@@ -675,7 +675,7 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 		drawText(g, c.text, rc, c.font ? c.font : fontBody, textColor, c.align, c.wrap ? 0 : 1, c.wrap);
 		break;
 	case F_CARD:
-		fillCard(g, pal, rc, (float)s(10), pal.card);
+		fillCard(g, pal, rc, (float)s(12), pal.card);
 		break;
 	case F_DIVIDER:
 		drawLine(g, pal.divider, rc.left, rc.right, rc.top);
@@ -690,13 +690,13 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 	case F_BUTTON: {
 		//with Glass cardPressed is a tint drawn over a card, so a pressed button keeps its own fill
 		DWORD fill = !c.enabled ? pal.field : isPressed ? (pal.glass ? pal.field : pal.cardPressed) : isHot ? pal.fieldHover : pal.field;
-		fillRound(g, rc, (float)s(6), fill, pal.stroke);
+		fillRound(g, rc, (float)s(8), fill, pal.stroke);
 		drawText(g, c.text, rc, fontSmall, c.enabled ? pal.text : pal.disabled, 1, 1);
 		break;
 	}
 	case F_ACCENT: {
 		DWORD fill = !c.enabled ? pal.disabled : isHot ? pal.accentHover : pal.accent;
-		fillRound(g, rc, (float)s(6), isPressed ? fade(fill, 85) : fill);
+		fillRound(g, rc, (float)s(8), isPressed ? fade(fill, 85) : fill);
 		drawText(g, c.text, rc, fontSmall, pal.onAccent, 1, 1);
 		break;
 	}
@@ -719,7 +719,7 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 	case F_COMBO: {
 		rowBackground(isHot);
 		drawLabel(c.ctl.left - s(12));
-		fillRound(g, c.ctl, (float)s(6), isHot ? pal.fieldHover : pal.field, pal.stroke);
+		fillRound(g, c.ctl, (float)s(8), isHot ? pal.fieldHover : pal.field, pal.stroke);
 		RECT field = { c.ctl.left + s(10), c.ctl.top, c.ctl.right - s(30), c.ctl.bottom };
 		drawText(g, c.value, field, fontSmall, pal.text, 0, 1);
 		drawChevron(g, pal.sub, (float)(c.ctl.right - s(16)), (float)centerY(c.ctl), (float)s(10), false);
@@ -728,8 +728,8 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 	case F_HOTKEY: {
 		rowBackground(false);
 		int labelWidth = textWidth(fontBody, c.text);
-		drawText(g, c.text, makeRect(rc.left + s(14), rc.top, labelWidth, rc.bottom - rc.top), fontBody, pal.text, 0, 1);
-		int x = rc.left + s(14) + labelWidth + s(12);
+		drawText(g, c.text, makeRect(rc.left + s(16), rc.top, labelWidth, rc.bottom - rc.top), fontBody, pal.text, 0, 1);
+		int x = rc.left + s(16) + labelWidth + s(12);
 		RECT rest = { x, rc.top, c.ctl.left - s(4), rc.bottom };
 		if (capturing == c.id) {
 			if (captureModifiers) {
@@ -747,7 +747,7 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 		}
 		bool linkHot = isHot;
 		if (linkHot)
-			fillRound(g, c.ctl, (float)s(6), pal.cardHover);
+			fillRound(g, c.ctl, (float)s(8), pal.cardHover);
 		drawText(g, capturing == c.id ? TR("Huỷ", "Cancel") : TR("Đổi", "Edit"), c.ctl, fontSmall,
 			linkHot ? pal.linkHover : pal.link, 1, 1);
 		break;
