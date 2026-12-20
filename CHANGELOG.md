@@ -4,6 +4,10 @@
 
 ## Chưa phát hành
 
+### Tính năng mới
+
+- Tắt bộ gõ trong từng ứng dụng: menu khay › **Tắt bộ gõ trong (tên ứng dụng)**. Trong ứng dụng đó phím đi thẳng vào như trong ô mật khẩu. KeePass, KeePassXC, Bitwarden và 1Password được tắt sẵn, nên mật khẩu chính gõ trong chúng không còn bị bỏ dấu.
+
 ## 1.6.0 - 2026-12-20
 
 ### Tính năng mới

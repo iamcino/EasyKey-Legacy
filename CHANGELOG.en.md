@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### New
+
+- Turn off typing per app: tray menu › **Turn off typing in (app name)**. In that app keys go straight through, as in a password field. KeePass, KeePassXC, Bitwarden and 1Password are off from the start, so a master password typed in them no longer gets marks.
+
 ## 1.6.0 - 2026-12-20
 
 ### New
