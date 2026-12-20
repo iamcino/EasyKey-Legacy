@@ -22,27 +22,7 @@ Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/l
 
 <img src="docs/screenshots/settings-light-vi.png" width="420" alt="Cửa sổ Cài đặt của EasyKey">
 
-<details>
-<summary>Giao diện tối, Giới thiệu, Chuyển mã, Bảng gõ tắt, bảng báo chuyển Việt/Anh và icon khay</summary>
-
-<table>
-<tr>
-<td align="center" valign="top"><img src="docs/screenshots/settings-dark-vi.png" width="360" alt="Cài đặt, giao diện tối"><br><sub><b>Cài đặt, giao diện tối</b></sub></td>
-<td align="center" valign="top"><img src="docs/screenshots/about-vi.png" width="360" alt="Giới thiệu"><br><sub><b>Giới thiệu</b></sub></td>
-</tr>
-<tr>
-<td align="center" valign="top"><img src="docs/screenshots/convert-vi.png" width="360" alt="Chuyển mã"><br><sub><b>Chuyển mã</b></sub></td>
-<td align="center" valign="top"><img src="docs/screenshots/shortcuts-vi.png" width="360" alt="Bảng gõ tắt"><br><sub><b>Bảng gõ tắt</b></sub></td>
-</tr>
-</table>
-
-<table>
-<tr><th></th><th>Tiếng Việt</th><th>Anh-Việt</th><th>Tiếng Anh</th></tr>
-<tr><th>Bảng báo</th><td align="center"><img src="docs/screenshots/flyout-v.png" width="190" alt="Bảng báo: Tiếng Việt"></td><td align="center"><img src="docs/screenshots/flyout.png" width="190" alt="Bảng báo: Anh-Việt"></td><td align="center"><img src="docs/screenshots/flyout-e.png" width="259" alt="Bảng báo: Tiếng Anh"></td></tr>
-<tr><th>Icon khay</th><td align="center"><img src="docs/screenshots/tray-v.png" width="32" alt="Icon khay: Tiếng Việt"></td><td align="center"><img src="docs/screenshots/tray-ev.png" width="32" alt="Icon khay: Anh-Việt"></td><td align="center"><img src="docs/screenshots/tray-e.png" width="32" alt="Icon khay: Tiếng Anh"></td></tr>
-</table>
-
-</details>
+[Cài đặt, giao diện tối](docs/screenshots/settings-dark-vi.png) | [Giới thiệu](docs/screenshots/about-vi.png) | [Chuyển mã](docs/screenshots/convert-vi.png) | [Bảng gõ tắt](docs/screenshots/shortcuts-vi.png) | [Bảng báo: Tiếng Việt](docs/screenshots/flyout-v.png) | [Bảng báo: Anh-Việt](docs/screenshots/flyout.png) | [Bảng báo: Tiếng Anh](docs/screenshots/flyout-e.png) | [Icon khay: Tiếng Việt](docs/screenshots/tray-v.png) | [Icon khay: Anh-Việt](docs/screenshots/tray-ev.png) | [Icon khay: Tiếng Anh](docs/screenshots/tray-e.png)
 
 </div>
 
@@ -146,7 +126,7 @@ Màn hình chính có chế độ gõ (**Tiếng Việt**, **Anh-Việt**, **Ti�
 
 **Kiểu giao diện** (Nâng cao › **Giao diện**) có hai lựa chọn: **Solid** là mặc định, cửa sổ dùng nền Mica và thẻ đặc như trước; **Glass** dùng nền Acrylic làm mờ hình nền phía sau, thẻ và nút trong suốt một phần, có viền sáng và ánh sáng nhẹ ở góc trên, biểu tượng khay cũng thành khối kính mờ. Glass áp dụng cho Cài đặt, Giới thiệu, hộp thông báo, **Chuyển mã**, **Bảng gõ tắt** và bảng báo khi chuyển chế độ. Glass cần Windows 11 22H2 trở lên và bật hiệu ứng trong suốt của Windows; trên Windows 10, khi tắt hiệu ứng trong suốt hoặc dùng chủ đề Tương phản cao, cửa sổ vẫn hiện như Solid. Hình chụp trong tài liệu này dùng Glass.
 
-<p align="center"><img src="docs/screenshots/settings-appearance-vi.png" width="420" alt="Nhóm Giao diện trong Cài đặt, Kiểu giao diện đang chọn Glass"></p>
+[Nhóm Giao diện trong Cài đặt, Kiểu giao diện đang chọn Glass](docs/screenshots/settings-appearance-vi.png)
 
 **Hiện thông báo khi chuyển Việt/Anh** bật mặc định. Popup không hiện khi Windows báo đang có game, video hoặc trình chiếu chiếm màn hình. **Kêu bíp khi chuyển Việt/Anh** tắt mặc định.
 
