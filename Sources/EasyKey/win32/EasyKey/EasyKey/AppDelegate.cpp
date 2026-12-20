@@ -153,6 +153,11 @@ int AppDelegate::run(HINSTANCE instance) {
 		if (vCheckNewVersion)
 			Updater::checkQuietly();
 	});
+	//after the user chose to move, the new EasyKey may finish installing while Legacy
+	//runs: look every few seconds, two registry reads, so the two never type together until a restart
+	SetTimer(NULL, 0, 5000, [](HWND, UINT, UINT_PTR, DWORD) {
+		AppDelegate::getInstance()->watchForSuccessor();
+	});
 
 	MSG msg;
 	// Main message loop:
@@ -404,6 +409,18 @@ bool AppDelegate::retireForSuccessor() {
 	return true;
 }
 
+void AppDelegate::watchForSuccessor() {
+	static bool asking = false; //the timer fires again while the notice is up
+	if (asking || readMoveState() != MOVE_MOVING || !EasyKeyHelper::isSuccessorInstalled())
+		return;
+	asking = true;
+	if (!retireForSuccessor()) {
+		onEasyKeyExit();
+		return;
+	}
+	asking = false;
+}
+
 void AppDelegate::onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy) {
 	static bool shownThisRun = false;
 	//an update dialog is open: the offer waits for a later check
@@ -422,7 +439,7 @@ void AppDelegate::onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy
 		EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_MOVING);
 		ShellExecute(NULL, _T("open"), SUCCESSOR_PAGE, NULL, NULL, SW_SHOWNORMAL);
 		showNotice(TR("Đang mở trang tải EasyKey mới", "Opening the new EasyKey's download page"),
-			TR("Legacy tự tắt ở lần khởi động sau khi bản mới đã cài xong", "Legacy steps aside at the next start once the new one is installed"));
+			TR("Cài xong bản mới thì Legacy tự tắt", "Legacy steps aside once the new one is installed"));
 	} else if (answer == 1) {
 		EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_LEGACY);
 	}

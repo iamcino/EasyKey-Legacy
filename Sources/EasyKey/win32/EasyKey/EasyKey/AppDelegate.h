@@ -62,6 +62,8 @@ public: //event
 	void onUpdateAvailable(const int& notice);
 	//a check read the switch of the move offer (MoveOffer.h); updaterBusy while an update dialog of its own is open
 	void onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy);
+	//on a timer while the user is moving: the new EasyKey just finished installing, so Legacy steps aside now
+	void watchForSuccessor();
 	void onUninstall();
 	void onDefaultConfig();
 
