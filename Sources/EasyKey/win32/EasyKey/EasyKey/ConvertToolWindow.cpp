@@ -61,7 +61,7 @@ wstring ConvertToolWindow::title() const {
 void ConvertToolWindow::layout() {
 	int layoutWidth = clientWidth();
 	//the margins, row heights and section headings of the settings window
-	int left = s(14), right = layoutWidth - s(14);
+	int left = s(16), right = layoutWidth - s(16);
 	int rowH = s(38), hintRowH = s(50), fieldW = s(170);
 	int y = s(16);
 	auto section = [&](const wstring& text) {

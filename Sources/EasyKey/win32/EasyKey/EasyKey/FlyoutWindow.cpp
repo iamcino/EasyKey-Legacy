@@ -274,7 +274,7 @@ void FlyoutWindow::render(const UINT& dpi, const RECT& workArea, const bool& mes
 	//which breaks them up when the screen is scaled above 100%
 	float margin = s(SHADOW);
 	float pillHeight = s(64);
-	float radius = s(14); //a card, like the ones in the settings window
+	float radius = s(12); //a card, like the ones in the settings window
 	float titleHeight = pillHeight / 2 + s(1);
 	IDWriteTextFormat* titleFormat = textFormat(DWRITE_FONT_WEIGHT_SEMI_BOLD, s(15));
 	IDWriteTextFormat* detailFormat = textFormat(DWRITE_FONT_WEIGHT_NORMAL, s(12));

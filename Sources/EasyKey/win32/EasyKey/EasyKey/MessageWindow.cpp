@@ -98,7 +98,7 @@ void MessageWindow::layout() {
 	}
 	if (!options->check.empty()) {
 		y += s(4);
-		addSwitchRow(ID_CHECK, options->check, L"", makeRect(pad - s(14), y, inner + s(28), s(38)), options->checked, false);
+		addSwitchRow(ID_CHECK, options->check, L"", makeRect(pad - s(16), y, inner + s(32), s(38)), options->checked, false);
 		y += s(38);
 	}
 

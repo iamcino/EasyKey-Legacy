@@ -41,6 +41,7 @@ void fillPalette(FluentPalette& pal, const bool& dark, const bool& translucent, 
 		pal.field = 0xFF636366; //raised controls: buttons and the chosen segment
 		pal.fieldHover = 0xFF6E6E73;
 		pal.toggleOff = 0xFF48484A;
+		pal.toggleOffStroke = 0xFF8E8E93;
 		pal.knob = 0xFFF2F2F2;
 		pal.good = 0xFF6CCB5F;
 		pal.warning = 0xFFFCE100;
@@ -61,6 +62,7 @@ void fillPalette(FluentPalette& pal, const bool& dark, const bool& translucent, 
 		pal.field = 0xFFFFFFFF;
 		pal.fieldHover = 0xFFF5F5F5;
 		pal.toggleOff = 0xFFE3E3E5;
+		pal.toggleOffStroke = 0xFF8E8E93;
 		pal.knob = 0xFFFFFFFF;
 		pal.good = 0xFF0F7B0F;
 		pal.warning = 0xFF9D5D00;
@@ -79,15 +81,17 @@ void fillPalette(FluentPalette& pal, const bool& dark, const bool& translucent, 
 		const BYTE cardAlpha = 0xDB;
 		if (dark) {
 			pal.sub = 0xFFCCCCD1;
-			pal.card = argb(cardAlpha, RGB(0x2C, 0x2C, 0x2E));
+			pal.card = argb(cardAlpha, RGB(0x12, 0x17, 0x22));
 			pal.cardHover = 0x14FFFFFF; //drawn over the card
 			pal.cardPressed = 0x0D000000;
 			pal.stroke = 0x1AFFFFFF;
-			pal.divider = 0x24FFFFFF;
+			pal.divider = 0x2AFFFFFF;
 			pal.track = 0x12FFFFFF;
 			pal.field = 0x29FFFFFF;
 			pal.fieldHover = 0x38FFFFFF;
 			pal.toggleOff = 0x1FFFFFFF;
+			pal.toggleOffStroke = 0x80FFFFFF;
+			pal.text = 0xFFFFFFFF;
 			pal.rimStart = 0x70FFFFFF;
 			pal.rimMid = 0x26FFFFFF;
 			pal.rimEnd = 0x4DFFFFFF;
@@ -99,12 +103,13 @@ void fillPalette(FluentPalette& pal, const bool& dark, const bool& translucent, 
 			pal.cardHover = 0x40FFFFFF; //drawn over the card
 			pal.cardPressed = 0x0D000000;
 			pal.stroke = 0x1C0F172A;
-			pal.divider = 0x1F000000;
+			pal.divider = 0x26000000;
 			pal.track = 0x120F172A;
 			pal.sub = 0xFF57575C;
 			pal.field = 0xD4FFFFFF;
 			pal.fieldHover = 0xE6FFFFFF;
 			pal.toggleOff = 0x1A000000;
+			pal.toggleOffStroke = 0xFF6E6E73;
 			pal.rimStart = 0xF5FFFFFF;
 			pal.rimMid = 0x66FFFFFF;
 			pal.rimEnd = 0xB3FFFFFF;
@@ -126,6 +131,7 @@ void fillPalette(FluentPalette& pal, const bool& dark, const bool& translucent, 
 		pal.onAccent = argb(255, GetSysColor(COLOR_HIGHLIGHTTEXT));
 		pal.link = pal.linkHover = argb(255, GetSysColor(COLOR_HOTLIGHT));
 		pal.toggleOff = window;
+		pal.toggleOffStroke = text;
 		pal.knob = text;
 		pal.input = window;
 		pal.inputStroke = text;
@@ -264,7 +270,7 @@ void paintToggle(Gdiplus::Graphics& g, const FluentPalette& pal, const RECT& rc,
 	DWORD track = on ? (hot && enabled ? pal.accentHover : pal.accent) : pal.toggleOff;
 	if (!enabled)
 		track = fade(track, 45);
-	fillRound(g, rc, height / 2, track);
+	fillRound(g, rc, height / 2, track, on ? 0 : (enabled ? pal.toggleOffStroke : fade(pal.toggleOffStroke, 55)));
 	//the knob almost fills the track and sits on a soft shadow, as on a Mac
 	float inset = max(2.0f, height / 10);
 	float knob = height - inset * 2;
