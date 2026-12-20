@@ -31,7 +31,7 @@ Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/l
 
 | Chuyển mã | Bảng báo Anh-Việt | Bảng báo Tiếng Anh |
 |---|---|---|
-| <img src="docs/screenshots/convert-vi.png" width="280"> | <img src="docs/screenshots/flyout.png" width="280"> | <img src="docs/screenshots/flyout-e.png" width="280"> |
+| <img src="docs/screenshots/convert-vi.png" width="280"> | <img src="docs/screenshots/popup-mixed.png" width="280"> | <img src="docs/screenshots/popup-english.png" width="280"> |
 
 </details>
 

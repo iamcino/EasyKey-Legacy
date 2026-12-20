@@ -31,7 +31,7 @@ Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) ·
 
 | Convert text | Mixed pop-up | English pop-up |
 |---|---|---|
-| <img src="docs/screenshots/convert.png" width="280"> | <img src="docs/screenshots/flyout-v.png" width="280"> | <img src="docs/screenshots/flyout-e.png" width="280"> |
+| <img src="docs/screenshots/convert.png" width="280"> | <img src="docs/screenshots/popup-mixed-dark.png" width="280"> | <img src="docs/screenshots/popup-english.png" width="280"> |
 
 </details>
 
