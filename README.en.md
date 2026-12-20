@@ -20,9 +20,8 @@ This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The new EasyKey is bei
 
 Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases) · [What's new](CHANGELOG.en.md) · [Report a bug](https://github.com/iamcino/EasyKey-Legacy/issues)
 
-<img src="docs/screenshots/settings-light.png" width="420" alt="EasyKey Settings window">
+<img src="docs/screenshots/settings-dark.png" width="420" alt="EasyKey Settings window">
 
-[Settings, dark theme](docs/screenshots/settings-dark.png) | [About](docs/screenshots/about.png) | [Convert text](docs/screenshots/convert.png) | [Shortcut list](docs/screenshots/shortcuts.png) | [Pop-up: Vietnamese](docs/screenshots/flyout-v.png) | [Pop-up: Mixed](docs/screenshots/flyout.png) | [Pop-up: English](docs/screenshots/flyout-e.png) | [Tray icon: Vietnamese](docs/screenshots/tray-v.png) | [Tray icon: Mixed](docs/screenshots/tray-ev.png) | [Tray icon: English](docs/screenshots/tray-e.png)
 
 </div>
 
@@ -126,7 +125,6 @@ The main screen has the mode buttons (**Vietnamese**, **Mixed**, **English**), t
 
 **Window style** (Advanced › **Appearance**) offers **Solid**, the default, with the Mica backdrop and solid cards as before, and **Glass**, which uses the Acrylic backdrop to blur the desktop behind the window, with partly see-through cards and buttons, a light edge and a soft shine at the top; the tray icon becomes a frosted tile too. Glass covers Settings, About, the alerts, **Convert text**, **Shortcut list** and the switch notice. Glass needs Windows 11 22H2 or later with transparency effects on; on Windows 10, with transparency effects off or with a contrast theme, the windows look like Solid. The screenshots in this document use Glass.
 
-[The Appearance group in Settings, with Glass selected as the window style](docs/screenshots/settings-appearance.png)
 
 **Show a notice when switching** is on by default. The popup stays hidden while Windows reports a full-screen game, video, or presentation. **Beep when switching** is off by default.
 
