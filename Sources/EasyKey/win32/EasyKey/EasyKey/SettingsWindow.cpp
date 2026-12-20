@@ -123,7 +123,7 @@ static const RowInfo advancedRows[] = {
 	{ K_SUBBUTTON, ACT_GAME_APPS, _T("Chế độ game"), _T("Game mode"), _T("Trong game Enter gõ tiếng Việt; phím giả lập bị bỏ thì chat bằng tiếng Anh"), _T("Enter types Vietnamese in game; chat in English if simulated keys are dropped") },
 	{ K_GROUP, 7, _T("Hệ thống"), _T("System") },
 	{ K_SUBTOGGLE, OPT_RUN_WITH_WINDOWS, _T("Chạy cùng Windows"), _T("Start with Windows") },
-	{ K_SUBTOGGLE, OPT_WARN_CONFLICT, _T("Cảnh báo khi bộ gõ khác đang chạy"), _T("Warn when another Vietnamese keyboard runs") },
+	{ K_SUBTOGGLE, OPT_WARN_CONFLICT, _T("Cảnh báo khi bộ gõ khác đang chạy"), _T("Warn about other Vietnamese keyboards") },
 	{ K_SUBTOGGLE, OPT_RUN_AS_ADMIN, _T("Chạy với quyền Admin"), _T("Run as administrator"), _T("Để gõ được trong ứng dụng chạy quyền Admin"), _T("To type in apps that run as administrator") },
 	{ K_SUBTOGGLE, OPT_DESKTOP_SHORTCUT, _T("Lối tắt trên màn hình nền"), _T("Desktop shortcut") },
 	{ K_SUBTOGGLE, OPT_CHECK_UPDATE, _T("Tự kiểm tra bản mới"), _T("Check for updates automatically") },
@@ -446,7 +446,7 @@ void SettingsWindow::layout() {
 					afterLabel = false;
 					int widths[3], total = s(4);
 					for (int n = 0; n < count; n++) {
-						widths[n] = textWidth(fontCaption, names[n]) + s(12);
+						widths[n] = textWidth(fontCaption, names[n]) + s(kind == K_UILANG ? 10 : 12);
 						total += widths[n] + s(2);
 					}
 					items[i].ctl = makeRect(items[i].rc.right - s(16) - total, centerY(items[i].rc) - s(16), total, s(32));
