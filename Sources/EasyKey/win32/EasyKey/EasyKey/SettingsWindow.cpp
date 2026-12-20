@@ -998,7 +998,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 	case K_SUBSEG:
 		divider();
 		drawLabel(fontBody, rc.left + s(16), pal.text, pal.sub);
-		fillRound(g, ctl, (float)s(8), pal.track, pal.stroke);
+		fillRound(g, ctl, (float)s(10), pal.track, pal.stroke);
 		break;
 	case K_UILANG:
 	case K_THEME:
@@ -1007,7 +1007,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		if (on)
 			fillRaised(g, pal, rc, (float)s(8));
 		else if (hot)
-			fillRound(g, rc, (float)s(6), pal.cardHover);
+			fillRound(g, rc, (float)s(8), pal.cardHover);
 		drawText(g, item.label, rc, fontCaption, on || hot ? pal.text : pal.sub, 1, 1);
 		break;
 	}
