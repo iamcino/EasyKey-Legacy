@@ -88,12 +88,20 @@ int main() {
     key(KEY_W);
     check(packetIs(vWillProcess, 0, 1) && lastCharIs(0x01B0), "a session reset between the two w makes the second one u+horn too: ww shows as u+horn twice");
 
+    //"bar" alone is "bả" (Vietnamese first, 2026-12-21); after the clear
+    //English "is" the space gives it back
     fresh();
+    key(KEY_I); key(KEY_S); key(KEY_SPACE);
     key(KEY_B); key(KEY_A); key(KEY_R);
     check(packetIs(vWillProcess, 1, 1), "bar mid-word: r is the hoi tone on a");
     key(KEY_SPACE);
     check((hook->code == vRestore || hook->code == vRestoreAndStartNewSession) && hook->backspaceCount == 2 && hook->newCharCount == 3,
           "EV: the space gives bar back (two backspaces, retype b a r)");
+
+    fresh();
+    key(KEY_B); key(KEY_A); key(KEY_R);
+    key(KEY_SPACE);
+    check(hook->code == vDoNothing, "EV: bar alone keeps the hoi tone (Vietnamese first)");
 
     fresh();
     key(KEY_B); key(KEY_A); key(KEY_R);

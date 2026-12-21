@@ -141,8 +141,9 @@ int main() {
     check(barRestored(), "unchanged: a mouse click before the new field forgets the earlier words");
 
     //4. inside one field the words before still count: no chord, no click between them
+    //("tooi" is Vietnamese; "ddress" would itself count as English, it spells no Vietnamese word)
     earlierTabs();
-    type(" ddress bar");
+    type(" tooi bar");
     type(" ");
     check(barKeptHoiTone(), "unchanged: in the same field the words before still steer bar");
 

@@ -947,7 +947,8 @@ void testCapsLock() {
     expectCaps("CapsLock-EV", "VIET ^<vieejt tieengs ", L"VIETviệt tiếng ");
     expectCaps("CapsLock-EV", "^VIET ^<vieejt tieengs ", L"VIETviệt tiếng ");
     expectCaps("CapsLock-EV", "^VIET^<vieejt tieengs ", L"VIEviệt tiếng ");
-    expectCaps("CapsLock-EV", "this ^AB^<<<vieejt tieengs ", L"thisviệt tiếng ");
+    //"this" alone is Vietnamese first in EV too (2026-12-21): its tone stays
+    expectCaps("CapsLock-EV", "this ^AB^<<<vieejt tieengs ", L"thíviệt tiếng ");
     expectCaps("CapsLock-EV", "viet ^AB^<<<vieejt tieengs ", L"vietviệt tiếng ");
     expectCaps("CapsLock-EV", "VIET^<<<<vieejt tieengs ", L"việt tiếng ");
     //micro cell 1 in EV: the toggle tuple at capsStatus 0, 1 and 2

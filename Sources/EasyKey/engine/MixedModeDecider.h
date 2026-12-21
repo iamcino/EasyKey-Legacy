@@ -23,6 +23,9 @@ struct MixedWord {
     vector<Uint32> keys, vietnamese;
     int score, contextBefore;
     bool english;
+    //Vietnamese only by the Vietnamese-first rule (englishWins): a clear English word
+    //right after it turns it back, even with mixedFixLast off
+    bool vietnameseFirst = false;
 };
 
 //token classifier for code-like identifiers, camelCase, URLs, and emails in Mixed mode

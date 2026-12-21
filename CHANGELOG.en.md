@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## Unreleased
+
+### Changed
+
+- Mixed mode puts Vietnamese first: a word typed on its own or at the start that is also a Vietnamese word comes out Vietnamese, so "as" gives "á" instead of "as", unless the English word is far more common ("is" stays "is"). A clear English word typed next turns the first word back, so "this is a test" still comes out right.
+
 ## 1.6.1 - 2026-12-21
 
 ### New
