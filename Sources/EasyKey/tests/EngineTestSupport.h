@@ -277,6 +277,7 @@ inline void expectRobust(const char* name, bool ok) {
 }
 
 void testTelex();
+void testSyllableSweep();
 void testMixed();
 void testTrailingW();
 void testMixedChar();
