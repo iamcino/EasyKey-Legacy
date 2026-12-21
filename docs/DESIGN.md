@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `version.json`: versionName 1.6.1, versionCode 63. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.2, versionCode 64. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 Tài liệu này nói EasyKey chạy thế nào và mã nằm ở đâu. Cách dùng ở [README](../README.md), cách build ở [BUILD](BUILD.md), cách đóng góp ở [CONTRIBUTING](../CONTRIBUTING.md).
 
