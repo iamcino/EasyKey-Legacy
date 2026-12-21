@@ -2,7 +2,7 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
-## Unreleased
+## 1.6.1 - 2026-12-21
 
 ### New
 
