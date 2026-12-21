@@ -165,9 +165,10 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
         }
     }
     //a word that spells no Vietnamese word at all ("address") is left raw by the spelling
-    //check, not here; it still tells the next word that English came first
+    //check, not here; it still tells the next word that English came first. Short ones
+    //are left out: chat words like "oke" go with Vietnamese too ("oke á")
     int contextLanguage = language;
-    if (language == 0 && !codeLike && !in.spellingOk && !in.keys.empty())
+    if (language == 0 && !codeLike && !in.spellingOk && in.keys.size() >= 5)
         contextLanguage = 1;
     if (contextLanguage != 0 && !codeLike)
         _context = (contextBefore + contextLanguage * 100) / 2;

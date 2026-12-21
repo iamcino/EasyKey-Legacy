@@ -380,6 +380,16 @@ void testMixedChar() {
     expectTyping("Pkg0 g1 Vietnamese first kept", "this tooi ", L"th\u00ed t\u00f4i ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Pkg0 g1 a clear word alone stays English", "is ", L"is ");
+    //"á" closing a Vietnamese sentence stays "á", with or without punctuation,
+    //and after a short chat word that spells no Vietnamese word
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Pkg0 g1 a at sentence end", "ddi ddaau as ", L"\u0111i \u0111\u00e2u \u00e1 ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Pkg0 g1 a before question mark", "ddi ddaau as? ", L"\u0111i \u0111\u00e2u \u00e1? ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Pkg0 g1 a after English word in Vietnamese", "tooi test xong roofi as ", L"t\u00f4i test xong r\u1ed3i \u00e1 ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Pkg0 g1 a after chat word", "oke as ", L"oke \u00e1 ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Pkg0 g1 as tie", "tooi as ", L"t\u00f4i \u00e1 ");
     //a clear word stays clear in any reachable context
