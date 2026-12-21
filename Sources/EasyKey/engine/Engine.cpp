@@ -1589,8 +1589,8 @@ static bool hasTripleW() {
 //in the Vietnamese syllable inventory restores raw - no English
 //wordlist. Minimal inventory-gap rules (structure + named gaps):
 //  a-final breve: "law" -> la-breve (breve never ends a syllable)
-//  d + a-circumflex + t: "data" -> dat-circumflex (not in inventory)
-//  ph + o-circumflex + t: "photo" -> phot-circumflex (not in inventory)
+//  plain d + a-circumflex + t, unmarked or sắc: "data" -> dat-circumflex
+//  ph + o-circumflex + t, unmarked: "photo" -> phot-circumflex
 //  u-horn o-horn hook + ng: "wrong" -> uong-hook (not in inventory)
 bool syllableGateInvalid() {
     if (vKeyActiveConfig().freeMark || vKeyActiveConfig().inputType == vVNI)
@@ -1614,16 +1614,21 @@ bool syllableGateInvalid() {
     if (nucleusEnd - onsetEnd == 1 && CHR(onsetEnd) == KEY_A &&
         (TypingWord[onsetEnd] & TONEW_MASK) && codaLen == 0)
         return true;
-    //plain-d onset gap: d + a-circumflex + t
-    if (onsetEnd == 1 && CHR(0) == KEY_D && !(TypingWord[0] & CHAR_CODE_MASK) &&
+    //plain-d onset gap: d + a-circumflex + t, unmarked or with sắc ("data"). The
+    //stroke of đ is TONE_MASK on KEY_D (CHAR_CODE_MASK never sits in TypingWord),
+    //so "đất" passes, and so does "dật" (ẩn dật) with nặng
+    if (onsetEnd == 1 && CHR(0) == KEY_D && !(TypingWord[0] & TONE_MASK) &&
         nucleusEnd - onsetEnd == 1 && codaLen == 1 &&
         CHR(onsetEnd) == KEY_A && (TypingWord[onsetEnd] & TONE_MASK) &&
+        (TypingWord[onsetEnd] & MARK_MASK) != MARK5_MASK &&
         CHR(nucleusEnd) == KEY_T)
         return true;
-    //ph onset gap: ph + o-circumflex + t
+    //ph onset gap: ph + o-circumflex + t without a mark ("photo"). With one it is
+    //a word: "phốt" (bóc phốt)
     if (onsetEnd == 2 && CHR(0) == KEY_P && CHR(1) == KEY_H &&
         nucleusEnd - onsetEnd == 1 && codaLen == 1 &&
         CHR(onsetEnd) == KEY_O && (TypingWord[onsetEnd] & TONE_MASK) &&
+        !(TypingWord[onsetEnd] & MARK_MASK) &&
         CHR(nucleusEnd) == KEY_T)
         return true;
     //uong with hook tone: nucleus u-horn o-horn, hook mark, coda ng
@@ -2122,9 +2127,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
                 if (TypingWord[i] & MARK_MASK)
                     hasTone = true;
                 if (TypingWord[i] & (TONE_MASK | TONEW_MASK))
-                    hasShape = true;
-                if (CHR(i) == KEY_D && (TypingWord[i] & CHAR_CODE_MASK))
-                    hasShape = true; //đ
+                    hasShape = true; //đ too: its stroke is TONE_MASK on KEY_D
             }
             bool fire = false;
             if (_englishUndoPending) {
