@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- "đất", "dật" and "phốt" no longer come back as raw keys at the end of the word ("ddaats" instead of "đất") with free tone placement off. The odd-syllable filter that keeps "data" and "photo" as typed read đ as plain d, and also caught the marked words.
 - The Glass tray icon no longer has bright specks inside its border at the four corners: the light edge is now the outermost ring of pixels alone, fading along the rounded corners, instead of also lighting the second ring of pixels in each corner.
 - The tray icon's E (English mode) now has heavier strokes, as heavy as the V, at 24 px and up (150% scaling and up); at 16 and 20 px it is unchanged, since there is no room for a heavier stroke that still leaves gaps between the bars.
 

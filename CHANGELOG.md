@@ -10,6 +10,7 @@
 
 ### Sửa lỗi
 
+- Các từ "đất", "dật" và "phốt" không còn bị trả về phím thô khi gõ xong (ra "ddaats" thay vì "đất") lúc tắt Đặt dấu tự do. Bộ lọc âm tiết lạ (giữ "data", "photo" ở dạng gõ) nhận nhầm chữ đ là chữ d, và chặn cả các từ có dấu thanh.
 - Biểu tượng khay kiểu Glass không còn đốm sáng ở bốn góc bên trong viền: viền sáng nay chỉ là một đường điểm ảnh ngoài cùng, mờ dần theo góc bo, thay vì sáng cả lớp điểm ảnh thứ hai ở mỗi góc.
 - Chữ E trên biểu tượng khay (chế độ tiếng Anh) nét dày hơn, ngang với chữ V, ở cỡ 24 px trở lên (màn hình 150% trở lên); ở 16 và 20 px giữ nguyên vì không còn chỗ cho nét dày hơn mà vẫn hở giữa các gạch.
 

@@ -90,6 +90,19 @@ void testEnglishRestore() {
     expectTyping("vietnamese cown", "cown ", L"c\u01a1n ");
     expectTyping("vietnamese daafu", "daafu ", L"d\u1ea7u ");
 
+    //syllable gate keeps real words (2026-12-21: "đất" came out as "ddaats").
+    //The gate's đ test read CHAR_CODE_MASK, which TypingWord never carries;
+    //the stroke is TONE_MASK on KEY_D. The d/ph gaps now leave marked words
+    expectTyping("vietnamese ddaats", "ddaats ", L"\u0111\u1ea5t ");
+    expectTyping("vietnamese ddaast", "ddaast ", L"\u0111\u1ea5t ");
+    expectTyping("vietnamese ddaatj", "ddaatj ", L"\u0111\u1eadt ");
+    expectTyping("vietnamese DDaats", "DDaats ", L"\u0110\u1ea5t ");
+    expectTyping("vietnamese daatj", "daatj ", L"d\u1eadt ");
+    expectTyping("vietnamese phoots", "phoots ", L"ph\u1ed1t ");
+    expectTyping("gate daats", "daats ", L"daats ");
+    expectTyping("gate data still raw", "data ", L"data ");
+    expectTyping("gate photo still raw", "photo ", L"photo ");
+
     //freeMark ON: current behavior preserved exactly
     testCfg().freeMark = 1;
     expectTyping("freeMark test", "test ", L"t\u00e9t ");
