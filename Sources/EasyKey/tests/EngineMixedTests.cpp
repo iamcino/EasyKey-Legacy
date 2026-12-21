@@ -363,13 +363,23 @@ void testMixedChar() {
     testCfg().mixedFixLast = 0;
 
     //Group 1: context drift at screen level. "as" scores +10 (English 68,
-    //Vietnamese 53, lean 5): alone it restores as English; after a clear
-    //Vietnamese word the context is -50, whose bias (-10) exactly cancels
-    //the score, and the tie decides Vietnamese (the test is score+bias > 0).
+    //Vietnamese 53, lean 5). Alone, with no context, the Vietnamese-first
+    //rule (Cino 2026-12-21) wants a clear lead of 20, so it stays "á"; after
+    //the clear English "is" (context 50, bias +10) it restores as English;
+    //after a clear Vietnamese word the context is -50, whose bias (-10)
+    //exactly cancels the score, and the tie decides Vietnamese.
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g1 as alone", "as ", L"as ");
+    expectTyping("Pkg0 g1 as alone", "as ", L"\u00e1 ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g1 as after English", "this as ", L"this as ");
+    expectTyping("Pkg0 g1 as after English", "is as ", L"is as ");
+    //an English sentence still comes out: "is" leads clearly and turns the
+    //Vietnamese-first "thí" back into "this", even with fix-last off
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Pkg0 g1 Vietnamese first fixed by English", "this is ", L"this is ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Pkg0 g1 Vietnamese first kept", "this tooi ", L"th\u00ed t\u00f4i ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Pkg0 g1 a clear word alone stays English", "is ", L"is ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Pkg0 g1 as tie", "tooi as ", L"t\u00f4i \u00e1 ");
     //a clear word stays clear in any reachable context
@@ -382,14 +392,14 @@ void testMixedChar() {
     expectTyping("Pkg0 g2 code-like neutral", "tooi user_id as ", L"t\u00f4i user_id \u00e1 ");
 
     //Group 3 (screen part): with fix-last on, a second Space kills the
-    //pending fix. "car" (score -14) is a candidate after "this " (context
+    //pending fix. "car" (score -14) is a candidate after "is " (context
     //50, bias +10 keeps it Vietnamese at -4); the clear word "are" would
     //recompute it English (+1), but only across exactly one space.
     testCfg().mixedFixLast = 1;
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g3 fix across one space", "this car are ", L"this car are ");
+    expectTyping("Pkg0 g3 fix across one space", "is car are ", L"is car are ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g3 double space kills fix", "this car  are ", L"this c\u1ea3  are ");
+    expectTyping("Pkg0 g3 double space kills fix", "is car  are ", L"is c\u1ea3  are ");
     testCfg().mixedFixLast = 0;
 
     //Group 5: punctuation. A phrase rule needs the previous word's raw keys,
@@ -437,24 +447,25 @@ void testMixedChar() {
     //English), and restore+fix in a single packet; then post-fix editing.
     testCfg().mixedFixLast = 1;
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g9 fix to Vietnamese", "as tooi ", L"\u00e1 t\u00f4i ");
+    //"bar" (score 4) is English after "is" and turns Vietnamese once "tooi" follows
+    expectTyping("Pkg0 g9 fix to Vietnamese", "is bar tooi ", L"is b\u1ea3 t\u00f4i ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectPacket("Pkg0 g9 fix-to-Vietnamese packet", "as tooi ", testCfg(), 7, vRestore, 6, 5);
+    expectPacket("Pkg0 g9 fix-to-Vietnamese packet", "is bar tooi ", testCfg(), 11, vRestore, 7, 6);
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g9 fix to English", "this car are ", L"this car are ");
+    expectTyping("Pkg0 g9 fix to English", "is car are ", L"is car are ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectPacket("Pkg0 g9 There packet", "There are ", testCfg(), 9, vRestore, 9, 9); //english-restore packet
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g9 restore plus fix", "this car test ", L"this car test ");
+    expectTyping("Pkg0 g9 restore plus fix", "is car test ", L"is car test ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectPacket("Pkg0 g9 restore-plus-fix packet", "this car test ", testCfg(), 13, vRestore, 7, 8); //english-restore packet
+    expectPacket("Pkg0 g9 restore-plus-fix packet", "is car test ", testCfg(), 11, vRestore, 7, 8); //english-restore packet
     //a recompute that lands on the stored language emits no rewrite
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g9 no rewrite", "this car tooi ", L"this c\u1ea3 t\u00f4i ");
+    expectTyping("Pkg0 g9 no rewrite", "is car tooi ", L"is c\u1ea3 t\u00f4i ");
     //editing after a fix: delete the trailing space and re-space; the
     //settled text is stable and nothing is fixed twice
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Pkg0 g9 delete and re-space", "this car are < ", L"this car are ");
+    expectTyping("Pkg0 g9 delete and re-space", "is car are < ", L"is car are ");
     testCfg().mixedFixLast = 0;
 
     //Group 4: double-code tables (VNI code 2, Unicode compound 3) disable

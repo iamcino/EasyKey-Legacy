@@ -121,7 +121,7 @@ EasyKey chỉ trả lại phím tiếng Anh khi có căn cứ, và quyết đị
 2. **Từ tiếng Anh chọn lọc** (`isCuratedSafeEnglish`) hoặc **chữ viết tắt viết hoa** dài 2 đến 4 ký tự trong danh sách (`isAllCapsEnglishAcronym`). Giữ phím gốc.
 3. **Cụm hai từ** (`checkMixedPhrase`). Vài cụm trong mã: `bánh` hoặc `thịt` đứng trước `test` thì là tiếng Việt (`bánh tét`, `thịt tét`). `xe`, `tuyến`, `trạm`, `chuyến`, `đón`, `bắt`, `đi` đứng trước `bus` thì giữ `bus`. `mập ú` là tiếng Việt. `with us`, `for us` là tiếng Anh. `một tô` là tiếng Việt. `me too` là tiếng Anh.
 4. **Từ Việt ngắn được bảo vệ** khi ngữ cảnh chưa nghiêng hẳn sang tiếng Anh. Chuỗi phím gốc là `bus`, `doo`, `er`, `too`, `us`. Đứng một mình thì `bus` ra bú, `us` ra ú, `too` ra tô, `er` ra ẻ.
-5. **Điểm tần suất** trong `MixedWordsData.h`. Tiếng Anh phải hơn tiếng Việt ít nhất `MIXED_VIETNAMESE_LEAN` (5), rồi cộng thêm ngữ cảnh (`MIXED_CONTEXT_WEIGHT` là 20).
+5. **Điểm tần suất** trong `MixedWordsData.h`. Tiếng Anh phải hơn tiếng Việt ít nhất `MIXED_VIETNAMESE_LEAN` (5), rồi cộng thêm ngữ cảnh (`MIXED_CONTEXT_WEIGHT` là 20). Khi chưa có ngữ cảnh (ngữ cảnh bằng 0, đứng một mình hoặc đầu đoạn) và từ đã bị đổi, tiếng Anh phải hơn thêm `MIXED_CLEAR` (20) nữa (`englishWins`). Từ thành tiếng Việt chỉ vì luật này được đánh dấu `vietnameseFirst`: từ kế tiếp là tiếng Anh rõ ràng thì sửa lại nó, kể cả khi `vMixedFixLast` tắt. Một từ không ra chữ Việt nào (kiểm tra chính tả trả phím, ví dụ `address`) vẫn tính là ngữ cảnh tiếng Anh.
 6. Từ đã đổi thành chữ có dấu, đúng chính tả, mà không có trong danh sách: giữ tiếng Việt.
 
 Danh sách từ sinh ngoại tuyến từ wordfreq bằng `tools/make_mixed_words.py`. URL, tên miền và kebab-case được xét theo từng đoạn. Esc trả lại phím của từ hiện tại.

@@ -2,6 +2,12 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## Chưa phát hành
+
+### Cải tiến
+
+- Chế độ Anh-Việt ưu tiên tiếng Việt: từ gõ riêng hoặc ở đầu mà cũng là từ tiếng Việt thì ra tiếng Việt, ví dụ "as" ra "á" thay vì "as", trừ khi từ tiếng Anh phổ biến hơn hẳn ("is" vẫn là "is"). Gõ tiếp một từ tiếng Anh rõ ràng thì từ đầu tự đổi lại, nên "this is a test" vẫn ra đúng.
+
 ## 1.6.1 - 2026-12-21
 
 ### Tính năng mới

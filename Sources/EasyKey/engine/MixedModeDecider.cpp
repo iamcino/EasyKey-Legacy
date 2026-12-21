@@ -20,6 +20,15 @@ static int mixedBias(const int& context) {
     return MIXED_CONTEXT_WEIGHT * context / 100;
 }
 
+//Vietnamese first (Cino 2026-12-21): a word typed with nothing before it to tell the
+//language, alone or at the start, that Telex turns into a Vietnamese word stays
+//Vietnamese unless English leads by MIXED_CLEAR. "as" alone is "á". An English sentence
+//still comes out right: in "this is", "is" leads clearly and turns "thí" back into "this"
+//(that one word back is fixed even with mixedFixLast off, see MixedWord::vietnameseFirst)
+static bool englishWins(const int& score, const int& context, const bool& changed) {
+    return score + mixedBias(context) - (changed && context == 0 ? MIXED_CLEAR : 0) > 0;
+}
+
 //token classifier for code-like identifiers, camelCase, URLs, and emails in Mixed mode
 bool isCodeLikeToken(const vector<Uint32>& rawKeys, int inputType) {
     if (rawKeys.empty())
@@ -103,6 +112,7 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
     }
     _hasLast = false;
     int english = 0, vietnamese = 0, score = 0, language = 0; //1: English, -1: Vietnamese, 0: can't tell
+    bool vietnameseFirst = false;
     bool codeLike = in.codeLike;
     bool curatedEnglish = !codeLike && !in.keys.empty() &&
         (isCuratedSafeEnglish(in.keys) || isAllCapsEnglishAcronym(in.keys, in.allCaps));
@@ -126,7 +136,8 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
         clear = false;
     } else if (listed) {
         score = english - vietnamese - MIXED_VIETNAMESE_LEAN;
-        language = score + mixedBias(_context) > 0 ? 1 : -1;
+        language = englishWins(score, _context, in.changed) ? 1 : -1;
+        vietnameseFirst = language == -1 && englishWins(score, _context, false);
         clear = score >= MIXED_CLEAR || score <= -MIXED_CLEAR;
     } else if (in.changed && in.spellingOk) {
         language = -1; //a Vietnamese word the list doesn't have
@@ -140,7 +151,8 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
     bool fixLast = false;
     vector<Uint32> lastText; //the last word as it should be now
     size_t lastShown = 0; //the shown length of the last word that a fix would replace
-    if (in.fixLastEnabled && hadLast && clear && !in.doubleCode) {
+    bool fixAllowed = in.fixLastEnabled || (hadLast && _last.vietnameseFirst && language == 1);
+    if (fixAllowed && hadLast && clear && !in.doubleCode) {
         bool lastEnglish = _last.score + mixedBias((_last.contextBefore + language * 100) / 2) > 0;
         lastText = lastEnglish ? _last.keys : _last.vietnamese;
         size_t shown = lastEnglish ? _last.vietnamese.size() : _last.keys.size();
@@ -152,8 +164,13 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
             contextBefore = (_last.contextBefore + (lastEnglish ? 100 : -100)) / 2;
         }
     }
-    if (language != 0 && !codeLike)
-        _context = (contextBefore + language * 100) / 2;
+    //a word that spells no Vietnamese word at all ("address") is left raw by the spelling
+    //check, not here; it still tells the next word that English came first
+    int contextLanguage = language;
+    if (language == 0 && !codeLike && !in.spellingOk && !in.keys.empty())
+        contextLanguage = 1;
+    if (contextLanguage != 0 && !codeLike)
+        _context = (contextBefore + contextLanguage * 100) / 2;
     //this word may be the next one's "last word"
     MixedWord word;
     if (in.spaceFollows && reconsider) {
@@ -162,6 +179,7 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
         word.score = score;
         word.contextBefore = contextBefore;
         word.english = language == 1;
+        word.vietnameseFirst = vietnameseFirst;
     }
     if (in.spaceFollows && reconsider) {
         _last = word;
