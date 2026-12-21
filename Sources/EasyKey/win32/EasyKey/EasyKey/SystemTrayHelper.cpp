@@ -51,6 +51,7 @@ See LICENSE and NOTICE.
 #define POPUP_GAME_CANDIDATE_2 962
 #define POPUP_GAME_CANDIDATE_3 963
 #define POPUP_GAME_BROWSE 964
+#define POPUP_EXCLUDE_APP 966
 #define POPUP_GAME_SAVED_BASE 2100
 #define POPUP_MACRO_TABLE 970
 #define POPUP_CONVERT_TOOL 980
@@ -94,6 +95,7 @@ static LPCTSTR menuText(const UINT& command) {
 }
 
 static void updateGameItem(const string& exe);
+static void updateExcludeItem(const string& exe);
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
 	static UINT taskbarCreated;
@@ -150,6 +152,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 			GetCursorPos(&curPoint);
 			string gameApp = EasyKeyHelper::getLastStableAppExecuteName(); //the app the user came from
 			updateGameItem(gameApp);
+			updateExcludeItem(gameApp);
 			SetForegroundWindow(hWnd);
 			UINT commandId = TrackPopupMenu(
 				popupMenu,
@@ -179,6 +182,17 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 						app + TR(": bấm Enter để chat tiếng Việt", ": press Enter to chat in Vietnamese"));
 				else
 					AppDelegate::getInstance()->showNotice(TR("Đã tắt chế độ game", "Game mode off"), app);
+				break;
+			}
+			case POPUP_EXCLUDE_APP: {
+				bool on = !isExcludedApp(gameApp);
+				setExcludedApp(gameApp, on);
+				wstring app = utf8ToWideString(gameApp);
+				if (on)
+					AppDelegate::getInstance()->showNotice(TR("Đã tắt bộ gõ trong ứng dụng", "Typing turned off in the app"),
+						app + TR(": phím đi thẳng vào ứng dụng, không bỏ dấu", ": keys go straight to the app, no accents"));
+				else
+					AppDelegate::getInstance()->showNotice(TR("Đã bật lại bộ gõ trong ứng dụng", "Typing back on in the app"), app);
 				break;
 			}
 			case POPUP_GAME_CANDIDATE_1:
@@ -362,6 +376,8 @@ void SystemTrayHelper::createPopupMenu() {
 	AppendMenu(popupMenu, MF_POPUP, (UINT_PTR)menuCodeTable, TR("Bảng mã", "Character encoding"));
 	menuGameMode = CreatePopupMenu();
 	AppendMenu(popupMenu, MF_POPUP, (UINT_PTR)menuGameMode, TR("Chế độ game", "Game mode"));
+	//text and check are set by updateExcludeItem when the menu opens
+	AppendMenu(popupMenu, MF_STRING | MF_GRAYED, POPUP_EXCLUDE_APP, TR("Tắt bộ gõ trong ứng dụng này", "Turn off typing in this app"));
 	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
 
 	//text only, checkmarks show what is in use
@@ -706,6 +722,19 @@ static void loadTrayIcon() {
 		PostMessage(nid.hWnd, WM_APP + 7, 0, (LPARAM)previous);
 	if (previousBadged)
 		PostMessage(nid.hWnd, WM_APP + 7, 0, (LPARAM)previousBadged);
+}
+
+// The "turn off typing in <app>" row, for the app the user came from. Password
+// managers are on it from the start (app-core/ExcludedApps), so it shows checked there
+static void updateExcludeItem(const string& exe) {
+	if (!popupMenu)
+		return;
+	bool known = EasyKeyHelper::isRealApp(exe);
+	wstring text = known ? TR("Tắt bộ gõ trong ", "Turn off typing in ") + utf8ToWideString(exe)
+		: wstring(TR("Tắt bộ gõ trong ứng dụng này", "Turn off typing in this app"));
+	ModifyMenu(popupMenu, POPUP_EXCLUDE_APP, MF_BYCOMMAND | MF_STRING
+		| (known ? MF_ENABLED : MF_GRAYED) | (known && isExcludedApp(exe) ? MF_CHECKED : MF_UNCHECKED),
+		POPUP_EXCLUDE_APP, text.c_str());
 }
 
 // Populates the Game mode submenu with:
