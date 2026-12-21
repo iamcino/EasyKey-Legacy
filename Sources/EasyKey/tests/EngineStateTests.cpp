@@ -180,7 +180,10 @@ static void expectState(const char* name, bool ok, const char* detail) {
 //Package 0 state characterization for the MixedModeDecider extraction
 //(plan v2 groups 1, 2, 3, 6, 7, 8): numeric pins on the decider's state
 //items at the pristine 1.1.6 baseline. Dictionary scores (English -
-//Vietnamese - lean 5): this 11, as 10, car -14, test 47, are 62. After a
+//Vietnamese - lean 5): this 11, as 10, is 30, car -14, test 47, are 62.
+//The English opener is "is": with the Vietnamese-first rule (2026-12-21)
+//a changed word at context 0 needs a lead of 20, so "this" alone would
+//now be Vietnamese while "is" still opens English. After a
 //decided word the context is (contextBefore + language*100) / 2 and the
 //bias is 20*context/100, both truncating toward zero.
 static void runMixedStateCells() {
@@ -191,11 +194,11 @@ static void runMixedStateCells() {
 
     //Group 1: exact context drift, English side: 0 -> 50 -> 75 -> 87
     isolateRow(testCfg());
-    driveKeys("this ", testCfg());
+    driveKeys("is ", testCfg());
     expectState("g1 ctx after this", _mixedDecider.mixedContextForTest() == 50, "want 50");
-    driveKeys("this ", testCfg());
+    driveKeys("is ", testCfg());
     expectState("g1 ctx after this x2", _mixedDecider.mixedContextForTest() == 75, "want 75");
-    driveKeys("this ", testCfg());
+    driveKeys("is ", testCfg());
     expectState("g1 ctx after this x3", _mixedDecider.mixedContextForTest() == 87, "want 87");
     //Group 1: exact context drift, Vietnamese side (unlisted changed words
     //settle clear Vietnamese): 0 -> -50 -> -75 -> -87
@@ -222,16 +225,17 @@ static void runMixedStateCells() {
     vKeySetConfig(testCfg());
     isolateRow(testCfg());
     driveKeys("as tooi ", testCfg());
-    expectState("g1 ctx no fix", _mixedDecider.mixedContextForTest() == -25, "want -25");
+    //"as" alone is Vietnamese first now (0 -> -50), so no fix is needed either way
+    expectState("g1 ctx no fix", _mixedDecider.mixedContextForTest() == -75, "want -75");
 
     //Group 2: a code-like word restores but never moves the context and is
     //never stored as a candidate; a listed clear word does both
     isolateRow(testCfg());
-    driveKeys("this user_id ", testCfg());
+    driveKeys("is user_id ", testCfg());
     expectState("g2 ctx after code-like", _mixedDecider.mixedContextForTest() == 50, "want 50");
     expectState("g2 code-like not candidate", !_mixedDecider.hasMixedLastForTest(), "want no candidate");
     isolateRow(testCfg());
-    driveKeys("this test ", testCfg());
+    driveKeys("is test ", testCfg());
     expectState("g2 ctx after clear word", _mixedDecider.mixedContextForTest() == 75, "want 75");
     //the token classifier itself: letter+digit is code-like outside VNI only
     {
@@ -248,28 +252,28 @@ static void runMixedStateCells() {
     //candidate (car, decided Vietnamese), phrase memory "car", context -25.
     //Delete clears candidate and phrase memory, keeps the context
     isolateRow(testCfg());
-    driveKeys("this car ", testCfg());
+    driveKeys("is car ", testCfg());
     expectState("g36 setup", _mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 3 && _mixedDecider.mixedContextForTest() == -25, "want candidate, car, -25");
     vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, KEY_DELETE, testCfg(), 0, false);
     expectState("g3 delete clears", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 0 && _mixedDecider.mixedContextForTest() == -25, "want cleared, ctx -25");
     //a second Space clears the same way
     isolateRow(testCfg());
-    driveKeys("this car ", testCfg());
+    driveKeys("is car ", testCfg());
     vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, KEY_SPACE, testCfg(), 0, false);
     expectState("g3 second space clears", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 0 && _mixedDecider.mixedContextForTest() == -25, "want cleared, ctx -25");
     //a keyboard word-break ('.') clears candidate and phrase memory but,
     //unlike a Mouse break, keeps the context
     isolateRow(testCfg());
-    driveKeys("this car.", testCfg());
+    driveKeys("is car.", testCfg());
     expectState("g6 dot break", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 0 && _mixedDecider.mixedContextForTest() == -25, "want cleared, ctx -25");
     //a Mouse break additionally zeroes the context
     isolateRow(testCfg());
-    driveKeys("this car ", testCfg());
+    driveKeys("is car ", testCfg());
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectState("g6 mouse break", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 0 && _mixedDecider.mixedContextForTest() == 0, "want cleared, ctx 0");
     //startNewSession and vKeyInit do NOT reset any mixed state
     isolateRow(testCfg());
-    driveKeys("this car ", testCfg());
+    driveKeys("is car ", testCfg());
     startNewSession();
     expectState("g6 session keeps state", _mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 3 && _mixedDecider.mixedContextForTest() == -25, "want kept");
     vKeyInit();
@@ -281,20 +285,20 @@ static void runMixedStateCells() {
     //Group 6: Escape. A successful restore (changed current word) clears
     //candidate and phrase memory and keeps the context.
     isolateRow(testCfg());
-    driveKeys("this vieejt", testCfg());
+    driveKeys("is vieejt", testCfg());
     vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, KEY_ESC, testCfg(), 0, false);
     expectState("g6 esc success", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 0 && _mixedDecider.mixedContextForTest() == 50, "want cleared, ctx 50");
     //"are" is Telex-changed mid-word (a + r puts the hoi tone on the a),
     //so Esc restores it too: vWillProcess packet, context kept at -25.
     isolateRow(testCfg());
-    driveKeys("this car are", testCfg());
+    driveKeys("is car are", testCfg());
     vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, KEY_ESC, testCfg(), 0, false);
     expectState("g6 esc restores are", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 0 && _mixedDecider.mixedContextForTest() == -25 && pData->code == vWillProcess, "want cleared, ctx -25, restore packet");
     //A failed restore (a current word nothing converted) falls through to
     //ordinary break dispatch: no packet, and candidate and phrase memory
     //are cleared by the break path instead; the context is kept.
     isolateRow(testCfg());
-    driveKeys("this car bcdfg", testCfg());
+    driveKeys("is car bcdfg", testCfg());
     vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, KEY_ESC, testCfg(), 0, false);
     expectState("g6 esc failure", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 0 && _mixedDecider.mixedContextForTest() == -25 && pData->code == vDoNothing, "want cleared, ctx -25, no packet");
 
@@ -302,7 +306,7 @@ static void runMixedStateCells() {
     //pending candidate but updates nothing else: context and phrase memory
     //survive exactly as they were
     isolateRow(testCfg());
-    driveKeys("this car ", testCfg());
+    driveKeys("is car ", testCfg());
     driveKeys("bcdfgbcdfgbcdfgbcdfgbcdfgbcdfgbcd ", testCfg()); //33 letters
     expectState("g6 rejected word", !_mixedDecider.hasMixedLastForTest() && _mixedDecider.lastRawLenForTest() == 3 && _mixedDecider.mixedContextForTest() == -25, "want candidate consumed, phrase and ctx kept");
     //Group 7: phrase memory stores at most 15 raw characters
@@ -428,9 +432,9 @@ static void runDooStateCells() {
     //strong English context bypasses protection (context 50 > gate 20)
     isolateRow(testCfg());
     {
-        wstring text = driveKeys("this doo ", testCfg());
+        wstring text = driveKeys("is doo ", testCfg());
         expectState("this doo ctx", _mixedDecider.mixedContextForTest() == 75, "want 75");
-        expectState("this doo screen", text == L"this doo ", "want raw this doo");
+        expectState("this doo screen", text == L"is doo ", "want raw is doo");
     }
     //Vietnamese context keeps protection
     isolateRow(testCfg());
