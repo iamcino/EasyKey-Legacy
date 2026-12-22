@@ -113,7 +113,16 @@ void testEnglishRestore() {
     expectTyping("mid tone casi", "casi ", L"c\u00e1i ");
     expectTyping("mid tone hoafng", "hoafng ", L"ho\u00e0ng ");
     expectTyping("mid tone sentence", "so sasnh con nafy voiws ", L"so s\u00e1nh con n\u00e0y v\u1edbi ");
-    expectTyping("mid tone english cast", "cast ", L"cast ");
+    //Vietnamese first (owner ruling 2026-12-22): a listed English word stays
+    //English only when it is more common than the Vietnamese one or very
+    //common, or when the keys are no plain typing of the Vietnamese word
+    expectTyping("mid tone vietnamese first cast", "cast ", L"c\u00e1t ");
+    expectTyping("mid tone vietnamese first nest", "nest ", L"n\u00e9t ");
+    expectTyping("mid tone vietnamese first bust", "bust ", L"b\u00fat ");
+    expectTyping("mid tone english best", "best ", L"best ");
+    expectTyping("mid tone english toast", "toast ", L"toast ");
+    expectTyping("mid tone english cars", "cars ", L"cars ");
+    expectTyping("mid tone english defend", "defend ", L"defend ");
     expectTyping("mid tone english there", "there ", L"there ");
     expectTyping("mid tone english basic", "basic ", L"basic ");
     expectTyping("mid tone english casino", "casino ", L"casino ");

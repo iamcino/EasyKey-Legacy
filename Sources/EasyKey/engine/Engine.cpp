@@ -1598,7 +1598,39 @@ static bool hasTripleW() {
 //A tone key followed by more letters ("test", "casch") is both English and
 //Vietnamese typing order, so the word is settled at its break: the raw keys
 //come back when they spell a known English word that is more common than
-//its Vietnamese reading, or when the converted word is no Vietnamese word.
+//its Vietnamese reading or very common on its own ("there", "test"; but
+//"cast" is cát, "nest" is nét: Vietnamese first, owner ruling 2026-12-22),
+//or when the converted word is no Vietnamese word.
+//the keys are the word's own Telex keys with one tone key moved inside:
+//"cast" for cát. Two tone keys ("cars": hỏi then sắc) or a letter that
+//reshapes an earlier one ("defend": the last d makes đ) is not how anyone
+//types the Vietnamese word, so such a word stays English
+static bool plainToneTyping(const std::string& keys) {
+    std::string standard;
+    for (int n = 0; n < _index; n++) {
+        Uint16 c = keyCodeToCharacter(CHR(n));
+        if (c >= 'A' && c <= 'Z')
+            c = c - 'A' + 'a';
+        standard += (char)c;
+        if (TypingWord[n] & TONE_MASK)
+            standard += (char)c;
+    }
+    std::string typed;
+    for (char c : keys)
+        if (c != 'w')
+            typed += c;
+    if (typed.size() != standard.size() + 1)
+        return false;
+    for (size_t n = 0; n < typed.size(); n++) {
+        const char c = typed[n];
+        if ((c == 's' || c == 'f' || c == 'r' || c == 'x' || c == 'j') &&
+            typed.substr(0, n) + typed.substr(n + 1) == standard)
+            return true;
+    }
+    return false;
+}
+
+static const int TONE_MID_ENGLISH_COMMON = 50; //Zipf x10: "there" 63, "test" 52, "cast" 48
 static bool toneMidWordIsEnglish() {
     std::string keys;
     for (size_t n = 0; n < _rawKeys.size(); n++) {
@@ -1610,7 +1642,8 @@ static bool toneMidWordIsEnglish() {
         keys += (char)c;
     }
     int english = 0, vietnamese = 0;
-    if (findMixedWord(keys, english, vietnamese) && english > 0)
+    if (findMixedWord(keys, english, vietnamese) &&
+        (english > vietnamese || english >= TONE_MID_ENGLISH_COMMON || !plainToneTyping(keys)))
         return true;
     const bool savedDisable = tempDisableKey;
     checkSpelling(true);

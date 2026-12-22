@@ -183,9 +183,11 @@ void testSyllableSweep() {
                     }
                     for (const string& k : typings) {
                         //with free tone placement off, a mid-word tone key over a
-                        //known English word gives the English word ("test", "cast")
+                        //known English word that is more common than the Vietnamese
+                        //one, or very common, gives the English word ("test", "best")
                         int english = 0, vietnamese = 0;
-                        if (!s.freeMark && k != typings[0] && findMixedWord(k, english, vietnamese) && english > 0)
+                        if (!s.freeMark && k != typings[0] && findMixedWord(k, english, vietnamese) &&
+                            (english > vietnamese || english >= 50))
                             continue;
                         sweepTotal++;
                         wstring actual = typeKeysWith(k + " ", cfg);
