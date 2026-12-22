@@ -6,7 +6,7 @@
 
 ### Sửa lỗi
 
-- Tắt Đặt dấu tự do (mặc định), gõ phím dấu trước phụ âm cuối hay trước nguyên âm cuối như `casch`, `sasnh`, `nafy`, `casi` nay ra `cách`, `sánh`, `này`, `cái` thay vì bị trả về phím thô. Từ được quyết định lúc gõ xong theo hướng ưu tiên tiếng Việt: `cast`, `nest`, `bust` ra `cát`, `nét`, `bút`; chỉ trả phím thô khi đó là từ tiếng Anh phổ biến hơn từ tiếng Việt hoặc rất phổ biến (`test`, `best`, `there`), khi phím gõ không phải cách gõ từ tiếng Việt đó (`cars`, `defend`), hoặc khi không thành được từ tiếng Việt nào.
+- Tắt Đặt dấu tự do (mặc định), gõ phím dấu trước phụ âm cuối hay trước nguyên âm cuối như `casch`, `sasnh`, `nafy`, `casi` nay ra `cách`, `sánh`, `này`, `cái` thay vì bị trả về phím thô. Từ trùng với từ tiếng Anh thì theo từ đứng trước: sau từ tiếng Việt ra tiếng Việt (`bánh test` thành `bánh tét`, `có there` thành `có thể`), sau từ tiếng Anh giữ tiếng Anh (`the cast`); đứng đầu thì ưu tiên tiếng Việt (`cast` ra `cát`) trừ từ tiếng Anh phổ biến hơn hoặc rất phổ biến (`test`, `best`, `there`). Phím gõ không phải cách gõ từ tiếng Việt (`cars`, `defend`) hoặc không thành được từ tiếng Việt nào (`basic`) thì giữ nguyên.
 
 ## 1.6.2 - 2026-12-21
 

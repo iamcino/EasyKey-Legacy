@@ -122,6 +122,7 @@ static bool tempDisableKey = false;
 static bool _englishRestoreLatch = false; //tone key followed by a letter (freeMark off): the word stays raw
 static bool _englishUndoPending = false; //doubled tone key undid the mark; a vowel next means English ("message")
 static bool _toneMidWord = false; //tone key followed by a letter (freeMark off): decided at the word break
+static int _lastWordLanguage = 0; //Vietnamese mode: the word before, -1 Vietnamese, 1 English, 0 unknown
 static int capsElem;
 static int key;
 static int markElem;
@@ -696,7 +697,38 @@ void insertState(const Uint16& keyCode, const bool& isCaps) {
     }
 }
 
+//Vietnamese mode keeps the language of the last word for the mid-word tone
+//key ("there" after English, "thể" after Vietnamese)
+static void noteWordLanguage() {
+    if (_index == 0)
+        return;
+    std::string keys;
+    for (int n = 0; n < _index; n++) {
+        if (TypingWord[n] & (MARK_MASK | TONE_MASK | TONEW_MASK)) {
+            _lastWordLanguage = -1;
+            return;
+        }
+        Uint16 c = keyCodeToCharacter(CHR(n));
+        if (c >= 'A' && c <= 'Z')
+            c = c - 'A' + 'a';
+        if (c < 'a' || c > 'z') {
+            _lastWordLanguage = 0;
+            return;
+        }
+        keys += (char)c;
+    }
+    int english = 0, vietnamese = 0;
+    if (_englishRestoreLatch || _rawKeys.size() != (size_t)_index)
+        _lastWordLanguage = 1; //keys came back as typed
+    else if (findMixedWord(keys, english, vietnamese) && english != vietnamese)
+        _lastWordLanguage = english > vietnamese ? 1 : -1;
+    else
+        _lastWordLanguage = 0;
+}
+
 void saveWord() {
+    if (hCode != vReplaceMaro)
+        noteWordLanguage();
     _englishRestoreLatch = false;
     _englishUndoPending = false;
     _toneMidWord = false;
@@ -1642,9 +1674,12 @@ static bool toneMidWordIsEnglish() {
         keys += (char)c;
     }
     int english = 0, vietnamese = 0;
-    if (findMixedWord(keys, english, vietnamese) &&
-        (english > vietnamese || english >= TONE_MID_ENGLISH_COMMON || !plainToneTyping(keys)))
-        return true;
+    if (findMixedWord(keys, english, vietnamese)) {
+        if (!plainToneTyping(keys) || _lastWordLanguage == 1)
+            return true;
+        if (_lastWordLanguage == 0 && (english > vietnamese || english >= TONE_MID_ENGLISH_COMMON))
+            return true;
+    }
     const bool savedDisable = tempDisableKey;
     checkSpelling(true);
     const bool invalid = tempDisableKey;
@@ -2009,8 +2044,10 @@ void vKeyHandleEvent(const vKeyEvent& event,
         //only a space may come between two words read together
         //a click or a Ctrl/Alt chord (Ctrl+T, Ctrl+L, Alt+D, Ctrl+A...): the caret may be somewhere
         //else now, maybe in another field, so the words before must not steer the next one
-        if (event == vKeyEvent::Mouse || otherControlKey)
+        if (event == vKeyEvent::Mouse || otherControlKey) {
             _mixedDecider.forgetAll();
+            _lastWordLanguage = 0;
+        }
         else
             _mixedDecider.forgetLast();
         

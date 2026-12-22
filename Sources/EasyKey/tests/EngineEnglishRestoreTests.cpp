@@ -105,33 +105,42 @@ void testEnglishRestore() {
 
     //tone key before the coda or the last vowel is Vietnamese typing too
     //(owner report 2026-12-22: "casch", "sasnh", "nafy", "casi" stayed raw).
-    //The word is settled at its break: raw only for a known English word
-    //or when no Vietnamese word can come of it
-    expectTyping("mid tone casch", "casch ", L"c\u00e1ch ");
-    expectTyping("mid tone sasnh", "sasnh ", L"s\u00e1nh ");
-    expectTyping("mid tone nafy", "nafy ", L"n\u00e0y ");
-    expectTyping("mid tone casi", "casi ", L"c\u00e1i ");
-    expectTyping("mid tone hoafng", "hoafng ", L"ho\u00e0ng ");
-    expectTyping("mid tone sentence", "so sasnh con nafy voiws ", L"so s\u00e1nh con n\u00e0y v\u1edbi ");
-    //Vietnamese first (owner ruling 2026-12-22): a listed English word stays
-    //English only when it is more common than the Vietnamese one or very
-    //common, or when the keys are no plain typing of the Vietnamese word
-    expectTyping("mid tone vietnamese first cast", "cast ", L"c\u00e1t ");
-    expectTyping("mid tone vietnamese first nest", "nest ", L"n\u00e9t ");
-    expectTyping("mid tone vietnamese first bust", "bust ", L"b\u00fat ");
-    expectTyping("mid tone english best", "best ", L"best ");
-    expectTyping("mid tone english toast", "toast ", L"toast ");
-    expectTyping("mid tone english cars", "cars ", L"cars ");
-    expectTyping("mid tone english defend", "defend ", L"defend ");
-    expectTyping("mid tone english there", "there ", L"there ");
-    expectTyping("mid tone english basic", "basic ", L"basic ");
-    expectTyping("mid tone english casino", "casino ", L"casino ");
+    //The word is settled at its break. A listed English word follows the
+    //word before it (owner ruling 2026-12-22): English after English,
+    //Vietnamese after Vietnamese; with none, Vietnamese unless the English
+    //word is more common or very common. Keys that are no plain typing of
+    //the Vietnamese word ("cars", "defend") and words that make no
+    //Vietnamese word ("basic") stay English
+    auto fresh = [](const char* name, const char* keys, const wchar_t* want) {
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg()); //a new field: no word before
+        expectTyping(name, keys, want);
+    };
+    fresh("mid tone casch", "casch ", L"c\u00e1ch ");
+    fresh("mid tone sasnh", "sasnh ", L"s\u00e1nh ");
+    fresh("mid tone nafy", "nafy ", L"n\u00e0y ");
+    fresh("mid tone casi", "casi ", L"c\u00e1i ");
+    fresh("mid tone hoafng", "hoafng ", L"ho\u00e0ng ");
+    fresh("mid tone sentence", "so sasnh con nafy voiws ", L"so s\u00e1nh con n\u00e0y v\u1edbi ");
+    fresh("mid tone no context cast", "cast ", L"c\u00e1t ");
+    fresh("mid tone no context nest", "nest ", L"n\u00e9t ");
+    fresh("mid tone no context best", "best ", L"best ");
+    fresh("mid tone no context there", "there ", L"there ");
+    fresh("mid tone no context test", "test ", L"test ");
+    fresh("mid tone vietnamese before", "banhs test ", L"b\u00e1nh t\u00e9t ");
+    fresh("mid tone vietnamese before there", "cos there ", L"c\u00f3 th\u1ec3 ");
+    fresh("mid tone vietnamese before best", "anh best ", L"anh b\u00e9t ");
+    fresh("mid tone english before", "the cast ", L"the cast ");
+    fresh("mid tone english before chain", "go to the best test ", L"go to the best test ");
+    fresh("mid tone english cars", "cars ", L"cars ");
+    fresh("mid tone english defend", "defend ", L"defend ");
+    fresh("mid tone english basic", "basic ", L"basic ");
+    fresh("mid tone english casino", "casino ", L"casino ");
     testCfg().inputType = vSimpleTelex1;
-    expectTyping("mid tone simple telex casch", "casch ", L"c\u00e1ch ");
-    expectTyping("mid tone simple telex test", "test ", L"test ");
+    fresh("mid tone simple telex casch", "casch ", L"c\u00e1ch ");
+    fresh("mid tone simple telex test", "test ", L"test ");
     testCfg().inputType = vTelex;
     testCfg().mixedEnglish = 1;
-    expectTyping("mid tone mixed test", "test ", L"test ");
+    fresh("mid tone mixed test", "test ", L"test ");
     testCfg().mixedEnglish = 0;
 
     //freeMark ON: current behavior preserved exactly
