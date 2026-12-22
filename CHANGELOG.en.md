@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## Unreleased
+
+### Fixed
+
+- With free tone placement off (the default), a tone key typed before the final consonant or the last vowel, as in `casch`, `sasnh`, `nafy`, `casi`, now gives `cách`, `sánh`, `này`, `cái` instead of the raw keys. English words such as `test`, `reset`, `cast`, `there` still stay as typed: the word is settled when it ends, and the keys come back only for a known English word or when no Vietnamese word can come of it.
+
 ## 1.6.2 - 2026-12-21
 
 ### Changed

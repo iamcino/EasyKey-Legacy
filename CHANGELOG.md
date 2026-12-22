@@ -2,6 +2,12 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## Chưa phát hành
+
+### Sửa lỗi
+
+- Tắt Đặt dấu tự do (mặc định), gõ phím dấu trước phụ âm cuối hay trước nguyên âm cuối như `casch`, `sasnh`, `nafy`, `casi` nay ra `cách`, `sánh`, `này`, `cái` thay vì bị trả về phím thô. Từ tiếng Anh như `test`, `reset`, `cast`, `there` vẫn giữ nguyên: từ được quyết định lúc gõ xong, chỉ trả phím thô khi đó là từ tiếng Anh đã biết hoặc không thành được từ tiếng Việt nào.
+
 ## 1.6.2 - 2026-12-21
 
 ### Cải tiến

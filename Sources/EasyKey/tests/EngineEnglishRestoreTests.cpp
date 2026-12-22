@@ -103,6 +103,28 @@ void testEnglishRestore() {
     expectTyping("gate data still raw", "data ", L"data ");
     expectTyping("gate photo still raw", "photo ", L"photo ");
 
+    //tone key before the coda or the last vowel is Vietnamese typing too
+    //(owner report 2026-12-22: "casch", "sasnh", "nafy", "casi" stayed raw).
+    //The word is settled at its break: raw only for a known English word
+    //or when no Vietnamese word can come of it
+    expectTyping("mid tone casch", "casch ", L"c\u00e1ch ");
+    expectTyping("mid tone sasnh", "sasnh ", L"s\u00e1nh ");
+    expectTyping("mid tone nafy", "nafy ", L"n\u00e0y ");
+    expectTyping("mid tone casi", "casi ", L"c\u00e1i ");
+    expectTyping("mid tone hoafng", "hoafng ", L"ho\u00e0ng ");
+    expectTyping("mid tone sentence", "so sasnh con nafy voiws ", L"so s\u00e1nh con n\u00e0y v\u1edbi ");
+    expectTyping("mid tone english cast", "cast ", L"cast ");
+    expectTyping("mid tone english there", "there ", L"there ");
+    expectTyping("mid tone english basic", "basic ", L"basic ");
+    expectTyping("mid tone english casino", "casino ", L"casino ");
+    testCfg().inputType = vSimpleTelex1;
+    expectTyping("mid tone simple telex casch", "casch ", L"c\u00e1ch ");
+    expectTyping("mid tone simple telex test", "test ", L"test ");
+    testCfg().inputType = vTelex;
+    testCfg().mixedEnglish = 1;
+    expectTyping("mid tone mixed test", "test ", L"test ");
+    testCfg().mixedEnglish = 0;
+
     //freeMark ON: current behavior preserved exactly
     testCfg().freeMark = 1;
     expectTyping("freeMark test", "test ", L"t\u00e9t ");
