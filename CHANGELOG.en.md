@@ -11,6 +11,7 @@
 ### Fixed
 
 - Esc pressed after the space now puts back exactly the keys typed ("việt " gives "vieejt "), without an extra letter ("vvieejt"). In Mixed (EV) mode, Enter or punctuation right after a space no longer adds a letter either ("this " then Enter gave "tthis").
+- The Windows 11 Notepad no longer loses text when EasyKey corrects the word before ("this is" in Mixed mode came out as spaces only) or when Esc is pressed after a space.
 - Vietnamese mode gives an English word back when the tone keys turn it into something that is no Vietnamese word: `keep`, `looks`, `miss` give "keep", "looks", "miss" instead of "kêp", "lốk", "mis".
 - Mixed (EV) mode types "móm" and other rarer Vietnamese words that are also English words (`moms`, `lips`, `cops` give `móm`, `líp`, `cóp`) alone or after a Vietnamese word; after an English word they stay English ("the moms are here"). A tone key typed mid-word over a word that is no English word now gives Vietnamese, as in Vietnamese mode (`mosm`, `casch`, `thijt` give `móm`, `cách`, `thịt`).
 

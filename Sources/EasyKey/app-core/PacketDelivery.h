@@ -139,4 +139,34 @@ inline bool restoreKeyIsCaps(bool shiftDown, bool capsLockOn) {
     return shiftDown != capsLockOn;
 }
 
+//The Windows 11 Notepad reads injected Unicode characters (VK_PACKET) late:
+//past the first space of a burst every one of them comes out as the last one
+//sent, so "thí is" fixed to "this is " became eight spaces. Real key presses
+//carry their own character and are not affected. A packet with a space inside
+//(a fix of the word before, Esc after a space) only holds typed keys, so it can
+//go out as key presses. Letters, digits and spaces only: everything else depends
+//on the keyboard layout. Not with Shift held, it would change every key.
+//data: the packet's characters, plain key codes plus capsMask; anything with
+//another bit set is a converted character.
+inline bool packetNeedsKeyPresses(const uint32_t* data, int count, uint32_t capsMask, bool notepad, bool shiftDown) {
+    if (!notepad || shiftDown)
+        return false;
+    bool space = false;
+    for (int n = 0; n < count; n++) {
+        const uint32_t key = data[n] & ~capsMask;
+        const bool letter = key >= 'A' && key <= 'Z';
+        const bool digit = key >= '0' && key <= '9' && !(data[n] & capsMask);
+        if (key == ' ')
+            space = true;
+        else if (!letter && !digit)
+            return false;
+    }
+    return space;
+}
+
+//a letter sent as a key press needs Shift when its case is not what CapsLock gives
+inline bool keyPressNeedsShift(uint32_t key, bool caps, bool capsLockOn) {
+    return key >= 'A' && key <= 'Z' && caps != capsLockOn;
+}
+
 #endif /* PacketDelivery_h */

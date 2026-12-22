@@ -2082,6 +2082,24 @@ static void SendKeyCode(Uint32 data) {
 	}
 }
 
+//the packet as the key presses that type it, see packetNeedsKeyPresses in app-core/PacketDelivery.h
+static void SendPacketAsKeyPresses() {
+	const bool capsLock = (_flag & MASK_CAPITAL) != 0;
+	INPUT out[MAX_BUFF * 4];
+	UINT n = 0;
+	for (int i = pData->newCharCount - 1; i >= 0; i--) {
+		const Uint16 key = (Uint16)pData->charData[i];
+		const bool shift = keyPressNeedsShift(key, (pData->charData[i] & CAPS_MASK) != 0, capsLock);
+		if (shift)
+			prepareKeyEvent(out[n++], VK_LSHIFT, true);
+		prepareKeyEvent(out[n++], key, true);
+		prepareKeyEvent(out[n++], key, false);
+		if (shift)
+			prepareKeyEvent(out[n++], VK_LSHIFT, false);
+	}
+	SendInput(n, out, sizeof(INPUT));
+}
+
 static void SendBackspace() {
 	SendInput(2, backspaceEvent, sizeof(INPUT));
 	if (IS_DOUBLE_CODE(vCodeTable) && !_syncKey.empty()) { //VNI or Unicode Compound
@@ -3095,8 +3113,10 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 				startNewSession();
 				return -1; //consume event
 			}
-			//fix autocomplete (app-core/PacketDelivery.h, browserSuggestionFix)
-			if (vFixRecommendBrowser && pData->extCode != 4) {
+			const bool asKeyPresses = vSendKeyStepByStep && packetNeedsKeyPresses(pData->charData, pData->newCharCount, CAPS_MASK,
+				_stricmp(EasyKeyHelper::getLastAppExecuteName().c_str(), "notepad.exe") == 0, (_flag & MASK_SHIFT) != 0);
+			//fix autocomplete (app-core/PacketDelivery.h, browserSuggestionFix); Notepad suggests nothing
+			if (vFixRecommendBrowser && pData->extCode != 4 && !asKeyPresses) {
 				bool chromium = vFixChromiumBrowser &&
 					std::find(_chromiumBrowser.begin(), _chromiumBrowser.end(), EasyKeyHelper::getLastAppExecuteName()) != _chromiumBrowser.end();
 				switch (browserSuggestionFix(true, true, chromium, chromium ? chromiumFocusVerdict() : ChromiumFocus::Unknown,
@@ -3128,7 +3148,21 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 			}
 
 			//send new character
-			if (!vSendKeyStepByStep) {
+			if (asKeyPresses) {
+				SendPacketAsKeyPresses();
+				if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
+					//the key that ended the word: a space as a key press too, or it is read late again
+					if (_keycode == VK_SPACE) {
+						prepareKeyEvent(keyEvent[0], VK_SPACE, true);
+						prepareKeyEvent(keyEvent[1], VK_SPACE, false);
+						SendInput(2, keyEvent, sizeof(INPUT));
+					} else {
+						SendKeyCode(_keycode | (restoreKeyIsCaps(false, (_flag & MASK_CAPITAL) != 0) ? CAPS_MASK : 0));
+					}
+				}
+				if (pData->code == vRestoreAndStartNewSession)
+					startNewSession();
+			} else if (!vSendKeyStepByStep) {
 				if (pData->newCharCount > 0 || pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
 					SendNewCharString();
 				}
