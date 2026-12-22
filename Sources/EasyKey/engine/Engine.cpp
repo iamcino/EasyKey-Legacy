@@ -121,6 +121,7 @@ static vector<Uint32> _rawKeys; //every key of the word, also a doubled mark key
 static bool tempDisableKey = false;
 static bool _englishRestoreLatch = false; //tone key followed by a letter (freeMark off): the word stays raw
 static bool _englishUndoPending = false; //doubled tone key undid the mark; a vowel next means English ("message")
+static bool _toneMidWord = false; //tone key followed by a letter (freeMark off): decided at the word break
 static int capsElem;
 static int key;
 static int markElem;
@@ -698,6 +699,7 @@ void insertState(const Uint16& keyCode, const bool& isCaps) {
 void saveWord() {
     _englishRestoreLatch = false;
     _englishUndoPending = false;
+    _toneMidWord = false;
     //save word history
     if (hCode != vReplaceMaro) {
         if (_index > 0) {
@@ -795,6 +797,7 @@ void startNewSession() {
     tempDisableKey = false;
     _englishRestoreLatch = false;
     _englishUndoPending = false;
+    _toneMidWord = false;
     _stateIndex = 0;
     _rawKeys.clear();
     _hasHandledMacro = false;
@@ -1592,11 +1595,37 @@ static bool hasTripleW() {
 //  plain d + a-circumflex + t, unmarked or sắc: "data" -> dat-circumflex
 //  ph + o-circumflex + t, unmarked: "photo" -> phot-circumflex
 //  u-horn o-horn hook + ng: "wrong" -> uong-hook (not in inventory)
+//A tone key followed by more letters ("test", "casch") is both English and
+//Vietnamese typing order, so the word is settled at its break: the raw keys
+//come back when they spell a known English word that is more common than
+//its Vietnamese reading, or when the converted word is no Vietnamese word.
+static bool toneMidWordIsEnglish() {
+    std::string keys;
+    for (size_t n = 0; n < _rawKeys.size(); n++) {
+        Uint16 c = keyCodeToCharacter(_rawKeys[n] & CHAR_MASK);
+        if (c >= 'A' && c <= 'Z')
+            c = c - 'A' + 'a';
+        if (c < 'a' || c > 'z')
+            return true;
+        keys += (char)c;
+    }
+    int english = 0, vietnamese = 0;
+    if (findMixedWord(keys, english, vietnamese) && english > 0)
+        return true;
+    const bool savedDisable = tempDisableKey;
+    checkSpelling(true);
+    const bool invalid = tempDisableKey;
+    tempDisableKey = savedDisable;
+    return invalid;
+}
+
 bool syllableGateInvalid() {
     if (vKeyActiveConfig().freeMark || vKeyActiveConfig().inputType == vVNI)
         return false;
     if (_index == 0 || _rawKeys.size() == 0 || _rawKeys.size() > MAX_BUFF)
         return false;
+    if (_toneMidWord && toneMidWordIsEnglish())
+        return true;
     bool hasShape = false;
     int onsetEnd = 0;
     while (onsetEnd < _index && IS_CONSONANT(CHR(onsetEnd)))
@@ -2104,11 +2133,14 @@ void vKeyHandleEvent(const vKeyEvent& event,
         insertState(data, _isCaps); //save state
         _rawKeys.push_back(data | (_isCaps ? CAPS_MASK : 0));
 
-        //English restore (owner ruling 2026-12-10): with freeMark off, a
-        //tone key followed by another letter is non-Vietnamese typing -
-        //nobody marks a tone before finishing the word ("tets" is tét,
-        //"test" is English). Put the raw keys back and keep the rest of
-        //the word literal. A word already carrying a shape mark is
+        //English restore (owner ruling 2026-12-10, refined 2026-12-22): with
+        //freeMark off, a tone key followed by another letter is English
+        //("test") or Vietnamese with the tone before the coda ("casch" is
+        //cách). The word is settled at its break (toneMidWordIsEnglish),
+        //or as soon as no Vietnamese word can come of it (below); mixed
+        //mode keeps the immediate restore, its decider reads the raw word.
+        //A restore puts the raw keys back and keeps the rest of the word
+        //literal. A word already carrying a shape mark is
         //Vietnamese-shaped and stays converted ("dduowjc" is được, tone
         //before the coda). Exempt, by disposition: the Telex undo idioms
         //(z removes the mark, a doubled tone key undoes it - "asz",
@@ -2140,8 +2172,11 @@ void vKeyHandleEvent(const vKeyEvent& event,
                        !IS_KEY_Z(data) && data != KEY_K) {
                 if (data == prevKey)
                     _englishUndoPending = true; //doubled tone key: idiom undoes first
+                else if (vKeyActiveConfig().mixedEnglish)
+                    fire = true; //mixed mode reads the raw word as English context
                 else
-                    fire = true;
+                    _toneMidWord = true; //"test" or "casch": settled at the word break
+
             }
             if (fire) {
                 //restore from the raw key history, not KeyStates: a
@@ -2161,6 +2196,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
             }
         }
 
+        const Byte screenBefore = _index;
         if (englishRestored) {
             //the packet above already carries the whole raw word
         } else if (!IS_SPECIALKEY(data) || tempDisableKey || _englishRestoreLatch) { //do nothing
@@ -2207,6 +2243,29 @@ void vKeyHandleEvent(const vKeyEvent& event,
         if (hCode == vRestore) {
             insertKey(data, _isCaps);
             _stateIndex--;
+        }
+
+        //a tone key sat mid-word and this letter leaves no Vietnamese word
+        //to finish ("arpo", "phase"): the raw keys come back now, not at the
+        //break, and the rest of the word stays literal
+        if (_toneMidWord && !_englishRestoreLatch && !englishRestored &&
+            _rawKeys.size() <= MAX_BUFF && _rawKeys.size() < 255) {
+            const bool savedDisable = tempDisableKey;
+            checkSpelling(true);
+            const bool invalid = tempDisableKey;
+            tempDisableKey = savedDisable;
+            if (invalid) {
+                _englishRestoreLatch = true;
+                hCode = vWillProcess;
+                hBPC = screenBefore;
+                hNCC = (Byte)_rawKeys.size();
+                hExt = 3; //normal key
+                for (i = 0; i < (int)_rawKeys.size(); i++) {
+                    TypingWord[i] = KeyStates[i] = _rawKeys[i];
+                    hData[_rawKeys.size() - 1 - i] = TypingWord[i];
+                }
+                _index = _stateIndex = (Byte)_rawKeys.size();
+            }
         }
         
         //insert or replace key for macro feature

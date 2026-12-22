@@ -1,11 +1,12 @@
 #include "EngineTestSupport.h"
+#include "../engine/MixedWords.h"
 
 //Every Vietnamese syllable typed in Telex keeps its marks at the word break
 //(owner report 2026-12-21: "đất" came back as "ddaats"). The sweep builds
 //onset x rhyme x tone (spelling rules: k/gh/ngh before e ê i, c/g/ng
 //elsewhere; stop codas only with sắc or nặng), types each one with the
-//tone last and, for a word with a shape mark, with the tone before the
-//coda, then a space, and expects the word itself. It runs in Vietnamese
+//tone last and with the tone key right after the vowel it marks or any
+//later vowel (before the coda), then a space, and expects the word itself. It runs in Vietnamese
 //mode under the settings that change the word-end restores: Smart typing
 //on and off, free tone placement on and off, old and new mark placement.
 //A few combinations are not words and are restored on purpose; they are
@@ -147,6 +148,7 @@ void testSyllableSweep() {
                     if (tone < 0 && sweepSkip(onset, nucleus, coda, -1)) continue;
                     wstring word = onset + rhyme;
                     wstring expected = word;
+                    size_t toneAt = 0;
                     if (tone >= 0) {
                         size_t p = 0;
                         size_t horn = nucleus.find(L"\u01b0\u01a1");
@@ -164,13 +166,27 @@ void testSyllableSweep() {
                             }
                         }
                         expected[onset.size() + p] = toned(nucleus[p], tone);
+                        toneAt = p;
                     }
                     string keys = telexKeys(word);
                     vector<string> typings;
                     typings.push_back(tone >= 0 ? keys + kToneKeys[tone] : keys);
-                    if (tone >= 0 && !coda.empty() && shaped)
-                        typings.push_back(keys.substr(0, keys.size() - telexKeys(coda).size()) + kToneKeys[tone] + telexKeys(coda));
+                    if (tone >= 0) {
+                        //the tone key right after the vowel it marks, or after any
+                        //later vowel: "nafy", "casi", "sasnh", "casch" (owner report
+                        //2026-12-22)
+                        for (size_t j = toneAt; j < nucleus.size(); j++) {
+                            string head = telexKeys(onset + nucleus.substr(0, j + 1));
+                            if (head.size() == keys.size()) continue; //tone last, above
+                            typings.push_back(head + kToneKeys[tone] + keys.substr(head.size()));
+                        }
+                    }
                     for (const string& k : typings) {
+                        //with free tone placement off, a mid-word tone key over a
+                        //known English word gives the English word ("test", "cast")
+                        int english = 0, vietnamese = 0;
+                        if (!s.freeMark && k != typings[0] && findMixedWord(k, english, vietnamese) && english > 0)
+                            continue;
                         sweepTotal++;
                         wstring actual = typeKeysWith(k + " ", cfg);
                         if (actual != expected + L" ") {
