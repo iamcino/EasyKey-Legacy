@@ -218,7 +218,7 @@ bool ThemeHelper::isGlass(const bool& translucent) {
 
 LPCTSTR ThemeHelper::getPresetName(const int& index) {
 	if (index < 1 || index > ACCENT_PRESETS)
-		return _T("Windows");
+		return EasyKeyHelper::isEnglishUi() ? _T("Auto") : _T("Tự động"); //follows Windows
 	return EasyKeyHelper::isEnglishUi() ? accentPresets[index - 1].en : accentPresets[index - 1].vi;
 }
 

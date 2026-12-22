@@ -458,9 +458,9 @@ void SettingsWindow::layout() {
 						x += widths[n] + s(2);
 					}
 				};
-				LPCTSTR languages[] = { T(_T("Theo Windows"), _T("Windows")), _T("Tiếng Việt"), _T("English") };
+				LPCTSTR languages[] = { T(_T("Tự động"), _T("Auto")), _T("Tiếng Việt"), _T("English") };
 				addChoices(0, K_UILANG, T(_T("Ngôn ngữ giao diện"), _T("Display language")), languages, 3, NULL);
-				LPCTSTR modes[] = { T(_T("Theo Windows"), _T("Windows")), T(_T("Sáng"), _T("Light")), T(_T("Tối"), _T("Dark")) };
+				LPCTSTR modes[] = { T(_T("Tự động"), _T("Auto")), T(_T("Sáng"), _T("Light")), T(_T("Tối"), _T("Dark")) };
 				addChoices(1, K_THEME, T(_T("Chế độ màu"), _T("Color mode")), modes, 3, NULL);
 				//Solid or Glass; Glass needs the Acrylic backdrop, which the window only gets when Mica works too
 				LPCTSTR styles[] = { ThemeHelper::getSurfaceName(ThemeHelper::SURFACE_SOLID), ThemeHelper::getSurfaceName(ThemeHelper::SURFACE_GLASS) };
@@ -777,10 +777,12 @@ static void drawGroupIcon(Gdiplus::Graphics& g, const int& group, const float& x
 //the value a closed group shows beside its name
 wstring SettingsWindow::groupSummary(const int& group) const {
 	if (group == SETTINGS_GROUP_APPEARANCE) {
-		LPCTSTR modes[] = { T(_T("Theo Windows"), _T("Windows mode")), T(_T("Sáng"), _T("Light")), T(_T("Tối"), _T("Dark")) };
+		LPCTSTR modes[] = { T(_T("Tự động"), _T("Auto")), T(_T("Sáng"), _T("Light")), T(_T("Tối"), _T("Dark")) };
 		wstring text = modes[vThemeMode >= 0 && vThemeMode <= 2 ? vThemeMode : 0];
 		if (vAccentColor == CUSTOM_ACCENT)
 			text += T(_T(", màu tuỳ chỉnh"), _T(", custom accent"));
+		else if (vAccentColor < 1 || vAccentColor > ThemeHelper::ACCENT_PRESETS)
+			text += T(_T(", màu tự động"), _T(", auto accent"));
 		else if (EasyKeyHelper::isEnglishUi())
 			text += wstring(_T(", ")) + ThemeHelper::getPresetName(vAccentColor) + _T(" accent");
 		else

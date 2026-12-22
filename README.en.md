@@ -137,9 +137,9 @@ Windows does not let a normal program send keys into an app that is running as a
 
 The main screen has the mode buttons (**Vietnamese**, **Mixed**, **English**), the **Shortcut** row, and the **Input method** row. Everything else is under **Advanced**. The groups are **Typing**, **Appearance**, **Character encoding**, **Spelling**, **Quick typing and shortcuts**, **Apps**, and **System**.
 
-**Display language** defaults to **Windows** (the English label; the Vietnamese interface says **Theo Windows**). The other two choices are labeled **Tiếng Việt** and **English** in both interfaces.
+**Display language** defaults to **Auto** (follows Windows; the Vietnamese interface says **Tự động**). The other two choices are labeled **Tiếng Việt** and **English** in both interfaces.
 
-**Color mode** defaults to **Windows**. The other choices are **Light** and **Dark**. **Accent color** defaults to the Windows accent. There are seven presets (Indigo, Lavender, Teal, Lime, Coral, Rose, Mocha) and **Custom**.
+**Color mode** defaults to **Auto** (follows Windows). The other choices are **Light** and **Dark**. **Accent color** also defaults to **Auto**, the Windows accent. There are seven presets (Indigo, Lavender, Teal, Lime, Coral, Rose, Mocha) and **Custom**.
 
 **Window style** (Advanced › **Appearance**) offers **Solid**, the default, with the Mica backdrop and solid cards as before, and **Glass**, which uses the Acrylic backdrop to blur the desktop behind the window, with partly see-through cards and buttons, a light edge and a soft shine at the top; the tray icon becomes a frosted tile too. Glass covers Settings, About, the alerts, **Convert text**, **Shortcut list** and the switch notice. Glass needs Windows 11 22H2 or later with transparency effects on; on Windows 10, with transparency effects off or with a contrast theme, the windows look like Solid. The screenshots in this document use Glass.
 

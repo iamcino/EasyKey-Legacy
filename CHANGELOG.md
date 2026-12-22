@@ -8,6 +8,10 @@
 
 - Thêm công tắc **Sửa lại từ trước theo từ sau** trong Cài đặt › Nâng cao › Gõ, dùng cho chế độ Anh-Việt, tắt mặc định. Khi bật, gõ tiếp một từ tiếng Anh thì từ ngay trước được đọc lại cùng nó: "this the", "its the" không còn thành "thí the", "ít the". Từ tiếng Việt như "sẽ" trong "tôi sẽ check" vẫn giữ nguyên. Không dùng với bảng mã VNI Windows và Unicode tổ hợp.
 
+### Cải tiến
+
+- Cài đặt › Nâng cao › Giao diện: lựa chọn theo Windows cho ngôn ngữ, chế độ màu và màu nhấn nay ghi là **Tự động**. Cách hoạt động không đổi.
+
 ### Sửa lỗi
 
 - Bấm Esc sau khi đã gõ dấu cách nay trả lại đúng phím vừa gõ ("việt " ra "vieejt "), không còn thừa một chữ ("vvieejt"). Ở chế độ Anh-Việt, gõ Enter hoặc dấu câu ngay sau dấu cách cũng không còn làm thừa chữ ("this " rồi Enter ra "tthis").

@@ -137,9 +137,9 @@ Chrome, Edge và Brave: ở thanh địa chỉ và các ô khác của trình du
 
 Màn hình chính có chế độ gõ (**Tiếng Việt**, **Anh-Việt**, **Tiếng Anh**), hàng **Phím chuyển** và hàng **Kiểu gõ**. Phần còn lại nằm sau **Nâng cao**. Các nhóm: **Gõ**, **Giao diện**, **Bảng mã**, **Chính tả**, **Gõ nhanh và gõ tắt**, **Ứng dụng**, **Hệ thống**.
 
-**Ngôn ngữ giao diện** mặc định là **Theo Windows**. Hai lựa chọn còn lại trên giao diện tiếng Việt là **Tiếng Việt** và **English**. Trên giao diện tiếng Anh, mục đầu hiện **Windows**, hai mục kia vẫn là **Tiếng Việt** và **English**.
+**Ngôn ngữ giao diện** mặc định là **Tự động** (theo Windows). Hai lựa chọn còn lại là **Tiếng Việt** và **English**. Trên giao diện tiếng Anh, mục đầu hiện **Auto**.
 
-**Chế độ màu** mặc định là **Theo Windows**. Hai mục kia là **Sáng** và **Tối**. **Màu nhấn** mặc định lấy màu của Windows. Có bảy màu đặt sẵn (Chàm, Oải hương, Ngọc, Chanh, San hô, Hồng, Mocha) và **Tuỳ chỉnh**.
+**Chế độ màu** mặc định là **Tự động** (theo Windows). Hai mục kia là **Sáng** và **Tối**. **Màu nhấn** mặc định cũng là **Tự động**, lấy màu của Windows. Có bảy màu đặt sẵn (Chàm, Oải hương, Ngọc, Chanh, San hô, Hồng, Mocha) và **Tuỳ chỉnh**.
 
 **Kiểu giao diện** (Nâng cao › **Giao diện**) có hai lựa chọn: **Solid** là mặc định, cửa sổ dùng nền Mica và thẻ đặc như trước; **Glass** dùng nền Acrylic làm mờ hình nền phía sau, thẻ và nút trong suốt một phần, có viền sáng và ánh sáng nhẹ ở góc trên, biểu tượng khay cũng thành khối kính mờ. Glass áp dụng cho Cài đặt, Giới thiệu, hộp thông báo, **Chuyển mã**, **Bảng gõ tắt** và bảng báo khi chuyển chế độ. Glass cần Windows 11 22H2 trở lên và bật hiệu ứng trong suốt của Windows; trên Windows 10, khi tắt hiệu ứng trong suốt hoặc dùng chủ đề Tương phản cao, cửa sổ vẫn hiện như Solid. Hình chụp trong tài liệu này dùng Glass.
 
