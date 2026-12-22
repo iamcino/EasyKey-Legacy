@@ -2302,7 +2302,7 @@ static bool packetMayBeInjected() {
 }
 
 static void handleMacro() {
-	const bool paste = vSendKeyStepByStep && shortcutNeedsPaste(pData->macroData, CHAR_CODE_MASK, notepadInFront());
+	const bool paste = vSendKeyStepByStep && shortcutNeedsPaste(pData->macroData.size(), notepadInFront());
 	//fix autocomplete; Notepad suggests nothing
 	if (vFixRecommendBrowser && !paste) {
 		SendEmptyCharacter();

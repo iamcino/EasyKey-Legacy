@@ -62,7 +62,7 @@ Three input methods: **Telex**, **VNI**, and **Simple Telex**. Change them on th
 - **Match the capitalization of shortcuts**: if you capitalize the shortcut, the expansion is capitalized too.
 - **Also use shortcuts in English mode**.
 
-In the Windows 11 Notepad, a shortcut with a space in it is pasted through the clipboard, because Notepad loses letters it receives one by one. About a second later EasyKey puts the old content back: text with its formatting, files, or a picture. Data private to a program, such as the formulas of copied Excel cells, is not kept. If the clipboard holds something EasyKey cannot put back, it types the letters one by one as before.
+In the Windows 11 Notepad, shortcuts are pasted through the clipboard, because Notepad loses letters it receives one by one. About a second later EasyKey puts the old content back: text with its formatting, files, or a picture. Data private to a program, such as the formulas of copied Excel cells, is not kept. If the clipboard holds something EasyKey cannot put back, it types the letters one by one as before.
 
 Three quick-typing options are also off by default, in that same group:
 
@@ -225,7 +225,7 @@ Adding Vietnamese under Windows Settings › Language also removes the underline
 
 - The app is running as administrator: turn on Advanced › System › **Run as administrator**.
 - Letters disappear or double when marks are added: try Advanced › Typing › **Send text through the clipboard**.
-- The Windows 11 Notepad loses letters, or shows only spaces, when a word ends ("tôi test" becomes "tôi"): in Notepad, open Settings (the gear) and turn off **Spell check** and **Autocorrect**.
+- The Windows 11 Notepad loses letters, or shows only spaces, when a word ends ("tôi test" becomes "tôi"): in Notepad, open Settings (the gear) and turn off **Spell check**.
 - In a game: turn on [game mode](#game-mode).
 - Mixed mode got one word wrong: press **Esc** right after it. To help the guesser, [report the sentence you typed](https://github.com/iamcino/EasyKey-Legacy/issues).
 

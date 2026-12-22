@@ -485,6 +485,21 @@ void testMixedChar() {
     testCfg().checkSpelling = 1;
     testCfg().restoreIfWrongSpelling = 1;
 
+    //a quick consonant setting must not swallow the decision at punctuation:
+    //"this the." stayed "th\u00ed the." while a space corrected it
+    for (int which = 0; which < 2; which++) {
+        (which ? testCfg().quickEndConsonant : testCfg().quickStartConsonant) = 1;
+        testCfg().mixedFixLast = 1;
+        for (const char* tail : {".", ",", ";", "/"}) {
+            vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+            expectTyping("Quick consonant on, previous word", string("this the") + tail, L"this the" + wstring(1, (wchar_t)tail[0]));
+            vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+            expectTyping("Quick consonant on, this word", string("this is") + tail, L"this is" + wstring(1, (wchar_t)tail[0]));
+        }
+        testCfg().mixedFixLast = 0;
+        testCfg().quickStartConsonant = testCfg().quickEndConsonant = 0;
+    }
+
     //Group 9: fix-last execution. Three shapes: fix without restoring the
     //current word (flip to English), restore+fix in a single packet, and an
     //English word that stays English before a Vietnamese one; then post-fix editing.

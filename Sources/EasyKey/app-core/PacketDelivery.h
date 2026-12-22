@@ -111,20 +111,11 @@ inline bool chromiumFocusWalkDone(bool documentAncestor, bool omniboxClass) {
     return documentAncestor || omniboxClass;
 }
 
-//a shortcut's text with a space in it: the Windows 11 Notepad reads injected
-//characters late and past the first space they all become the last one sent
-//("Việt Nam " came out as "Việt     "), so there it is pasted in one go.
-//data holds key codes (a space is ' '), character codes (charCodeMask) and
-//plain characters
-template <class Data>
-inline bool shortcutNeedsPaste(const Data& data, uint32_t charCodeMask, bool notepad) {
-    if (!notepad)
-        return false;
-    for (const auto d : data) {
-        if (!(d & charCodeMask) && static_cast<uint16_t>(d) == ' ')
-            return true;
-    }
-    return false;
+//a shortcut's text: with its Spell check on, the Windows 11 Notepad reads
+//injected characters late and they all become the last one sent ("tôi được "
+//came out as "tôi      "), so there it is pasted in one go
+inline bool shortcutNeedsPaste(size_t length, bool notepad) {
+    return notepad && length > 0;
 }
 
 enum class BrowserSuggestionFix {

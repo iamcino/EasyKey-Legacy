@@ -2122,8 +2122,8 @@ void vKeyHandleEvent(const vKeyEvent& event,
         } else if (_spaceCount > 0) {
             //the space already settled the word: rewriting it now would count one
             //backspace too few ("this" + space + Enter gave "tthis")
-        } else if ((vKeyActiveConfig().quickStartConsonant || vKeyActiveConfig().quickEndConsonant) && !tempDisableKey && isQuickConsonantBreakCode(data)) {
-            checkQuickConsonant();
+        } else if ((vKeyActiveConfig().quickStartConsonant || vKeyActiveConfig().quickEndConsonant) && !tempDisableKey && isQuickConsonantBreakCode(data) && checkQuickConsonant()) {
+            //a quick consonant was spelled out; when there was none, the word is settled as usual below
         } else if (!_hasHandledMacro && event != vKeyEvent::Mouse &&
                    (wordBreak || numBreak) &&
                    checkSyllableGate(vRestoreAndStartNewSession)) {
