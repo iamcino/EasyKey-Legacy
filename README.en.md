@@ -62,6 +62,8 @@ Three input methods: **Telex**, **VNI**, and **Simple Telex**. Change them on th
 - **Match the capitalization of shortcuts**: if you capitalize the shortcut, the expansion is capitalized too.
 - **Also use shortcuts in English mode**.
 
+In the Windows 11 Notepad, a shortcut with a space in it is pasted through the clipboard, because Notepad loses letters it receives one by one. About a second later EasyKey puts the old content back: text with its formatting, files, or a picture. Data private to a program, such as the formulas of copied Excel cells, is not kept. If the clipboard holds something EasyKey cannot put back, it types the letters one by one as before.
+
 Three quick-typing options are also off by default, in that same group:
 
 - **Quick typing: cc → ch, gg → gi, nn → ng…**

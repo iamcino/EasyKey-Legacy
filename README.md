@@ -62,6 +62,8 @@ Ba kiểu gõ: **Telex**, **VNI**, **Simple Telex**. Đổi ở hàng **Kiểu g
 - **Tự viết hoa theo từ gõ tắt**: gõ hoa chữ cái đầu của từ tắt thì kết quả cũng viết hoa.
 - **Gõ tắt cả khi đang gõ tiếng Anh**.
 
+Trong Notepad của Windows 11, gõ tắt có dấu cách được dán qua Clipboard, vì Notepad làm mất chữ khi nhận từng chữ. Khoảng một giây sau EasyKey trả lại nội dung cũ: chữ kèm định dạng, file hoặc ảnh. Dữ liệu riêng của ứng dụng, như công thức của ô Excel đã sao chép, không giữ được. Nếu Clipboard chứa loại dữ liệu EasyKey không trả lại được thì EasyKey gõ từng chữ như cũ.
+
 Ba mục gõ nhanh cũng tắt mặc định, cùng nhóm đó:
 
 - **Gõ nhanh: cc → ch, gg → gi, nn → ng…**
