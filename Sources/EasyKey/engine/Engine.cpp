@@ -122,7 +122,13 @@ static bool tempDisableKey = false;
 static bool _englishRestoreLatch = false; //tone key followed by a letter (freeMark off): the word stays raw
 static bool _englishUndoPending = false; //doubled tone key undid the mark; a vowel next means English ("message")
 static bool _toneMidWord = false; //tone key followed by a letter (freeMark off): decided at the word break
-static int _lastWordLanguage = 0; //Vietnamese mode: the word before, -1 Vietnamese, 1 English, 0 unknown
+//Vietnamese mode: the word before, for the mid-word tone key. Kept as
+//plain data and read only when needed, so typing allocates nothing more
+static struct LastWord {
+    bool known = false;     //a word was typed before, in this field
+    int language = 0;       //-1 Vietnamese (marked), 1 English (keys came back), 0 read keys
+    char keys[MAX_BUFF + 1] = {};
+} _lastWord;
 static int capsElem;
 static int key;
 static int markElem;
@@ -697,38 +703,48 @@ void insertState(const Uint16& keyCode, const bool& isCaps) {
     }
 }
 
-//Vietnamese mode keeps the language of the last word for the mid-word tone
-//key ("there" after English, "thể" after Vietnamese)
-static void noteWordLanguage() {
-    if (_index == 0)
+//Vietnamese mode keeps the last word for the mid-word tone key ("there"
+//after English, "thể" after Vietnamese)
+static void noteLastWord() {
+    _lastWord.known = false;
+    _lastWord.language = 0;
+    _lastWord.keys[0] = 0;
+    if (_index == 0 || _index > MAX_BUFF)
         return;
-    std::string keys;
+    _lastWord.known = true;
     for (int n = 0; n < _index; n++) {
         if (TypingWord[n] & (MARK_MASK | TONE_MASK | TONEW_MASK)) {
-            _lastWordLanguage = -1;
+            _lastWord.language = -1;
             return;
         }
         Uint16 c = keyCodeToCharacter(CHR(n));
         if (c >= 'A' && c <= 'Z')
             c = c - 'A' + 'a';
         if (c < 'a' || c > 'z') {
-            _lastWordLanguage = 0;
+            _lastWord.known = false;
             return;
         }
-        keys += (char)c;
+        _lastWord.keys[n] = (char)c;
     }
-    int english = 0, vietnamese = 0;
+    _lastWord.keys[_index] = 0;
     if (_englishRestoreLatch || _rawKeys.size() != (size_t)_index)
-        _lastWordLanguage = 1; //keys came back as typed
-    else if (findMixedWord(keys, english, vietnamese) && english != vietnamese)
-        _lastWordLanguage = english > vietnamese ? 1 : -1;
-    else
-        _lastWordLanguage = 0;
+        _lastWord.language = 1; //keys came back as typed
+}
+
+static int lastWordLanguage() {
+    if (!_lastWord.known)
+        return 0;
+    if (_lastWord.language != 0)
+        return _lastWord.language;
+    int english = 0, vietnamese = 0;
+    if (findMixedWord(_lastWord.keys, english, vietnamese) && english != vietnamese)
+        return english > vietnamese ? 1 : -1;
+    return 0;
 }
 
 void saveWord() {
     if (hCode != vReplaceMaro)
-        noteWordLanguage();
+        noteLastWord();
     _englishRestoreLatch = false;
     _englishUndoPending = false;
     _toneMidWord = false;
@@ -1675,9 +1691,10 @@ static bool toneMidWordIsEnglish() {
     }
     int english = 0, vietnamese = 0;
     if (findMixedWord(keys, english, vietnamese)) {
-        if (!plainToneTyping(keys) || _lastWordLanguage == 1)
+        const int before = lastWordLanguage();
+        if (!plainToneTyping(keys) || before == 1)
             return true;
-        if (_lastWordLanguage == 0 && (english > vietnamese || english >= TONE_MID_ENGLISH_COMMON))
+        if (before == 0 && (english > vietnamese || english >= TONE_MID_ENGLISH_COMMON))
             return true;
     }
     const bool savedDisable = tempDisableKey;
@@ -2046,7 +2063,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
         //else now, maybe in another field, so the words before must not steer the next one
         if (event == vKeyEvent::Mouse || otherControlKey) {
             _mixedDecider.forgetAll();
-            _lastWordLanguage = 0;
+            _lastWord.known = false;
         }
         else
             _mixedDecider.forgetLast();
