@@ -42,7 +42,7 @@ struct MixedWordInput {
     bool valid;                    //false: the entry guard refused the word (see decide())
     bool spaceFollows;
     bool fixLastEnabled;           //config mixedFixLast
-    bool doubleCode;               //IS_DOUBLE_CODE(codeTable): fix-last is forbidden there
+    bool lastLocked;               //fix-last is forbidden: IS_DOUBLE_CODE(codeTable) or keepFinishedWords
     const Uint32* rawKeys; size_t rawCount;             //the current word, as typed
     const Uint32* vietnamese; size_t vietnameseCount;   //the current word, as converted
     size_t shownLength;            //_index before restore, in buffer units

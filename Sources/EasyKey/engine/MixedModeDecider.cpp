@@ -150,7 +150,7 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
     //together: "thí the" is "this the", though neither is sure of itself. This word counts
     //for MIXED_CLEAR at most, or a very common one would turn "sẽ" into "sex" by itself
     bool pairEnglish = false;
-    if (in.fixLastEnabled && hadLast && !_last.english && reconsider && !in.doubleCode)
+    if (in.fixLastEnabled && hadLast && !_last.english && reconsider && !in.lastLocked)
         pairEnglish = _last.score + mixedBias(_last.contextBefore) + min(score, MIXED_CLEAR) > MIXED_PAIR_CLEAR;
     if (pairEnglish)
         language = 1;
@@ -164,7 +164,7 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
     size_t lastShown = 0; //the shown length of the last word that a fix would replace
     //only ever towards English: turning English back into Vietnamese lost more words than it won
     bool fixAllowed = hadLast && !_last.english && language == 1 && (in.fixLastEnabled || _last.vietnameseFirst);
-    if (fixAllowed && (clear || pairEnglish) && !in.doubleCode) {
+    if (fixAllowed && (clear || pairEnglish) && !in.lastLocked) {
         bool lastEnglish = pairEnglish || _last.score + mixedBias((_last.contextBefore + 100) / 2) > 0;
         lastText = _last.keys;
         size_t shown = _last.vietnamese.size();

@@ -269,19 +269,6 @@ int main() {
 
     //the key retyped after a restore packet follows the engine case rule
     //(Shift XOR CapsLock), not OR (A10-2)
-    {
-        //Notepad: a packet with a space inside goes out as key presses
-        const uint32_t fix[] = {' ', 'S', 'I', ' ', 'S', 'I', 'H', 'T' | CAPS_MASK};
-        const uint32_t noSpace[] = {'P', 'E', 'E', 'K'};
-        const uint32_t converted[] = {' ', 0xED | CHAR_CODE_MASK, 'H', 'T'};
-        const uint32_t symbol[] = {' ', '1' | CAPS_MASK};
-        check(packetNeedsKeyPresses(fix, 8, CAPS_MASK, true, false), "Notepad: typed keys with a space go as key presses");
-        check(!packetNeedsKeyPresses(fix, 8, CAPS_MASK, false, false), "other apps keep Unicode characters");
-        check(!packetNeedsKeyPresses(fix, 8, CAPS_MASK, true, true), "not with Shift held");
-        check(!packetNeedsKeyPresses(noSpace, 4, CAPS_MASK, true, false), "no space inside: unchanged");
-        check(!packetNeedsKeyPresses(converted, 4, CAPS_MASK, true, false) && !packetNeedsKeyPresses(symbol, 2, CAPS_MASK, true, false), "a converted letter or a symbol: unchanged");
-        check(keyPressNeedsShift('T', true, false) && !keyPressNeedsShift('T', false, false) && keyPressNeedsShift('T', false, true) && !keyPressNeedsShift('T', true, true) && !keyPressNeedsShift(' ', false, true), "Shift for a letter against CapsLock");
-    }
     check(!restoreKeyIsCaps(false, false) && restoreKeyIsCaps(true, false) && restoreKeyIsCaps(false, true) && !restoreKeyIsCaps(true, true), "restore key case: Shift XOR CapsLock");
 
 #if defined(_WIN32)

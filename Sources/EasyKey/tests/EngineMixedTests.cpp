@@ -33,6 +33,21 @@ void testMixed() {
     }
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed Esc after space", "this ~", L"this ");
+    //keepFinishedWords (Notepad): nothing before the space is rewritten, with the switch on or off
+    testCfg().keepFinishedWords = 1;
+    for (int fixLast : {0, 1}) {
+        testCfg().mixedFixLast = fixLast;
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+        expectTyping("Keep finished words", "this is ", L"th\u00ed is ");
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+        expectTyping("Keep finished words Esc", "vieejt ~", L"vi\u1ec7t |");
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+        expectTyping("Keep finished words Esc in word", "vieejt~", L"vieejt");
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+        expectTyping("Keep finished words restore", "is test ", L"is test ");
+    }
+    testCfg().keepFinishedWords = 0;
+    testCfg().mixedFixLast = 1;
     //the two words are read together: neither "this" nor "the" is sure of itself.
     //One common English word does not undo a Vietnamese word such as se + ngã
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
