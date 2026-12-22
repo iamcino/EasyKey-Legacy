@@ -669,7 +669,7 @@ static HBITMAP updateArrowBitmap() {
 static void loadTrayIcon() {
 	static HICON glyph = NULL, badged = NULL;
 	//a solid tile drawn for the size the taskbar wants, so no scaling blurs it:
-	//V (when mixed, on a hollow tile with only its ring filled) on the key cap of the app icon in the accent color in Vietnamese mode, E in white on a dark taskbar and in black on a light one
+	//V (when mixed, on a hollow tile with only its ring filled) on the key cap of the app icon in the accent color in Vietnamese mode, a white E on the same tile in grey in English mode
 	bool darkTaskbar = ThemeHelper::isTaskbarDarkMode();
 	COLORREF tileTopColor, tileColor, letterColor;
 	if (vLanguage) {
@@ -683,8 +683,11 @@ static void loadTrayIcon() {
 			TR("EasyKey Legacy: đang gõ tiếng Việt", "EasyKey Legacy: typing Vietnamese"), 128);
 	}
 	else {
-		tileTopColor = tileColor = darkTaskbar ? RGB(0xFF, 0xFF, 0xFF) : RGB(0x1C, 0x1C, 0x1C);
-		letterColor = darkTaskbar ? RGB(0x1C, 0x1C, 0x1C) : RGB(0xFF, 0xFF, 0xFF);
+		//white on grey, built like the V tile. A dark E on a white tile had the color of a dark taskbar and
+		//looked like a hole beside the raised white V. White reads at 4.8:1 or more on these greys
+		tileTopColor = RGB(0x6B, 0x72, 0x80);
+		tileColor = RGB(0x56, 0x5D, 0x6B);
+		letterColor = RGB(0xFF, 0xFF, 0xFF);
 		lstrcpyn(nid.szTip, TR("EasyKey Legacy: đang gõ tiếng Anh", "EasyKey Legacy: typing English"), 128);
 	}
 	//mixed mode: a hollow tile, the V of Vietnamese on it with only its ring filled. Ring and V take the accent

@@ -146,7 +146,7 @@ Màn hình chính có chế độ gõ (**Tiếng Việt**, **Anh-Việt**, **Ti�
 
 **Hiện thông báo khi chuyển Việt/Anh** bật mặc định. Popup không hiện khi Windows báo đang có game, video hoặc trình chiếu chiếm màn hình. **Kêu bíp khi chuyển Việt/Anh** tắt mặc định.
 
-Biểu tượng khay: chữ **V** trên khối đặc là tiếng Việt, chữ **V** trên khối rỗng chỉ có viền màu nhấn là Anh-Việt, chữ **E** là tiếng Anh. Có bản mới thì thêm mũi tên xanh lá. Chấm đỏ trên biểu tượng nghĩa là nhật ký phím đang ghi (xem [Gõ ra chữ sai](#gõ-ra-chữ-sai)); chấm đỏ hiện thay cho mũi tên khi cả hai cùng có. Rê chuột lên biểu tượng sẽ thấy dòng như "EasyKey: đang gõ tiếng Việt", và khi đang ghi nhật ký thì thêm "đang ghi nhật ký phím".
+Biểu tượng khay: chữ **V** trên khối đặc là tiếng Việt, chữ **V** trên khối rỗng chỉ có viền màu nhấn là Anh-Việt, chữ **E** trên khối xám là tiếng Anh. Có bản mới thì thêm mũi tên xanh lá. Chấm đỏ trên biểu tượng nghĩa là nhật ký phím đang ghi (xem [Gõ ra chữ sai](#gõ-ra-chữ-sai)); chấm đỏ hiện thay cho mũi tên khi cả hai cùng có. Rê chuột lên biểu tượng sẽ thấy dòng như "EasyKey: đang gõ tiếng Việt", và khi đang ghi nhật ký thì thêm "đang ghi nhật ký phím".
 
 ## Cập nhật
 

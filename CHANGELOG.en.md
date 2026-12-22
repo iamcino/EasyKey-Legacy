@@ -11,6 +11,7 @@
 ### Changed
 
 - Settings › Advanced › Appearance: the choice that follows Windows for the language, color mode and accent color is now labeled **Auto**. It works as before.
+- The E tray icon now matches the V: a white letter with round strokes, the same height, on a grey tile instead of a white or black one.
 
 ### Fixed
 

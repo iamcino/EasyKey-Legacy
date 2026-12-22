@@ -11,6 +11,7 @@
 ### Cải tiến
 
 - Cài đặt › Nâng cao › Giao diện: lựa chọn theo Windows cho ngôn ngữ, chế độ màu và màu nhấn nay ghi là **Tự động**. Cách hoạt động không đổi.
+- Biểu tượng khay chữ E nay cùng kiểu với chữ V: chữ trắng nét tròn, cao bằng nhau, trên khối xám thay cho khối trắng hoặc đen.
 
 ### Sửa lỗi
 

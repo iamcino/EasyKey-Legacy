@@ -146,7 +146,7 @@ The main screen has the mode buttons (**Vietnamese**, **Mixed**, **English**), t
 
 **Show a notice when switching** is on by default. The popup stays hidden while Windows reports a full-screen game, video, or presentation. **Beep when switching** is off by default.
 
-The tray icon shows a **V** on a filled tile for Vietnamese, a **V** on a hollow tile with only an accent-colored edge for Mixed, and an **E** for English. A green arrow means a newer version is available. A red dot on the icon means the key log is recording (see [Wrong text](#wrong-text)); the dot takes the arrow's place when both apply. The tooltip reads like "EasyKey: typing Vietnamese", and adds "recording key log" while the log is on.
+The tray icon shows a **V** on a filled tile for Vietnamese, a **V** on a hollow tile with only an accent-colored edge for Mixed, and an **E** on a grey tile for English. A green arrow means a newer version is available. A red dot on the icon means the key log is recording (see [Wrong text](#wrong-text)); the dot takes the arrow's place when both apply. The tooltip reads like "EasyKey: typing Vietnamese", and adds "recording key log" while the log is on.
 
 ## Updates
 
