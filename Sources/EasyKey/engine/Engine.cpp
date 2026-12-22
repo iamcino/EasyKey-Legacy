@@ -122,6 +122,13 @@ static bool tempDisableKey = false;
 static bool _englishRestoreLatch = false; //tone key followed by a letter (freeMark off): the word stays raw
 static bool _englishUndoPending = false; //doubled tone key undid the mark; a vowel next means English ("message")
 static bool _toneMidWord = false; //tone key followed by a letter (freeMark off): decided at the word break
+//Vietnamese mode: the word before, for the mid-word tone key. Kept as
+//plain data and read only when needed, so typing allocates nothing more
+static struct LastWord {
+    bool known = false;     //a word was typed before, in this field
+    int language = 0;       //-1 Vietnamese (marked), 1 English (keys came back), 0 read keys
+    char keys[MAX_BUFF + 1] = {};
+} _lastWord;
 static int capsElem;
 static int key;
 static int markElem;
@@ -696,7 +703,48 @@ void insertState(const Uint16& keyCode, const bool& isCaps) {
     }
 }
 
+//Vietnamese mode keeps the last word for the mid-word tone key ("there"
+//after English, "thể" after Vietnamese)
+static void noteLastWord() {
+    _lastWord.known = false;
+    _lastWord.language = 0;
+    _lastWord.keys[0] = 0;
+    if (_index == 0 || _index > MAX_BUFF)
+        return;
+    _lastWord.known = true;
+    for (int n = 0; n < _index; n++) {
+        if (TypingWord[n] & (MARK_MASK | TONE_MASK | TONEW_MASK)) {
+            _lastWord.language = -1;
+            return;
+        }
+        Uint16 c = keyCodeToCharacter(CHR(n));
+        if (c >= 'A' && c <= 'Z')
+            c = c - 'A' + 'a';
+        if (c < 'a' || c > 'z') {
+            _lastWord.known = false;
+            return;
+        }
+        _lastWord.keys[n] = (char)c;
+    }
+    _lastWord.keys[_index] = 0;
+    if (_englishRestoreLatch || _rawKeys.size() != (size_t)_index)
+        _lastWord.language = 1; //keys came back as typed
+}
+
+static int lastWordLanguage() {
+    if (!_lastWord.known)
+        return 0;
+    if (_lastWord.language != 0)
+        return _lastWord.language;
+    int english = 0, vietnamese = 0;
+    if (findMixedWord(_lastWord.keys, english, vietnamese) && english != vietnamese)
+        return english > vietnamese ? 1 : -1;
+    return 0;
+}
+
 void saveWord() {
+    if (hCode != vReplaceMaro)
+        noteLastWord();
     _englishRestoreLatch = false;
     _englishUndoPending = false;
     _toneMidWord = false;
@@ -1598,7 +1646,39 @@ static bool hasTripleW() {
 //A tone key followed by more letters ("test", "casch") is both English and
 //Vietnamese typing order, so the word is settled at its break: the raw keys
 //come back when they spell a known English word that is more common than
-//its Vietnamese reading, or when the converted word is no Vietnamese word.
+//its Vietnamese reading or very common on its own ("there", "test"; but
+//"cast" is cát, "nest" is nét: Vietnamese first, owner ruling 2026-12-22),
+//or when the converted word is no Vietnamese word.
+//the keys are the word's own Telex keys with one tone key moved inside:
+//"cast" for cát. Two tone keys ("cars": hỏi then sắc) or a letter that
+//reshapes an earlier one ("defend": the last d makes đ) is not how anyone
+//types the Vietnamese word, so such a word stays English
+static bool plainToneTyping(const std::string& keys) {
+    std::string standard;
+    for (int n = 0; n < _index; n++) {
+        Uint16 c = keyCodeToCharacter(CHR(n));
+        if (c >= 'A' && c <= 'Z')
+            c = c - 'A' + 'a';
+        standard += (char)c;
+        if (TypingWord[n] & TONE_MASK)
+            standard += (char)c;
+    }
+    std::string typed;
+    for (char c : keys)
+        if (c != 'w')
+            typed += c;
+    if (typed.size() != standard.size() + 1)
+        return false;
+    for (size_t n = 0; n < typed.size(); n++) {
+        const char c = typed[n];
+        if ((c == 's' || c == 'f' || c == 'r' || c == 'x' || c == 'j') &&
+            typed.substr(0, n) + typed.substr(n + 1) == standard)
+            return true;
+    }
+    return false;
+}
+
+static const int TONE_MID_ENGLISH_COMMON = 50; //Zipf x10: "there" 63, "test" 52, "cast" 48
 static bool toneMidWordIsEnglish() {
     std::string keys;
     for (size_t n = 0; n < _rawKeys.size(); n++) {
@@ -1610,8 +1690,13 @@ static bool toneMidWordIsEnglish() {
         keys += (char)c;
     }
     int english = 0, vietnamese = 0;
-    if (findMixedWord(keys, english, vietnamese) && english > 0)
-        return true;
+    if (findMixedWord(keys, english, vietnamese)) {
+        const int before = lastWordLanguage();
+        if (!plainToneTyping(keys) || before == 1)
+            return true;
+        if (before == 0 && (english > vietnamese || english >= TONE_MID_ENGLISH_COMMON))
+            return true;
+    }
     const bool savedDisable = tempDisableKey;
     checkSpelling(true);
     const bool invalid = tempDisableKey;
@@ -1976,8 +2061,10 @@ void vKeyHandleEvent(const vKeyEvent& event,
         //only a space may come between two words read together
         //a click or a Ctrl/Alt chord (Ctrl+T, Ctrl+L, Alt+D, Ctrl+A...): the caret may be somewhere
         //else now, maybe in another field, so the words before must not steer the next one
-        if (event == vKeyEvent::Mouse || otherControlKey)
+        if (event == vKeyEvent::Mouse || otherControlKey) {
             _mixedDecider.forgetAll();
+            _lastWord.known = false;
+        }
         else
             _mixedDecider.forgetLast();
         

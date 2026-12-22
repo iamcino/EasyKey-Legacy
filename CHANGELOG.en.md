@@ -6,7 +6,7 @@
 
 ### Fixed
 
-- With free tone placement off (the default), a tone key typed before the final consonant or the last vowel, as in `casch`, `sasnh`, `nafy`, `casi`, now gives `cách`, `sánh`, `này`, `cái` instead of the raw keys. English words such as `test`, `reset`, `cast`, `there` still stay as typed: the word is settled when it ends, and the keys come back only for a known English word or when no Vietnamese word can come of it.
+- With free tone placement off (the default), a tone key typed before the final consonant or the last vowel, as in `casch`, `sasnh`, `nafy`, `casi`, now gives `cách`, `sánh`, `này`, `cái` instead of the raw keys. A word that is also English follows the word before it: after Vietnamese it is Vietnamese (`bánh test` gives `bánh tét`, `có there` gives `có thể`), after English it stays English (`the cast`); with no word before, Vietnamese first (`cast` gives `cát`) unless the English word is more common or very common (`test`, `best`, `there`). Keys that are no typing of the Vietnamese word (`cars`, `defend`) or make no Vietnamese word (`basic`) stay as typed.
 
 ## 1.6.2 - 2026-12-21
 
