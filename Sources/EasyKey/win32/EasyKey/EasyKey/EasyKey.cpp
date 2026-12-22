@@ -2111,7 +2111,7 @@ static void SendEmptyCharacter() {
 	SendInput(2, keyEvent, sizeof(INPUT));
 }
 
-//keepClipboard: text pasted into Notepad, with the key that ended the word, and the clipboard given back after
+//keepClipboard: a shortcut pasted into Notepad, with the key that ended it, and the clipboard given back after
 static void SendNewCharString(const bool& dataFromMacro = false, const bool& keepClipboard = false) {
 	_j = 0;
 	_newCharSize = dataFromMacro ? (Uint16)pData->macroData.size() : pData->newCharCount;
@@ -2173,10 +2173,7 @@ static void SendNewCharString(const bool& dataFromMacro = false, const bool& kee
 	}
 
 	if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) { //if is restore
-		if (keepClipboard && _keycode == VK_SPACE) { //with Shift or Caps Lock it has no character
-			_newCharSize++;
-			_newCharString[_j++] = ' ';
-		} else if (keyCodeToCharacter(_keycode) != 0) {
+		if (keyCodeToCharacter(_keycode) != 0) {
 			_newCharSize++;
 			_newCharString[_j++] = keyCodeToCharacter(_keycode | (restoreKeyIsCaps((_flag & MASK_SHIFT) != 0, (_flag & MASK_CAPITAL) != 0) ? CAPS_MASK : 0));
 		} else {
@@ -2187,7 +2184,7 @@ static void SendNewCharString(const bool& dataFromMacro = false, const bool& kee
 		startNewSession();
 	}
 
-	if (keepClipboard && dataFromMacro) {
+	if (keepClipboard) {
 		const Uint16 ending = _keycode == VK_SPACE ? (Uint16)' ' : keyCodeToCharacter(_keycode | (_flag & MASK_SHIFT ? CAPS_MASK : 0));
 		if (ending != 0) {
 			_newCharString[_newCharSize++] = ending;
@@ -2305,7 +2302,7 @@ static bool packetMayBeInjected() {
 }
 
 static void handleMacro() {
-	const bool paste = vSendKeyStepByStep && notepadInFront();
+	const bool paste = vSendKeyStepByStep && shortcutNeedsPaste(pData->macroData, CHAR_CODE_MASK, notepadInFront());
 	//fix autocomplete; Notepad suggests nothing
 	if (vFixRecommendBrowser && !paste) {
 		SendEmptyCharacter();
@@ -2769,10 +2766,6 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	if (keyboardData->dwExtraInfo == EASYKEY_EXTRA_INFO) {
 		return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
 	}
-	//the user may be about to paste: the clipboard is theirs again before the V arrives
-	if ((wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN) &&
-		(entryVkCode == VK_LCONTROL || entryVkCode == VK_RCONTROL || entryVkCode == VK_CONTROL || entryVkCode == VK_INSERT))
-		EasyKeyHelper::giveClipboardBackEarly();
 	//hold-and-reinject replays (wiring step 1): never held again
 	bool isReplay = false;
 	if (keyboardData->dwExtraInfo == EASYKEY_REPLAY_RAW && (keyboardData->flags & LLKHF_INJECTED)) {
@@ -3141,10 +3134,8 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 				startNewSession();
 				return -1; //consume event
 			}
-			const bool paste = vSendKeyStepByStep && notepadInFront() && notepadNeedsPaste(pData->newCharCount,
-				pData->code == vRestore || pData->code == vRestoreAndStartNewSession, _keycode == VK_ESCAPE);
-			//fix autocomplete (app-core/PacketDelivery.h, browserSuggestionFix); Notepad suggests nothing
-			if (vFixRecommendBrowser && pData->extCode != 4 && !paste) {
+			//fix autocomplete (app-core/PacketDelivery.h, browserSuggestionFix)
+			if (vFixRecommendBrowser && pData->extCode != 4) {
 				bool chromium = vFixChromiumBrowser &&
 					std::find(_chromiumBrowser.begin(), _chromiumBrowser.end(), EasyKeyHelper::getLastAppExecuteName()) != _chromiumBrowser.end();
 				switch (browserSuggestionFix(true, true, chromium, chromium ? chromiumFocusVerdict() : ChromiumFocus::Unknown,
@@ -3176,9 +3167,7 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 			}
 
 			//send new character
-			if (paste) {
-				SendNewCharString(false, true);
-			} else if (!vSendKeyStepByStep) {
+			if (!vSendKeyStepByStep) {
 				if (pData->newCharCount > 0 || pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
 					SendNewCharString();
 				}
@@ -3221,7 +3210,6 @@ LRESULT CALLBACK mouseHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	}
 	if (wParam == WM_LBUTTONDOWN || wParam == WM_RBUTTONDOWN || wParam == WM_MBUTTONDOWN || wParam == WM_XBUTTONDOWN) {
 		flushHeld(s_heldKeys.takeRawForClick(nowTick)); //held keys go raw before the click passes
-		EasyKeyHelper::giveClipboardBackEarly(); //the click may open a menu with Paste
 	}
 
 	if (isPasswordRawActiveOnHookThread(nowTick)) {

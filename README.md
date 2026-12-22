@@ -62,7 +62,7 @@ Ba kiểu gõ: **Telex**, **VNI**, **Simple Telex**. Đổi ở hàng **Kiểu g
 - **Tự viết hoa theo từ gõ tắt**: gõ hoa chữ cái đầu của từ tắt thì kết quả cũng viết hoa.
 - **Gõ tắt cả khi đang gõ tiếng Anh**.
 
-Trong Notepad của Windows 11, EasyKey dán qua Clipboard khi bung gõ tắt, trả lại từ tiếng Anh hoặc sửa từ đứng trước, vì Notepad làm mất chữ khi nhận từng chữ. Khoảng một giây sau, hoặc ngay khi bạn bấm Ctrl hay bấm chuột, EasyKey trả lại nội dung cũ: chữ kèm định dạng, file hoặc ảnh. Dữ liệu riêng của ứng dụng, như công thức của ô Excel đã sao chép, không giữ được. Nếu Clipboard chứa loại dữ liệu EasyKey không trả lại được thì EasyKey gõ từng chữ như cũ.
+Trong Notepad của Windows 11, gõ tắt có dấu cách được dán qua Clipboard, vì Notepad làm mất chữ khi nhận từng chữ. Khoảng một giây sau EasyKey trả lại nội dung cũ: chữ kèm định dạng, file hoặc ảnh. Dữ liệu riêng của ứng dụng, như công thức của ô Excel đã sao chép, không giữ được. Nếu Clipboard chứa loại dữ liệu EasyKey không trả lại được thì EasyKey gõ từng chữ như cũ.
 
 Ba mục gõ nhanh cũng tắt mặc định, cùng nhóm đó:
 
@@ -225,6 +225,7 @@ Thêm tiếng Việt trong Cài đặt Windows › Ngôn ngữ cũng hết gạc
 
 - Ứng dụng chạy quyền Admin: bật Nâng cao › Hệ thống › **Chạy với quyền Admin**.
 - Mất chữ hoặc thừa chữ khi bỏ dấu: thử Nâng cao › Gõ › **Gửi chữ qua Clipboard**.
+- Notepad của Windows 11 mất chữ hoặc ra toàn dấu cách khi hết từ ("tôi test" thành "tôi"): trong Notepad, Cài đặt (bánh răng) › tắt **Spell check** và **Autocorrect**.
 - Trong game: bật [chế độ game](#chế-độ-game).
 - Anh-Việt đoán sai một từ: bấm **Esc** ngay sau từ đó. Muốn EasyKey đoán đúng hơn thì [báo câu bạn đã gõ](https://github.com/iamcino/EasyKey-Legacy/issues).
 

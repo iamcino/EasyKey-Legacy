@@ -384,9 +384,7 @@ static vector<SavedClipboardData> s_savedClipboard;
 static bool s_clipboardBorrowed = false;
 static DWORD s_borrowedSequence = 0;
 static UINT_PTR s_clipboardTimer = 0;
-static ULONGLONG s_clipboardBorrowTick = 0;
 static constexpr UINT CLIPBOARD_BORROW_MS = 1000;
-static constexpr ULONGLONG CLIPBOARD_PASTE_MS = 80; //what the app gets to read it
 static constexpr ULONGLONG CLIPBOARD_SAVE_BUDGET_MS = 100;
 static constexpr SIZE_T CLIPBOARD_SAVE_MAX_BYTES = 32 * 1024 * 1024;
 
@@ -452,15 +450,9 @@ bool EasyKeyHelper::borrowClipboard(const wstring& text) {
 	markClipboardPrivate();
 	CloseClipboard();
 	s_clipboardBorrowed = true;
-	s_clipboardBorrowTick = GetTickCount64();
 	s_borrowedSequence = GetClipboardSequenceNumber();
 	s_clipboardTimer = SetTimer(nullptr, s_clipboardTimer, CLIPBOARD_BORROW_MS, clipboardTimerProc);
 	return copied;
-}
-
-void EasyKeyHelper::giveClipboardBackEarly() {
-	if (s_clipboardBorrowed && GetTickCount64() - s_clipboardBorrowTick >= CLIPBOARD_PASTE_MS)
-		giveClipboardBack();
 }
 
 void EasyKeyHelper::giveClipboardBack() {

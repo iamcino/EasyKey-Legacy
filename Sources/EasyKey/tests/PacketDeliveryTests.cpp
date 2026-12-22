@@ -267,11 +267,19 @@ int main() {
     check(!packetHonorable(MAX_BUFF + 1, MAX_BUFF, MAX_BUFF) && !packetHonorable(MAX_BUFF, MAX_BUFF + 1, MAX_BUFF), "a count past the window drops the whole packet");
     check(!packetHonorable(-1, 0, MAX_BUFF) && !packetHonorable(0, -1, MAX_BUFF), "negative counts are not honored");
 
-    //Notepad: what ends a word or puts the keys back is pasted, a letter changed mid-word is typed
-    check(notepadNeedsPaste(2, true, false) && notepadNeedsPaste(1, true, false), "Notepad: a word that ends is pasted");
-    check(notepadNeedsPaste(6, false, true), "Notepad: keys put back on Esc are pasted");
-    check(!notepadNeedsPaste(3, false, false), "Notepad: letters changed inside a word are typed");
-    check(!notepadNeedsPaste(0, true, false) && !notepadNeedsPaste(1, false, true), "Notepad: a lone key is typed");
+    //a shortcut with a space is pasted in Notepad only
+    {
+        const std::vector<Uint32> plain = {KEY_A | CAPS_MASK, 0x1EC7 | CHAR_CODE_MASK};
+        const std::vector<Uint32> keySpace = {KEY_A, KEY_SPACE, KEY_A};
+        const std::vector<Uint32> pureSpace = {(Uint32)0x263A | PURE_CHARACTER_MASK, (Uint32)' ' | PURE_CHARACTER_MASK};
+        const std::vector<Uint32> code32 = {(Uint32)0x20 | CHAR_CODE_MASK};
+#if defined(_WIN32)
+        check(shortcutNeedsPaste(keySpace, CHAR_CODE_MASK, true), "Notepad: a shortcut with a space is pasted");
+#endif
+        check(shortcutNeedsPaste(pureSpace, CHAR_CODE_MASK, true), "Notepad: a plain space counts too");
+        check(!shortcutNeedsPaste(plain, CHAR_CODE_MASK, true) && !shortcutNeedsPaste(code32, CHAR_CODE_MASK, true), "Notepad: a shortcut without a space is typed");
+        check(!shortcutNeedsPaste(keySpace, CHAR_CODE_MASK, false) && !shortcutNeedsPaste(pureSpace, CHAR_CODE_MASK, false), "other apps: shortcuts are typed");
+    }
 
     //the key retyped after a restore packet follows the engine case rule
     //(Shift XOR CapsLock), not OR (A10-2)
