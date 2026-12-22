@@ -1007,6 +1007,27 @@ void testCapsLock() {
     //whole raw word, which needs its full key history
     expectCaps("CapsLock-EV", "user_id~", L"user_id", 0);
     testCfg().mixedEnglish = 0;
+    //a listed English word whose Telex result is no Vietnamese word comes back as typed;
+    //real Vietnamese words, a deliberate undo and an automatic capital are left alone
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese", "keep ", L"keep ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese", "looks ", L"looks ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese", "miss ", L"miss ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese", "books ", L"books ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese", "off ", L"of ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese", "ass ", L"as ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese", "xin ", L"xin ");
+    testCfg().restoreIfWrongSpelling = 0; //asked not to put keys back
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("English not Vietnamese off", "keep ", L"k\u00eap ");
+    testCfg().restoreIfWrongSpelling = 1;
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     //macro-enabled toggles: a defined macro expands on the plain word
     //and must not expand across a CapsLock toggle (the toggle closes
     //the word, so the lookup only sees the post-toggle segment)

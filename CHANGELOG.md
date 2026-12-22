@@ -2,6 +2,20 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## Chưa phát hành
+
+### Tính năng mới
+
+- Thêm công tắc **Sửa lại từ trước theo từ sau** trong Cài đặt › Nâng cao › Gõ, dùng cho chế độ Anh-Việt, tắt mặc định. Khi bật, gõ tiếp một từ tiếng Anh thì từ ngay trước được đọc lại cùng nó: "this the", "its the" không còn thành "thí the", "ít the". Từ tiếng Việt như "sẽ" trong "tôi sẽ check" vẫn giữ nguyên. Không dùng với bảng mã VNI Windows và Unicode tổ hợp.
+
+### Sửa lỗi
+
+- Bấm Esc sau khi đã gõ dấu cách nay trả lại đúng phím vừa gõ ("việt " ra "vieejt "), không còn thừa một chữ ("vvieejt"). Ở chế độ Anh-Việt, gõ Enter hoặc dấu câu ngay sau dấu cách cũng không còn làm thừa chữ ("this " rồi Enter ra "tthis").
+- Gõ tắt không còn mất chữ trong Notepad của Windows 11. Trong Notepad, EasyKey dán cả cụm một lần rồi trả lại nội dung Clipboard của bạn sau khoảng một giây. Nếu Notepad vẫn làm mất chữ ở chế độ Anh-Việt, hãy tắt Spell check trong cài đặt của Notepad.
+- Bật gõ nhanh phụ âm đầu ("f → ph") hoặc phụ âm cuối không còn làm EasyKey bỏ qua từ đứng ngay trước dấu câu: ở chế độ Anh-Việt, "this is." nay ra "this is." như khi gõ dấu cách, thay vì "thí í.".
+- Chế độ Việt trả lại từ tiếng Anh khi phím dấu biến nó thành chữ không có trong tiếng Việt: `keep`, `looks`, `miss` ra "keep", "looks", "miss" thay vì "kêp", "lốk", "mis".
+- Chế độ Anh-Việt gõ được "móm" và các từ tiếng Việt ít gặp trùng với từ tiếng Anh (`moms`, `lips`, `cops` ra `móm`, `líp`, `cóp`) khi đứng một mình hoặc sau từ tiếng Việt; sau từ tiếng Anh vẫn giữ tiếng Anh ("the moms are here"). Phím dấu gõ giữa từ không trùng từ tiếng Anh nào cũng ra tiếng Việt như ở chế độ Việt (`mosm`, `casch`, `thijt` ra `móm`, `cách`, `thịt`).
+
 ## 1.6.3 - 2026-12-22
 
 ### Sửa lỗi

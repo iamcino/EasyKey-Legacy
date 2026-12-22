@@ -267,6 +267,11 @@ int main() {
     check(!packetHonorable(MAX_BUFF + 1, MAX_BUFF, MAX_BUFF) && !packetHonorable(MAX_BUFF, MAX_BUFF + 1, MAX_BUFF), "a count past the window drops the whole packet");
     check(!packetHonorable(-1, 0, MAX_BUFF) && !packetHonorable(0, -1, MAX_BUFF), "negative counts are not honored");
 
+    //a shortcut is pasted in Notepad only
+    check(shortcutNeedsPaste(1, true) && shortcutNeedsPaste(9, true), "Notepad: a shortcut is pasted");
+    check(!shortcutNeedsPaste(0, true), "Notepad: an empty shortcut is not");
+    check(!shortcutNeedsPaste(9, false), "other apps: shortcuts are typed");
+
     //the key retyped after a restore packet follows the engine case rule
     //(Shift XOR CapsLock), not OR (A10-2)
     check(!restoreKeyIsCaps(false, false) && restoreKeyIsCaps(true, false) && restoreKeyIsCaps(false, true) && !restoreKeyIsCaps(true, true), "restore key case: Shift XOR CapsLock");

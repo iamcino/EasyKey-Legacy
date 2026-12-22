@@ -26,6 +26,25 @@ void testMixed() {
     expectTyping("Mixed", "Did you see ", L"Did you see ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed", "The car was ", L"The car was ");
+    //a break key after the space leaves the word before it alone ("this" + space + dot gave "tthis.")
+    for (const char* tail : {".", ",", "?", ";"}) {
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+        expectTyping("Mixed break after space", string("this ") + tail, L"th\u00ed " + wstring(1, (wchar_t)tail[0]));
+    }
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed Esc after space", "this ~", L"this ");
+    //the two words are read together: neither "this" nor "the" is sure of itself.
+    //One common English word does not undo a Vietnamese word such as se + ngã
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "this the ", L"this the ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "its the ", L"its the ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "tooi sex check ", L"t\u00f4i s\u1ebd check ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "sex with ", L"s\u1ebd with ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "this laf ", L"th\u00ed l\u00e0 ");
     testCfg().mixedFixLast = 0;
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed", "There  are ", L"There  are "); //english-restore: There stays raw
@@ -68,7 +87,21 @@ void testMixed() {
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed phrase", "banhs test ", L"b\u00e1nh test "); //english-restore: test stays raw
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectTyping("Mixed phrase", "thijt test ", L"thijt test "); //english-restore: tone before coda stays raw
+    expectTyping("Mixed phrase", "thijt test ", L"th\u1ecbt test "); //tone before the coda of an unlisted word: Vietnamese (2026-12-22)
+    //real Vietnamese words the frequency data misses, and tone keys mid-word
+    //(owner report 2026-12-22: "móm" could not be typed in EV mode)
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed rare vietnamese", "tooi moms ", L"t\u00f4i m\u00f3m ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed rare vietnamese alone", "moms ", L"m\u00f3m ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed rare english context", "the moms are here ", L"the moms are here ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed rare english after", "cops are here ", L"cops are here ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed mid tone mosm", "maf mosm ", L"m\u00e0 m\u00f3m ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed mid tone casch", "nos casch ", L"n\u00f3 c\u00e1ch ");
     // Fix-last must preserve explicit decisions when another word follows.
     testCfg().mixedFixLast = 1;
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
@@ -452,15 +485,28 @@ void testMixedChar() {
     testCfg().checkSpelling = 1;
     testCfg().restoreIfWrongSpelling = 1;
 
+    //a quick consonant setting must not swallow the decision at punctuation:
+    //"this the." stayed "th\u00ed the." while a space corrected it
+    for (int which = 0; which < 2; which++) {
+        (which ? testCfg().quickEndConsonant : testCfg().quickStartConsonant) = 1;
+        testCfg().mixedFixLast = 1;
+        for (const char* tail : {".", ",", ";", "/"}) {
+            vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+            expectTyping("Quick consonant on, previous word", string("this the") + tail, L"this the" + wstring(1, (wchar_t)tail[0]));
+            vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+            expectTyping("Quick consonant on, this word", string("this is") + tail, L"this is" + wstring(1, (wchar_t)tail[0]));
+        }
+        testCfg().mixedFixLast = 0;
+        testCfg().quickStartConsonant = testCfg().quickEndConsonant = 0;
+    }
+
     //Group 9: fix-last execution. Three shapes: fix without restoring the
-    //current word (flip to Vietnamese), fix without restoring (flip to
-    //English), and restore+fix in a single packet; then post-fix editing.
+    //current word (flip to English), restore+fix in a single packet, and an
+    //English word that stays English before a Vietnamese one; then post-fix editing.
     testCfg().mixedFixLast = 1;
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    //"bar" (score 4) is English after "is" and turns Vietnamese once "tooi" follows
-    expectTyping("Pkg0 g9 fix to Vietnamese", "is bar tooi ", L"is b\u1ea3 t\u00f4i ");
-    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectPacket("Pkg0 g9 fix-to-Vietnamese packet", "is bar tooi ", testCfg(), 11, vRestore, 7, 6);
+    //"bar" (score 4) is English after "is" and stays so when "tooi" follows: the fix only goes towards English
+    expectTyping("Pkg0 g9 no fix to Vietnamese", "is bar tooi ", L"is bar t\u00f4i ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Pkg0 g9 fix to English", "is car are ", L"is car are ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
@@ -468,7 +514,7 @@ void testMixedChar() {
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Pkg0 g9 restore plus fix", "is car test ", L"is car test ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectPacket("Pkg0 g9 restore-plus-fix packet", "is car test ", testCfg(), 11, vRestore, 7, 8); //english-restore packet
+    expectPacket("Pkg0 g9 restore-plus-fix packet", "is car test ", testCfg(), 11, vRestore, 6, 8); //"tét" shown until the break, then restored
     //a recompute that lands on the stored language emits no rewrite
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Pkg0 g9 no rewrite", "is car tooi ", L"is c\u1ea3 t\u00f4i ");
@@ -492,12 +538,12 @@ void testMixedChar() {
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectPacket("Pkg0 g4 VNI code fix blocked", "There are ", testCfg(), 9, vDoNothing, 1, 3); //english-restore: already raw
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectPacketCode("Pkg0 g4 VNI code restore lives", "test ", testCfg(), 4, vDoNothing); //english-restore: already raw
+    expectPacketCode("Pkg0 g4 VNI code restore lives", "test ", testCfg(), 4, vRestore); //"tét" restored at the break
     testCfg().codeTable = 3; //Unicode compound: double-code
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectPacket("Pkg0 g4 compound fix blocked", "There are ", testCfg(), 9, vDoNothing, 1, 3); //english-restore: already raw
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectPacketCode("Pkg0 g4 compound restore lives", "test ", testCfg(), 4, vDoNothing); //english-restore: already raw
+    expectPacketCode("Pkg0 g4 compound restore lives", "test ", testCfg(), 4, vRestore); //"tét" restored at the break
     testCfg().codeTable = 0;
     testCfg().mixedFixLast = 0;
 

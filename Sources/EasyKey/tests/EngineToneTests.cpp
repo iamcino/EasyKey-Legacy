@@ -45,6 +45,10 @@ void testTelex() {
     expectTyping("Telex", "xin chaof~", L"xin chaof");
     expectTyping("Telex", "xin~", L"xin|");
     expectTyping("Telex", "vieejt~ nam", L"vieejt nam");
+    //after a space too: the space is counted, so no letter is left behind ("vvieejt")
+    expectTyping("Telex", "vieejt ~", L"vieejt ");
+    expectTyping("Telex", "xin vieejt  ~nam", L"xin vieejt  nam");
+    expectTyping("Telex", "xin ~", L"xin |");
     //a word that is not Vietnamese gets its keys back when it ends, also on Shift + digit (@ ! #...)
     expectTyping("Telex", "user ", L"user ");
     expectTyping("Telex", "user@", L"user@");

@@ -63,7 +63,7 @@ enum ItemKind {
 
 enum Option {
 	OPT_NONE, OPT_LANGUAGE, OPT_CODE_TABLE,
-	OPT_TWO_MODES,
+	OPT_TWO_MODES, OPT_FIX_LAST,
 	OPT_SPELLING, OPT_MODERN, OPT_MACRO, OPT_RUN_WITH_WINDOWS,
 	OPT_ESCAPE, OPT_PASSWORD_BYPASS, OPT_INPUT_HOTKEY, OPT_ZWJF,
 	OPT_QUICK_TELEX, OPT_QUICK_START, OPT_QUICK_END, OPT_CAPS_FIRST, OPT_MACRO_ENGLISH, OPT_MACRO_AUTO_CAPS,
@@ -92,6 +92,7 @@ struct RowInfo {
 static const RowInfo advancedRows[] = {
 	{ K_GROUP, 1, _T("Gõ"), _T("Typing") },
 	{ K_SUBTOGGLE, OPT_TWO_MODES, _T("Chỉ dùng 2 chế độ Anh và Việt"), _T("Only 2 modes (English and Vietnamese)"), _T("Ẩn chế độ gõ Anh-Việt (hỗn hợp)"), _T("Hide the Mixed mode") },
+	{ K_SUBTOGGLE, OPT_FIX_LAST, _T("Sửa lại từ trước theo từ sau"), _T("Fix the last word from the next one"), _T("Chế độ Anh-Việt: gõ \"this the\" thì \"thí\" đổi lại thành \"this\""), _T("Mixed mode: typing \"this the\" turns \"thí\" back into \"this\"") },
 	{ K_SUBTOGGLE, OPT_SPELLING, _T("Gõ thông minh"), _T("Smart typing"), _T("Chỉ bỏ dấu khi đúng chính tả, gõ sai thì trả lại phím"), _T("Marks only real words, puts the keys back otherwise") },
 	{ K_SUBTOGGLE, OPT_MODERN, _T("Dấu kiểu mới: hoà, thuý"), _T("Modern marks: hoà, thuý") },
 	{ K_SUBTOGGLE, OPT_FREEMARK, _T("Đặt dấu tự do"), _T("Free tone placement") },
@@ -1428,6 +1429,7 @@ bool SettingsWindow::getOption(const int& id) const {
 	switch (id) {
 	case OPT_LANGUAGE: return vLanguage != 0;
 	case OPT_TWO_MODES: return vTwoModesOnly != 0;
+	case OPT_FIX_LAST: return vMixedFixLast != 0;
 	case OPT_SPELLING: return vCheckSpelling != 0;
 	case OPT_MODERN: return vUseModernOrthography != 0;
 	case OPT_MACRO: return vUseMacro != 0;
@@ -1461,6 +1463,8 @@ bool SettingsWindow::isOptionEnabled(const int& id) const {
 	switch (id) {
 	case OPT_ZWJF:
 		return vCheckSpelling != 0;
+	case OPT_FIX_LAST:
+		return vTwoModesOnly == 0; //only the Mixed mode uses it
 	case OPT_MACRO_ENGLISH:
 	case OPT_MACRO_AUTO_CAPS:
 		return vUseMacro != 0;
@@ -1490,6 +1494,7 @@ void SettingsWindow::setOption(const int& id, const bool& on) {
 		InvalidateRect(hWnd, NULL, FALSE);
 		SystemTrayHelper::rebuildMenu();
 		break;
+	case OPT_FIX_LAST: APP_SET_DATA(vMixedFixLast, val); break;
 	case OPT_SPELLING:
 		//smart typing: spell check and putting the keys back go together
 		APP_SET_DATA(vCheckSpelling, val);

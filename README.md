@@ -62,6 +62,8 @@ Ba kiểu gõ: **Telex**, **VNI**, **Simple Telex**. Đổi ở hàng **Kiểu g
 - **Tự viết hoa theo từ gõ tắt**: gõ hoa chữ cái đầu của từ tắt thì kết quả cũng viết hoa.
 - **Gõ tắt cả khi đang gõ tiếng Anh**.
 
+Trong Notepad của Windows 11, gõ tắt được dán qua Clipboard, vì Notepad làm mất chữ khi nhận từng chữ. Khoảng một giây sau EasyKey trả lại nội dung cũ: chữ kèm định dạng, file hoặc ảnh. Dữ liệu riêng của ứng dụng, như công thức của ô Excel đã sao chép, không giữ được. Nếu Clipboard chứa loại dữ liệu EasyKey không trả lại được thì EasyKey gõ từng chữ như cũ.
+
 Ba mục gõ nhanh cũng tắt mặc định, cùng nhóm đó:
 
 - **Gõ nhanh: cc → ch, gg → gi, nn → ng…**
@@ -80,7 +82,7 @@ Menu khay › **Công cụ chuyển mã…**, hoặc liên kết **Chuyển mã*
 
 Tiếng Việt được ưu tiên: một từ gõ riêng hoặc đầu câu mà cũng là từ tiếng Việt thì ra tiếng Việt, ví dụ "as" ra "á", trừ khi từ tiếng Anh đó phổ biến hơn hẳn. Gõ tiếp một từ tiếng Anh rõ ràng thì từ đầu được đổi lại: "this is" ra "this is", không thành "thí is". "There are" không thành "Thể are". "chạy test" giữ "test", còn "bánh tét" và "thịt tét" vẫn là tiếng Việt. `snake_case`, `camelCase`, chữ lẫn số và email được giữ phím gốc.
 
-EasyKey quyết định từng từ khi từ kết thúc, và không sửa lại từ đã xong, trừ trường hợp từ đầu vừa nói ở trên. Không đủ căn cứ thì giữ tiếng Việt. Đoán sai một từ thì bấm **Esc** ngay sau từ đó.
+EasyKey quyết định từng từ khi từ kết thúc, và không sửa lại từ đã xong, trừ trường hợp từ đầu vừa nói ở trên. Muốn từ tiếng Anh gõ sau sửa được cả những từ khó hơn ("this the", "its the" thay vì "thí the", "ít the") thì bật **Sửa lại từ trước theo từ sau** (Nâng cao › Gõ), tắt mặc định, không dùng với bảng mã VNI Windows và Unicode tổ hợp. Không đủ căn cứ thì giữ tiếng Việt. Đoán sai một từ thì bấm **Esc** ngay sau từ đó.
 
 **Alt + Z** hoặc một lần bấm vào biểu tượng khay đi vòng **Tiếng Việt** → **Anh-Việt** → **Tiếng Anh**. Chỉ muốn hai chế độ thì bật **Chỉ dùng 2 chế độ Anh và Việt** (Nâng cao › Gõ). Mục này tắt mặc định. Khi bật, **Anh-Việt** không còn hiện trong Cài đặt và trong menu khay.
 
@@ -223,6 +225,7 @@ Thêm tiếng Việt trong Cài đặt Windows › Ngôn ngữ cũng hết gạc
 
 - Ứng dụng chạy quyền Admin: bật Nâng cao › Hệ thống › **Chạy với quyền Admin**.
 - Mất chữ hoặc thừa chữ khi bỏ dấu: thử Nâng cao › Gõ › **Gửi chữ qua Clipboard**.
+- Notepad của Windows 11 mất chữ hoặc ra toàn dấu cách khi hết từ ("tôi test" thành "tôi"): trong Notepad, Cài đặt (bánh răng) › tắt **Spell check**.
 - Trong game: bật [chế độ game](#chế-độ-game).
 - Anh-Việt đoán sai một từ: bấm **Esc** ngay sau từ đó. Muốn EasyKey đoán đúng hơn thì [báo câu bạn đã gõ](https://github.com/iamcino/EasyKey-Legacy/issues).
 

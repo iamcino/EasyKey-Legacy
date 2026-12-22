@@ -164,6 +164,10 @@ static bool _hasJustUsedHotKey = false;
 //config immediately before every engine call, so the engine always sees the
 //latest values at the moment of the event (plan point 2)
 static vKeyConfig _engineConfig;
+static bool notepadInFront() {
+	return _stricmp(EasyKeyHelper::getLastAppExecuteName().c_str(), "notepad.exe") == 0;
+}
+
 static const vKeyConfig& currentEngineConfig() {
 	_engineConfig.language = vLanguage;
 	_engineConfig.mixedEnglish = vMixedEnglish;
@@ -385,6 +389,7 @@ void EasyKeyFree() {
 	UnhookWindowsHookEx(hKeyboardHook);
 	UnhookWinEvent(hSystemEvent);
 	UnhookWinEvent(hFocusEvent);
+	EasyKeyHelper::giveClipboardBack();
 	//Part A: settle a Shift release still owed by SendCombineKey, after every
 	//hook is down so no handler can observe it. Once per process: the updater
 	//restart path calls EasyKeyFree twice, and the second call must not send
@@ -2106,11 +2111,14 @@ static void SendEmptyCharacter() {
 	SendInput(2, keyEvent, sizeof(INPUT));
 }
 
-static void SendNewCharString(const bool& dataFromMacro = false) {
+//keepClipboard: a shortcut pasted into Notepad, with the key that ended it, and the clipboard given back after
+static void SendNewCharString(const bool& dataFromMacro = false, const bool& keepClipboard = false) {
 	_j = 0;
 	_newCharSize = dataFromMacro ? (Uint16)pData->macroData.size() : pData->newCharCount;
-	if (_newCharString.size() < _newCharSize) {
-		_newCharString.resize(_newCharSize);
+	//a letter may take two characters (VNI Windows, Unicode combining); one more for the key that ends
+	//the word and one for the terminator
+	if (_newCharString.size() < _newCharSize * 2u + 2) {
+		_newCharString.resize(_newCharSize * 2u + 2);
 	}
 	_willSendControlKey = false;
 	
@@ -2176,7 +2184,33 @@ static void SendNewCharString(const bool& dataFromMacro = false) {
 		startNewSession();
 	}
 
-	EasyKeyHelper::setClipboardText((LPCTSTR)_newCharString.data(), _newCharSize + 1, CF_UNICODETEXT);
+	if (keepClipboard) {
+		const Uint16 ending = _keycode == VK_SPACE ? (Uint16)' ' : keyCodeToCharacter(_keycode | (_flag & MASK_SHIFT ? CAPS_MASK : 0));
+		if (ending != 0) {
+			_newCharString[_newCharSize++] = ending;
+			if (IS_DOUBLE_CODE(vCodeTable))
+				InsertKeyLength(1);
+		} else {
+			_willSendControlKey = true;
+		}
+	}
+	_newCharString[_newCharSize] = 0;
+
+	if (keepClipboard) {
+		if (!EasyKeyHelper::borrowClipboard(wstring((LPCTSTR)_newCharString.data(), _newCharSize))) {
+			//the clipboard can't be used right now: type it, as in any other app
+			for (int c = 0; c < _newCharSize; c++) {
+				prepareUnicodeEvent(keyEvent[0], _newCharString[c], true);
+				prepareUnicodeEvent(keyEvent[1], _newCharString[c], false);
+				SendInput(2, keyEvent, sizeof(INPUT));
+			}
+			if (_willSendControlKey)
+				SendKeyCode(_keycode);
+			return;
+		}
+	} else {
+		EasyKeyHelper::setClipboardText((LPCTSTR)_newCharString.data(), _newCharSize + 1, CF_UNICODETEXT);
+	}
 
 	//Send shift + insert
 	SendCombineKey(KEY_LEFT_SHIFT, VK_INSERT, 0, KEYEVENTF_EXTENDEDKEY);
@@ -2268,8 +2302,9 @@ static bool packetMayBeInjected() {
 }
 
 static void handleMacro() {
-	//fix autocomplete
-	if (vFixRecommendBrowser) {
+	const bool paste = vSendKeyStepByStep && shortcutNeedsPaste(pData->macroData.size(), notepadInFront());
+	//fix autocomplete; Notepad suggests nothing
+	if (vFixRecommendBrowser && !paste) {
 		SendEmptyCharacter();
 		pData->backspaceCount++;
 	}
@@ -2281,6 +2316,10 @@ static void handleMacro() {
 		}
 	}
 	//send real data
+	if (paste) {
+		SendNewCharString(true, true); //with the key that ended the word
+		return;
+	}
 	if (!vSendKeyStepByStep) {
 		SendNewCharString(true);
 	} else {

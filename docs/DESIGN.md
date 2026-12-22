@@ -113,7 +113,7 @@ Test nằm ở `Sources/EasyKey/tests`. Sửa engine thì thêm một ca cho l�
 
 ### Chế độ Anh-Việt
 
-EasyKey chỉ trả lại phím tiếng Anh khi có căn cứ, và quyết định lúc từ kết thúc. `vMixedFixLast` tắt mặc định và không có công tắc trong Cài đặt. Khi tắt, từ đã xong không bị viết lại. Khi bật, một từ kết luận rõ có thể sửa từ ngay trước nó, trừ **VNI Windows** và **Unicode tổ hợp** (ký tự hai mã).
+EasyKey chỉ trả lại phím tiếng Anh khi có căn cứ, và quyết định lúc từ kết thúc. `vMixedFixLast` (Cài đặt › Nâng cao › Gõ › **Sửa lại từ trước theo từ sau**) tắt mặc định. Khi tắt, từ đã xong không bị viết lại, trừ từ `vietnameseFirst` ở bước 5. Khi bật, từ tiếng Anh theo sau có thể đổi từ tiếng Việt ngay trước nó về tiếng Anh: khi nó kết luận rõ, hoặc khi điểm của hai từ cộng lại vượt `MIXED_PAIR_CLEAR` (10), trong đó từ sau tính nhiều nhất `MIXED_CLEAR` điểm. Không sửa theo chiều từ Anh về Việt, và không sửa với **VNI Windows** và **Unicode tổ hợp** (ký tự hai mã).
 
 `MixedModeDecider::decide` xét theo thứ tự này. Bước nào kết luận được thì dừng:
 

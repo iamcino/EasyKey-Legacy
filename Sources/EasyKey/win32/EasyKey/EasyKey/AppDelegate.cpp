@@ -462,6 +462,7 @@ void AppDelegate::onUninstall() {
 void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vLanguage, 1);
 	APP_SET_DATA(vMixedEnglish, 0);
+	APP_SET_DATA(vMixedFixLast, 0);
 	APP_SET_DATA(vTwoModesOnly, 0);
 	APP_SET_DATA(vInputType, 0);
 	APP_SET_DATA(vFreeMark, 0);

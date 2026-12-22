@@ -376,6 +376,104 @@ void EasyKeyHelper::setClipboardText(LPCTSTR data, const int & len, const int& t
 	CloseClipboard();
 }
 
+struct SavedClipboardData {
+	UINT format;
+	vector<BYTE> bytes;
+};
+static vector<SavedClipboardData> s_savedClipboard;
+static bool s_clipboardBorrowed = false;
+static DWORD s_borrowedSequence = 0;
+static UINT_PTR s_clipboardTimer = 0;
+static constexpr UINT CLIPBOARD_BORROW_MS = 1000;
+static constexpr ULONGLONG CLIPBOARD_SAVE_BUDGET_MS = 100;
+static constexpr SIZE_T CLIPBOARD_SAVE_MAX_BYTES = 32 * 1024 * 1024;
+
+//keep the borrowed text, and the old content put back, out of the clipboard history and the cloud
+static void markClipboardPrivate() {
+	static const UINT history = RegisterClipboardFormat(_T("CanIncludeInClipboardHistory"));
+	static const UINT cloud = RegisterClipboardFormat(_T("CanUploadToCloudClipboard"));
+	static const UINT monitors = RegisterClipboardFormat(_T("ExcludeClipboardContentFromMonitorProcessing"));
+	const DWORD no = 0;
+	copyToClipboard(history, &no, sizeof(no));
+	copyToClipboard(cloud, &no, sizeof(no));
+	copyToClipboard(monitors, &no, sizeof(no));
+}
+
+//the clipboard is open. Text with its formatting, or files, or a picture: asking for every format could
+//make a slow program (a big Excel range) render them all while the hook waits
+static void saveClipboard() {
+	static const UINT png = RegisterClipboardFormat(_T("PNG"));
+	static const UINT dropEffect = RegisterClipboardFormat(_T("Preferred DropEffect"));
+	s_savedClipboard.clear();
+	vector<UINT> formats;
+	if (IsClipboardFormatAvailable(CF_UNICODETEXT))
+		formats = { CF_UNICODETEXT, (UINT)CF_HTML, (UINT)CF_RTF };
+	else if (IsClipboardFormatAvailable(CF_HDROP))
+		formats = { CF_HDROP, dropEffect };
+	else
+		formats = { CF_DIB, png };
+	const ULONGLONG start = GetTickCount64();
+	for (UINT format : formats) {
+		if (GetTickCount64() - start > CLIPBOARD_SAVE_BUDGET_MS)
+			break;
+		if (!IsClipboardFormatAvailable(format))
+			continue;
+		HANDLE data = GetClipboardData(format);
+		const SIZE_T size = data ? GlobalSize(data) : 0;
+		if (size == 0 || size > CLIPBOARD_SAVE_MAX_BYTES)
+			continue;
+		if (const BYTE* bytes = static_cast<const BYTE*>(GlobalLock(data))) {
+			s_savedClipboard.push_back({ format, vector<BYTE>(bytes, bytes + size) });
+			GlobalUnlock(data);
+		}
+	}
+}
+
+static VOID CALLBACK clipboardTimerProc(HWND, UINT, UINT_PTR, DWORD) {
+	EasyKeyHelper::giveClipboardBack();
+}
+
+bool EasyKeyHelper::borrowClipboard(const wstring& text) {
+	if (text.empty() || !OpenClipboard(nullptr))
+		return false;
+	//a second shortcut before the first one gave the clipboard back: the content saved then is still the user's
+	if (!s_clipboardBorrowed || GetClipboardSequenceNumber() != s_borrowedSequence) {
+		s_clipboardBorrowed = false;
+		saveClipboard();
+		if (s_savedClipboard.empty() && CountClipboardFormats() > 0) {
+			CloseClipboard();
+			return false;
+		}
+	}
+	EmptyClipboard();
+	const bool copied = copyToClipboard(CF_UNICODETEXT, text.c_str(), (text.size() + 1) * sizeof(wchar_t));
+	markClipboardPrivate();
+	CloseClipboard();
+	s_clipboardBorrowed = true;
+	s_borrowedSequence = GetClipboardSequenceNumber();
+	s_clipboardTimer = SetTimer(nullptr, s_clipboardTimer, CLIPBOARD_BORROW_MS, clipboardTimerProc);
+	return copied;
+}
+
+void EasyKeyHelper::giveClipboardBack() {
+	if (s_clipboardBorrowed && GetClipboardSequenceNumber() == s_borrowedSequence) {
+		if (!OpenClipboard(nullptr))
+			return; //busy: the timer asks again
+		EmptyClipboard();
+		for (const SavedClipboardData& saved : s_savedClipboard)
+			copyToClipboard(saved.format, saved.bytes.data(), saved.bytes.size());
+		if (!s_savedClipboard.empty())
+			markClipboardPrivate();
+		CloseClipboard();
+	} //else something new was copied meanwhile: that stays
+	s_clipboardBorrowed = false;
+	s_savedClipboard.clear();
+	if (s_clipboardTimer) {
+		KillTimer(nullptr, s_clipboardTimer);
+		s_clipboardTimer = 0;
+	}
+}
+
 bool EasyKeyHelper::quickConvert() {
 	//read data from clipboard
 	//support Unicode raw string, Rich Text Format and HTML

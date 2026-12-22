@@ -69,6 +69,25 @@ class TestAssertMainAuthors(unittest.TestCase):
         proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"))
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
+    def test_owner_noreply_web_merge_exits_0(self):
+        for name in ("Cino", "iamcino"):
+            with self.subTest(name=name):
+                repo = make_repo()
+                commit_as(repo, name, "3177672+iamcino@users.noreply.github.com", "web merge",
+                          committer=("GitHub", "noreply@github.com"))
+                proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"))
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_other_noreply_exits_1(self):
+        for email in ("1+iamcino@users.noreply.github.com",
+                      "iamcino@users.noreply.github.com"):
+            with self.subTest(email=email):
+                repo = make_repo()
+                commit_as(repo, "Cino", email, "someone else",
+                          committer=("GitHub", "noreply@github.com"))
+                proc = guard(repo, "%s..HEAD" % sha_of(repo, "HEAD~1"))
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+
     def test_third_email_exits_1_naming_sha(self):
         repo = make_repo()
         bad = commit_as(repo, "Cino", "agent@example.com", "third email")

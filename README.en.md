@@ -62,6 +62,8 @@ Three input methods: **Telex**, **VNI**, and **Simple Telex**. Change them on th
 - **Match the capitalization of shortcuts**: if you capitalize the shortcut, the expansion is capitalized too.
 - **Also use shortcuts in English mode**.
 
+In the Windows 11 Notepad, shortcuts are pasted through the clipboard, because Notepad loses letters it receives one by one. About a second later EasyKey puts the old content back: text with its formatting, files, or a picture. Data private to a program, such as the formulas of copied Excel cells, is not kept. If the clipboard holds something EasyKey cannot put back, it types the letters one by one as before.
+
 Three quick-typing options are also off by default, in that same group:
 
 - **Quick typing: cc → ch, gg → gi, nn → ng…**
@@ -80,7 +82,7 @@ Tray menu › **Convert text…**, or the **Convert text** link at the bottom of
 
 Vietnamese comes first: a word typed on its own or at the start that is also a Vietnamese word comes out Vietnamese, for example "as" gives "á", unless the English word is far more common. A clear English word typed next turns the first word back: "this is" gives "this is", not "thí is". "There are" does not become "Thể are". "chạy test" keeps "test", while "bánh tét" and "thịt tét" stay Vietnamese. `snake_case`, `camelCase`, letters mixed with digits, and email addresses keep the keys you typed.
 
-EasyKey decides one word at a time, when the word ends, and does not go back to change an earlier word, except the first word described above. If the evidence is thin, it keeps Vietnamese. Press **Esc** right after a word it got wrong.
+EasyKey decides one word at a time, when the word ends, and does not go back to change an earlier word, except the first word described above. To let the next English word correct harder cases too ("this the", "its the" instead of "thí the", "ít the"), turn on **Fix the last word from the next one** under Advanced › Typing. It is off by default and does nothing with the VNI Windows and Unicode combining code tables. If the evidence is thin, it keeps Vietnamese. Press **Esc** right after a word it got wrong.
 
 **Alt + Z**, or one click on the tray icon, cycles **Vietnamese** → **Mixed** → **English**. For only two modes, turn on **Only 2 modes (English and Vietnamese)** under Advanced › Typing. It is off by default. While it is on, **Mixed** disappears from Settings and from the tray menu.
 
@@ -223,6 +225,7 @@ Adding Vietnamese under Windows Settings › Language also removes the underline
 
 - The app is running as administrator: turn on Advanced › System › **Run as administrator**.
 - Letters disappear or double when marks are added: try Advanced › Typing › **Send text through the clipboard**.
+- The Windows 11 Notepad loses letters, or shows only spaces, when a word ends ("tôi test" becomes "tôi"): in Notepad, open Settings (the gear) and turn off **Spell check**.
 - In a game: turn on [game mode](#game-mode).
 - Mixed mode got one word wrong: press **Esc** right after it. To help the guesser, [report the sentence you typed](https://github.com/iamcino/EasyKey-Legacy/issues).
 

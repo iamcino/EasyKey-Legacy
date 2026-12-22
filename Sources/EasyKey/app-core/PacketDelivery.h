@@ -111,6 +111,13 @@ inline bool chromiumFocusWalkDone(bool documentAncestor, bool omniboxClass) {
     return documentAncestor || omniboxClass;
 }
 
+//a shortcut's text: with its Spell check on, the Windows 11 Notepad reads
+//injected characters late and they all become the last one sent ("tôi được "
+//came out as "tôi      "), so there it is pasted in one go
+inline bool shortcutNeedsPaste(size_t length, bool notepad) {
+    return notepad && length > 0;
+}
+
 enum class BrowserSuggestionFix {
     None,        //send the packet's backspaces only
     SelectLast,  //Shift+Left first; the backspaces consume the selection
