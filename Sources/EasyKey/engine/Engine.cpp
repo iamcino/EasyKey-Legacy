@@ -1709,7 +1709,7 @@ bool syllableGateInvalid() {
         return false;
     if (_index == 0 || _rawKeys.size() == 0 || _rawKeys.size() > MAX_BUFF)
         return false;
-    if (_toneMidWord && toneMidWordIsEnglish())
+    if (_toneMidWord && !vKeyActiveConfig().mixedEnglish && toneMidWordIsEnglish())
         return true;
     bool hasShape = false;
     int onsetEnd = 0;
@@ -1798,6 +1798,7 @@ bool checkRestoreIfWrongSpelling(const int& handleCode) {
 //engine-side inputs in the original order and executes the decision.
 bool checkMixedEnglish(const int& handleCode, const bool& spaceFollows) {
     MixedWordInput in{};
+    bool toneMidEnglish = false, toneMidShown = false;
     in.valid = !(_index == 0 || _rawKeys.size() == 0 || _rawKeys.size() > MAX_BUFF || _longWordHelper.size() > 0);
     in.spaceFollows = spaceFollows;
     if (in.valid) {
@@ -1828,9 +1829,21 @@ bool checkMixedEnglish(const int& handleCode, const bool& spaceFollows) {
         in.vietnamese = TypingWord;
         in.vietnameseCount = _index;
         in.shownLength = _index;
+        //a tone key mid-word over a listed English word ("test", "there") is
+        //English: the decider reads it as typed, and it is shown as typed. Any
+        //other word with the tone mid-word ("mosm" is móm) is read as usual
+        int english = 0, vietnamese = 0;
+        toneMidEnglish = _toneMidWord && !in.keys.empty() &&
+            findMixedWord(in.keys, english, vietnamese) && english > 0;
+        if (toneMidEnglish) {
+            toneMidShown = in.changed; //still shown converted: put the keys back
+            in.changed = false;
+            in.vietnamese = _rawKeys.data();
+            in.vietnameseCount = _rawKeys.size();
+        }
     }
     MixedDecision decision = _mixedDecider.decide(in);
-    bool restore = decision.restore;
+    bool restore = decision.restore || toneMidShown;
     bool fixLast = decision.fixLast;
     if (restore || fixLast) {
         hCode = static_cast<Byte>(handleCode);
@@ -2224,8 +2237,9 @@ void vKeyHandleEvent(const vKeyEvent& event,
         //freeMark off, a tone key followed by another letter is English
         //("test") or Vietnamese with the tone before the coda ("casch" is
         //cách). The word is settled at its break (toneMidWordIsEnglish),
-        //or as soon as no Vietnamese word can come of it (below); mixed
-        //mode keeps the immediate restore, its decider reads the raw word.
+        //or as soon as no Vietnamese word can come of it (below). In mixed
+        //mode the decider settles it, reading a listed English word as typed
+        //(checkMixedEnglish).
         //A restore puts the raw keys back and keeps the rest of the word
         //literal. A word already carrying a shape mark is
         //Vietnamese-shaped and stays converted ("dduowjc" is được, tone
@@ -2259,8 +2273,6 @@ void vKeyHandleEvent(const vKeyEvent& event,
                        !IS_KEY_Z(data) && data != KEY_K) {
                 if (data == prevKey)
                     _englishUndoPending = true; //doubled tone key: idiom undoes first
-                else if (vKeyActiveConfig().mixedEnglish)
-                    fire = true; //mixed mode reads the raw word as English context
                 else
                     _toneMidWord = true; //"test" or "casch": settled at the word break
 

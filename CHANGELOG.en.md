@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## Unreleased
+
+### Fixed
+
+- Mixed (EV) mode types "móm" and other rarer Vietnamese words that are also English words (`moms`, `lips`, `cops` give `móm`, `líp`, `cóp`) alone or after a Vietnamese word; after an English word they stay English ("the moms are here"). A tone key typed mid-word over a word that is no English word now gives Vietnamese, as in Vietnamese mode (`mosm`, `casch`, `thijt` give `móm`, `cách`, `thịt`).
+
 ## 1.6.3 - 2026-12-22
 
 ### Fixed

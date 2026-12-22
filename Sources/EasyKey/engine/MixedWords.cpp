@@ -345,6 +345,19 @@ static void initMixedWords() {
     parseMixedWords(MIXED_WORDS, _mixedWords);
 }
 
+//English words in the list whose Telex reading is a real Vietnamese word that
+//the frequency data misses ("moms" is móm, "lips" is líp, "docs" is dóc), sorted.
+//They get MIXED_VIETNAMESE_RARE instead of 0, so the words around can tip them
+//(owner report 2026-12-22: "móm" could not be typed in EV mode)
+static const char* const kRareVietnamese[] = {
+    "bots", "chefs", "choir", "churn", "cops", "corn", "dips", "dons",
+    "ere", "exo", "haram", "hays", "hens", "hips", "hops", "horn",
+    "kits", "liars", "lips", "lisp", "loaf", "loom", "looms", "lows",
+    "luis", "mans", "moms", "moors", "mums", "quits", "reef", "reefs",
+    "refs", "romo", "rows", "sansa", "suns", "surf", "thorn", "toes",
+    "tore", "towns", "urn", "wars", "worms",
+};
+
 bool findMixedWord(const string& keys, int& english, int& vietnamese) {
     if (_mixedWords.empty())
         initMixedWords();
@@ -353,6 +366,12 @@ bool findMixedWord(const string& keys, int& english, int& vietnamese) {
         return false;
     english = it->second >> 8;
     vietnamese = it->second & 0xFF;
+    if (vietnamese == 0) {
+        const size_t count = sizeof(kRareVietnamese) / sizeof(kRareVietnamese[0]);
+        if (std::binary_search(kRareVietnamese, kRareVietnamese + count, keys.c_str(),
+                [](const char* a, const char* b) { return std::strcmp(a, b) < 0; }))
+            vietnamese = MIXED_VIETNAMESE_RARE;
+    }
     return true;
 }
 

@@ -2,6 +2,12 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## Chưa phát hành
+
+### Sửa lỗi
+
+- Chế độ Anh-Việt gõ được "móm" và các từ tiếng Việt ít gặp trùng với từ tiếng Anh (`moms`, `lips`, `cops` ra `móm`, `líp`, `cóp`) khi đứng một mình hoặc sau từ tiếng Việt; sau từ tiếng Anh vẫn giữ tiếng Anh ("the moms are here"). Phím dấu gõ giữa từ không trùng từ tiếng Anh nào cũng ra tiếng Việt như ở chế độ Việt (`mosm`, `casch`, `thijt` ra `móm`, `cách`, `thịt`).
+
 ## 1.6.3 - 2026-12-22
 
 ### Sửa lỗi

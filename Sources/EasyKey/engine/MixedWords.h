@@ -22,6 +22,9 @@
  */
 bool findMixedWord(const std::string& keys, int& english, int& vietnamese);
 
+//Zipf x10 given to a real Vietnamese word the frequency data misses (kRareVietnamese)
+#define MIXED_VIETNAMESE_RARE 25
+
 /**
  * Parses generated word-list data into out: one entry per line, the keys followed
  * by the two frequency code characters. A final line without a trailing newline
