@@ -55,6 +55,8 @@ public:
 	//false: nothing changed, the clipboard is busy or holds something that could not be put back
 	static bool borrowClipboard(const wstring& text);
 	static void giveClipboardBack();
+	//the same before the second is over, once the app has had time to paste
+	static void giveClipboardBackEarly();
 
 	static bool quickConvert();
 

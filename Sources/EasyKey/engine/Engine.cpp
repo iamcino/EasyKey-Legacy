@@ -1881,7 +1881,7 @@ bool checkMixedEnglish(const int& handleCode, const bool& spaceFollows) {
         }
         in.codeLike = isCodeLikeToken(_rawKeys, vKeyActiveConfig().inputType);
         in.fixLastEnabled = vKeyActiveConfig().mixedFixLast;
-        in.lastLocked = IS_DOUBLE_CODE(vKeyActiveConfig().codeTable) || vKeyActiveConfig().keepFinishedWords;
+        in.doubleCode = IS_DOUBLE_CODE(vKeyActiveConfig().codeTable);
         in.rawKeys = _rawKeys.data();
         in.rawCount = _rawKeys.size();
         in.vietnamese = TypingWord;
@@ -1943,9 +1943,8 @@ bool restoreRawKeys() {
         return false;
     //after a space ("việt "): the spaces are on screen too, take them back and type them again.
     //Not once a shortcut replaced the word, nor where a letter may take two backspaces
-    //or the app can't take a rewrite across a space
     const int spaces = _spaceCount;
-    if (spaces > 0 && (_hasHandledMacro || IS_DOUBLE_CODE(vKeyActiveConfig().codeTable) || vKeyActiveConfig().keepFinishedWords ||
+    if (spaces > 0 && (_hasHandledMacro || IS_DOUBLE_CODE(vKeyActiveConfig().codeTable) ||
         _index + spaces > MAX_BUFF || _stateIndex + spaces > MAX_BUFF))
         return false;
     bool changed = _index != _stateIndex;

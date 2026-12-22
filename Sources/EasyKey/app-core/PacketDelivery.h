@@ -111,20 +111,15 @@ inline bool chromiumFocusWalkDone(bool documentAncestor, bool omniboxClass) {
     return documentAncestor || omniboxClass;
 }
 
-//a shortcut's text with a space in it: the Windows 11 Notepad reads injected
-//characters late and past the first space they all become the last one sent
-//("Việt Nam " came out as "Việt     "), so there it is pasted in one go.
-//data holds key codes (a space is ' '), character codes (charCodeMask) and
-//plain characters
-template <class Data>
-inline bool shortcutNeedsPaste(const Data& data, uint32_t charCodeMask, bool notepad) {
-    if (!notepad)
-        return false;
-    for (const auto d : data) {
-        if (!(d & charCodeMask) && static_cast<uint16_t>(d) == ' ')
-            return true;
-    }
-    return false;
+//the Windows 11 Notepad reads injected characters late. When a word ends, every
+//character of the packet can come out as the last one sent: " test " became
+//six spaces, " IS " became " SS ", typed slowly too. So in Notepad a packet
+//that ends a word, crosses a space or puts the keys back on Esc is pasted in
+//one go. Letters changed inside a word are still typed. Shortcuts are always
+//pasted there.
+//endsWord: the packet retypes the key that was pressed after its characters
+inline bool notepadNeedsPaste(int newCharCount, bool endsWord, bool escape) {
+    return newCharCount > 0 && (endsWord || (escape && newCharCount > 1));
 }
 
 enum class BrowserSuggestionFix {

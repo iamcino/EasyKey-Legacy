@@ -210,13 +210,6 @@ int restoreOnEscape = 1;
  * 1: Yes, pass keys raw when focused on a password field
  */
 int passwordFieldBypass = 1;
-
-/*
- * Never rewrite across a space: a finished word stays as it is on screen (EasyKey)
- * 0: No
- * 1: Yes, for apps that lose text when a rewrite crosses a space (Windows 11 Notepad)
- */
-int keepFinishedWords = 0;
 };
 
 //store a copy of the application's current configuration in the engine
