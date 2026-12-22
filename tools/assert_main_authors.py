@@ -29,6 +29,10 @@ OWNER_EMAILS = (
 )
 OWNER_IDENTITIES = {("Cino", email) for email in OWNER_EMAILS} | {
     ("iamcino", "iamcino@yahoo.com"),
+    # GitHub web merges since 2026-12-22, when the account began keeping its
+    # email addresses private. Exact address only: any account has one.
+    ("Cino", "3177672+iamcino@users.noreply.github.com"),
+    ("iamcino", "3177672+iamcino@users.noreply.github.com"),
 }
 # Committer of a GitHub web squash-merge; acceptable only because the
 # author check binds the commit to the owner first.
