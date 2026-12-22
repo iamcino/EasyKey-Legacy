@@ -399,3 +399,23 @@ jobs:
           $assets += "signature.json"
         }
         gh release create "${{ steps.version.outputs.name }}" @assets --title "EasyKey ${{ steps.version.outputs.name }}" --notes-file release-notes.md --target "${{ github.sha }}"
+
+    # the landing page reads the release notes when it is built. The "release: published" event
+    # does not start a workflow for a release made with GITHUB_TOKEN, so ask for the build here.
+    # Never fails the release, never prints the address
+    - name: Rebuild the landing page
+      continue-on-error: true
+      shell: pwsh
+      env:
+        LANDING_DEPLOY_HOOK: ${{ secrets.LANDING_DEPLOY_HOOK }}
+      run: |
+        if ([string]::IsNullOrWhiteSpace($env:LANDING_DEPLOY_HOOK)) {
+          Write-Host "LANDING_DEPLOY_HOOK is not set, skipped."
+          exit 0
+        }
+        try {
+          Invoke-RestMethod -Method Post -Uri $env:LANDING_DEPLOY_HOOK -TimeoutSec 30 | Out-Null
+          Write-Host "Landing page build requested."
+        } catch {
+          Write-Host "::warning::The landing page build could not be requested. The release itself is published."
+        }

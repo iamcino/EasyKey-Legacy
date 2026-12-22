@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-### Added
+### New
 
 - New **Fix the last word from the next one** switch in Settings › Advanced › Typing, for Mixed (EV) mode, off by default. While it is on, an English word typed next has the word just before it read again together with it: "this the", "its the" no longer give "thí the", "ít the". A Vietnamese word such as "sẽ" in "tôi sẽ check" stays. It does nothing with the VNI Windows and Unicode combining code tables.
 
