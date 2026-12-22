@@ -203,7 +203,7 @@ static void testBugC2() {
         {"apron", L"apron", L"apron", kC2T | kC2EV, kC2AllEnds, 0},
         {"april", L"april", L"april", kC2T | kC2EV, kC2AllEnds, 0},
         {"troong", L"tr\u00f4ng", nullptr, kC2T | kC2EV, kC2AllEnds, 0},
-        {"keep", L"k\u00eap", nullptr, kC2T, kC2AllEnds, 0},
+        {"keep", L"k\u00eap", L"keep", kC2T, kC2AllEnds, 0},
         {"keep", L"k\u00eap", L"keep", kC2EV, kC2AllEnds, 0},
         {"aardvark", L"\u1ea9dvark", L"aardvark", kC2T | kC2EV, kC2AllEnds, 0},
         {"aaron", L"\u1ea9on", L"aaron", kC2T | kC2EV, kC2AllEnds, 0},

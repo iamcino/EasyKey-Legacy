@@ -80,7 +80,7 @@ Tray menu › **Convert text…**, or the **Convert text** link at the bottom of
 
 Vietnamese comes first: a word typed on its own or at the start that is also a Vietnamese word comes out Vietnamese, for example "as" gives "á", unless the English word is far more common. A clear English word typed next turns the first word back: "this is" gives "this is", not "thí is". "There are" does not become "Thể are". "chạy test" keeps "test", while "bánh tét" and "thịt tét" stay Vietnamese. `snake_case`, `camelCase`, letters mixed with digits, and email addresses keep the keys you typed.
 
-EasyKey decides one word at a time, when the word ends, and does not go back to change an earlier word, except the first word described above. If the evidence is thin, it keeps Vietnamese. Press **Esc** right after a word it got wrong.
+EasyKey decides one word at a time, when the word ends, and does not go back to change an earlier word, except the first word described above. To let the next English word correct harder cases too ("this the", "its the" instead of "thí the", "ít the"), turn on **Fix the last word from the next one** under Advanced › Typing. It is off by default and does nothing with the VNI Windows and Unicode combining code tables. If the evidence is thin, it keeps Vietnamese. Press **Esc** right after a word it got wrong.
 
 **Alt + Z**, or one click on the tray icon, cycles **Vietnamese** → **Mixed** → **English**. For only two modes, turn on **Only 2 modes (English and Vietnamese)** under Advanced › Typing. It is off by default. While it is on, **Mixed** disappears from Settings and from the tray menu.
 

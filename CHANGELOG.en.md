@@ -4,8 +4,13 @@
 
 ## Unreleased
 
+### Added
+
+- New **Fix the last word from the next one** switch in Settings › Advanced › Typing, for Mixed (EV) mode, off by default. While it is on, an English word typed next has the word just before it read again together with it: "this the", "its the" no longer give "thí the", "ít the". A Vietnamese word such as "sẽ" in "tôi sẽ check" stays. It does nothing with the VNI Windows and Unicode combining code tables.
+
 ### Fixed
 
+- Vietnamese mode gives an English word back when the tone keys turn it into something that is no Vietnamese word: `keep`, `looks`, `miss` give "keep", "looks", "miss" instead of "kêp", "lốk", "mis".
 - Mixed (EV) mode types "móm" and other rarer Vietnamese words that are also English words (`moms`, `lips`, `cops` give `móm`, `líp`, `cóp`) alone or after a Vietnamese word; after an English word they stay English ("the moms are here"). A tone key typed mid-word over a word that is no English word now gives Vietnamese, as in Vietnamese mode (`mosm`, `casch`, `thijt` give `móm`, `cách`, `thịt`).
 
 ## 1.6.3 - 2026-12-22

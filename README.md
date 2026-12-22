@@ -80,7 +80,7 @@ Menu khay › **Công cụ chuyển mã…**, hoặc liên kết **Chuyển mã*
 
 Tiếng Việt được ưu tiên: một từ gõ riêng hoặc đầu câu mà cũng là từ tiếng Việt thì ra tiếng Việt, ví dụ "as" ra "á", trừ khi từ tiếng Anh đó phổ biến hơn hẳn. Gõ tiếp một từ tiếng Anh rõ ràng thì từ đầu được đổi lại: "this is" ra "this is", không thành "thí is". "There are" không thành "Thể are". "chạy test" giữ "test", còn "bánh tét" và "thịt tét" vẫn là tiếng Việt. `snake_case`, `camelCase`, chữ lẫn số và email được giữ phím gốc.
 
-EasyKey quyết định từng từ khi từ kết thúc, và không sửa lại từ đã xong, trừ trường hợp từ đầu vừa nói ở trên. Không đủ căn cứ thì giữ tiếng Việt. Đoán sai một từ thì bấm **Esc** ngay sau từ đó.
+EasyKey quyết định từng từ khi từ kết thúc, và không sửa lại từ đã xong, trừ trường hợp từ đầu vừa nói ở trên. Muốn từ tiếng Anh gõ sau sửa được cả những từ khó hơn ("this the", "its the" thay vì "thí the", "ít the") thì bật **Sửa lại từ trước theo từ sau** (Nâng cao › Gõ), tắt mặc định, không dùng với bảng mã VNI Windows và Unicode tổ hợp. Không đủ căn cứ thì giữ tiếng Việt. Đoán sai một từ thì bấm **Esc** ngay sau từ đó.
 
 **Alt + Z** hoặc một lần bấm vào biểu tượng khay đi vòng **Tiếng Việt** → **Anh-Việt** → **Tiếng Anh**. Chỉ muốn hai chế độ thì bật **Chỉ dùng 2 chế độ Anh và Việt** (Nâng cao › Gõ). Mục này tắt mặc định. Khi bật, **Anh-Việt** không còn hiện trong Cài đặt và trong menu khay.
 

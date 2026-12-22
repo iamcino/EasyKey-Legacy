@@ -113,7 +113,7 @@ Tests are in `Sources/EasyKey/tests`. When you fix the engine, add a case for th
 
 ### Mixed mode
 
-EasyKey restores English keys only when it has a reason, and it decides when the word ends. `vMixedFixLast` is off by default and has no switch in Settings. While it is off, a finished word is not rewritten. While it is on, a word with a clear result can correct the word just before it, except under **VNI Windows** and **Unicode combining** (two code units per character).
+EasyKey restores English keys only when it has a reason, and it decides when the word ends. `vMixedFixLast` (Settings › Advanced › Typing › **Fix the last word from the next one**) is off by default. While it is off, a finished word is not rewritten, except a `vietnameseFirst` word (step 5). While it is on, an English word can turn the Vietnamese word just before it back to English: when its own result is clear, or when the two scores together pass `MIXED_PAIR_CLEAR` (10), the later word counting for `MIXED_CLEAR` at most. It never turns English into Vietnamese, and it does nothing under **VNI Windows** and **Unicode combining** (two code units per character).
 
 `MixedModeDecider::decide` uses this order. The first step that can decide stops the rest:
 

@@ -4,8 +4,13 @@
 
 ## Chưa phát hành
 
+### Tính năng mới
+
+- Thêm công tắc **Sửa lại từ trước theo từ sau** trong Cài đặt › Nâng cao › Gõ, dùng cho chế độ Anh-Việt, tắt mặc định. Khi bật, gõ tiếp một từ tiếng Anh thì từ ngay trước được đọc lại cùng nó: "this the", "its the" không còn thành "thí the", "ít the". Từ tiếng Việt như "sẽ" trong "tôi sẽ check" vẫn giữ nguyên. Không dùng với bảng mã VNI Windows và Unicode tổ hợp.
+
 ### Sửa lỗi
 
+- Chế độ Việt trả lại từ tiếng Anh khi phím dấu biến nó thành chữ không có trong tiếng Việt: `keep`, `looks`, `miss` ra "keep", "looks", "miss" thay vì "kêp", "lốk", "mis".
 - Chế độ Anh-Việt gõ được "móm" và các từ tiếng Việt ít gặp trùng với từ tiếng Anh (`moms`, `lips`, `cops` ra `móm`, `líp`, `cóp`) khi đứng một mình hoặc sau từ tiếng Việt; sau từ tiếng Anh vẫn giữ tiếng Anh ("the moms are here"). Phím dấu gõ giữa từ không trùng từ tiếng Anh nào cũng ra tiếng Việt như ở chế độ Việt (`mosm`, `casch`, `thijt` ra `móm`, `cách`, `thịt`).
 
 ## 1.6.3 - 2026-12-22

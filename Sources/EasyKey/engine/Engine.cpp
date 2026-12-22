@@ -1704,7 +1704,65 @@ static bool toneMidWordIsEnglish() {
     return invalid;
 }
 
+//Vietnamese mode: a listed English word whose Telex result is no Vietnamese
+//word comes back as typed ("keep" is not kêp, "looks" not lốk, "miss" not
+//mis). No Vietnamese word: a shape or tone on an invalid syllable, a stop
+//final (c, ch, p, t) without sắc or nặng, a k final, or plain letters with
+//some dropped by a doubled-key undo ("mis")
+static bool englishWordNotVietnamese() {
+    bool marked = false, tone = false;
+    Uint32 toneMark = 0;
+    for (int n = 0; n < _index; n++) {
+        if (TypingWord[n] & (MARK_MASK | TONE_MASK | TONEW_MASK))
+            marked = true;
+        if (TypingWord[n] & MARK_MASK) {
+            tone = true;
+            toneMark = TypingWord[n] & MARK_MASK;
+        }
+    }
+    bool changed = _index != (Byte)_rawKeys.size();
+    for (int n = 0; !changed && n < _index; n++)
+        changed = (TypingWord[n] & ~CAPS_MASK) != (_rawKeys[n] & ~CAPS_MASK); //an automatic capital is no change
+    if (!changed)
+        return false;
+    std::string keys;
+    for (size_t n = 0; n < _rawKeys.size(); n++) {
+        Uint16 c = keyCodeToCharacter(_rawKeys[n] & CHAR_MASK);
+        if (c < 'a' || c > 'z')
+            return false;
+        keys += (char)c;
+    }
+    int english = 0, vietnamese = 0;
+    if (!findMixedWord(keys, english, vietnamese) || english == 0)
+        return false;
+    if (!marked) {
+        //"off" is how "of" is typed on purpose, "ass" is "as", "carr" is "car":
+        //the undone word stays when it is the more common one
+        std::string shown;
+        for (int n = 0; n < _index; n++)
+            shown += (char)keyCodeToCharacter(CHR(n));
+        int shownEnglish = 0;
+        return !findMixedWord(shown, shownEnglish, vietnamese) || shownEnglish < english;
+    }
+    const Uint16 last = CHR(_index - 1);
+    const bool stop = last == KEY_C || last == KEY_P || last == KEY_T || last == KEY_K ||
+        (last == KEY_H && _index > 1 && CHR(_index - 2) == KEY_C);
+    if (stop && !(tone && (toneMark == MARK1_MASK || toneMark == MARK5_MASK)))
+        return true;
+    if (last == KEY_K)
+        return true; //no Vietnamese word ends in k
+    const bool savedDisable = tempDisableKey;
+    checkSpelling(true);
+    const bool invalid = tempDisableKey;
+    tempDisableKey = savedDisable;
+    return invalid;
+}
+
 bool syllableGateInvalid() {
+    if (vKeyActiveConfig().restoreIfWrongSpelling && vKeyActiveConfig().inputType != vVNI && !vKeyActiveConfig().mixedEnglish &&
+        _index > 0 && _rawKeys.size() > 0 && _rawKeys.size() <= MAX_BUFF &&
+        _longWordHelper.size() == 0 && englishWordNotVietnamese())
+        return true;
     if (vKeyActiveConfig().freeMark || vKeyActiveConfig().inputType == vVNI)
         return false;
     if (_index == 0 || _rawKeys.size() == 0 || _rawKeys.size() > MAX_BUFF)

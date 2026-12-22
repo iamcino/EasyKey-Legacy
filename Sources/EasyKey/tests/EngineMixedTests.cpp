@@ -26,6 +26,18 @@ void testMixed() {
     expectTyping("Mixed", "Did you see ", L"Did you see ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed", "The car was ", L"The car was ");
+    //the two words are read together: neither "this" nor "the" is sure of itself.
+    //One common English word does not undo a Vietnamese word such as se + ngã
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "this the ", L"this the ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "its the ", L"its the ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "tooi sex check ", L"t\u00f4i s\u1ebd check ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "sex with ", L"s\u1ebd with ");
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed fix last", "this laf ", L"th\u00ed l\u00e0 ");
     testCfg().mixedFixLast = 0;
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed", "There  are ", L"There  are "); //english-restore: There stays raw
@@ -467,14 +479,12 @@ void testMixedChar() {
     testCfg().restoreIfWrongSpelling = 1;
 
     //Group 9: fix-last execution. Three shapes: fix without restoring the
-    //current word (flip to Vietnamese), fix without restoring (flip to
-    //English), and restore+fix in a single packet; then post-fix editing.
+    //current word (flip to English), restore+fix in a single packet, and an
+    //English word that stays English before a Vietnamese one; then post-fix editing.
     testCfg().mixedFixLast = 1;
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    //"bar" (score 4) is English after "is" and turns Vietnamese once "tooi" follows
-    expectTyping("Pkg0 g9 fix to Vietnamese", "is bar tooi ", L"is b\u1ea3 t\u00f4i ");
-    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
-    expectPacket("Pkg0 g9 fix-to-Vietnamese packet", "is bar tooi ", testCfg(), 11, vRestore, 7, 6);
+    //"bar" (score 4) is English after "is" and stays so when "tooi" follows: the fix only goes towards English
+    expectTyping("Pkg0 g9 no fix to Vietnamese", "is bar tooi ", L"is bar t\u00f4i ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Pkg0 g9 fix to English", "is car are ", L"is car are ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());

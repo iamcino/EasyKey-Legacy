@@ -6,6 +6,7 @@
 //
 
 #include "MixedModeDecider.h"
+#include <algorithm>
 #include "MixedWords.h"
 #include "Vietnamese.h"
 
@@ -15,6 +16,8 @@
 #define MIXED_VIETNAMESE_LEAN 5
 #define MIXED_CONTEXT_WEIGHT 20
 #define MIXED_CLEAR 20
+//how far two words read together must lean English to turn the first one back
+#define MIXED_PAIR_CLEAR 10
 
 static int mixedBias(const int& context) {
     return MIXED_CONTEXT_WEIGHT * context / 100;
@@ -143,6 +146,14 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
         language = -1; //a Vietnamese word the list doesn't have
         clear = true;
     }
+    //the word before was read as Vietnamese without knowing this one. Read the two
+    //together: "thí the" is "this the", though neither is sure of itself. This word counts
+    //for MIXED_CLEAR at most, or a very common one would turn "sẽ" into "sex" by itself
+    bool pairEnglish = false;
+    if (in.fixLastEnabled && hadLast && !_last.english && reconsider && !in.doubleCode)
+        pairEnglish = _last.score + mixedBias(_last.contextBefore) + min(score, MIXED_CLEAR) > MIXED_PAIR_CLEAR;
+    if (pairEnglish)
+        language = 1;
     int contextBefore = _context;
     bool restore = language == 1 && in.changed;
 
@@ -151,17 +162,17 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
     bool fixLast = false;
     vector<Uint32> lastText; //the last word as it should be now
     size_t lastShown = 0; //the shown length of the last word that a fix would replace
-    bool fixAllowed = in.fixLastEnabled || (hadLast && _last.vietnameseFirst && language == 1);
-    if (fixAllowed && hadLast && clear && !in.doubleCode) {
-        bool lastEnglish = _last.score + mixedBias((_last.contextBefore + language * 100) / 2) > 0;
-        lastText = lastEnglish ? _last.keys : _last.vietnamese;
-        size_t shown = lastEnglish ? _last.vietnamese.size() : _last.keys.size();
-        if (lastEnglish != _last.english && shown + 1 + in.shownLength < MAX_BUFF &&
+    //only ever towards English: turning English back into Vietnamese lost more words than it won
+    bool fixAllowed = hadLast && !_last.english && language == 1 && (in.fixLastEnabled || _last.vietnameseFirst);
+    if (fixAllowed && (clear || pairEnglish) && !in.doubleCode) {
+        bool lastEnglish = pairEnglish || _last.score + mixedBias((_last.contextBefore + 100) / 2) > 0;
+        lastText = _last.keys;
+        size_t shown = _last.vietnamese.size();
+        if (lastEnglish && shown + 1 + in.shownLength < MAX_BUFF &&
             lastText.size() + 1 + (restore ? in.rawCount : in.shownLength) <= MAX_BUFF) {
             fixLast = true;
             lastShown = shown;
-            _last.english = lastEnglish;
-            contextBefore = (_last.contextBefore + (lastEnglish ? 100 : -100)) / 2;
+            contextBefore = (_last.contextBefore + 100) / 2;
         }
     }
     //a word that spells no Vietnamese word at all ("address") is left raw by the spelling
