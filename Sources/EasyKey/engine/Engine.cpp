@@ -1941,6 +1941,12 @@ bool restoreRawKeys() {
     if (_index == 0 || _stateIndex == 0 ||
         (_longWordHelper.size() > 0 && !_englishRestoreLatch))
         return false;
+    //after a space ("việt "): the spaces are on screen too, take them back and type them again.
+    //Not once a shortcut replaced the word, nor where a letter may take two backspaces
+    const int spaces = _spaceCount;
+    if (spaces > 0 && (_hasHandledMacro || IS_DOUBLE_CODE(vKeyActiveConfig().codeTable) ||
+        _index + spaces > MAX_BUFF || _stateIndex + spaces > MAX_BUFF))
+        return false;
     bool changed = _index != _stateIndex;
     for (ii = 0; !changed && ii < _index; ii++)
         changed = TypingWord[ii] != KeyStates[ii];
@@ -1949,7 +1955,7 @@ bool restoreRawKeys() {
         //already raw because the trigger restored it, so Esc is still
         //the restore gesture - same packet and state clearing as a
         //successful restore, retyping the raw keys.
-        if (!_englishRestoreLatch)
+        if (!_englishRestoreLatch || spaces > 0)
             return false;
         Byte backspaceCount = _index, keyCount = _stateIndex;
         for (i = 0; i < keyCount; i++)
@@ -1965,10 +1971,13 @@ bool restoreRawKeys() {
         hExt = 0;
         return true;
     }
-    Byte backspaceCount = _index, keyCount = _stateIndex;
-    for (i = 0; i < keyCount; i++)
+    Byte backspaceCount = (Byte)(_index + spaces), keyCount = (Byte)(_stateIndex + spaces);
+    for (i = 0; i < _stateIndex; i++)
         hData[keyCount - 1 - i] = KeyStates[i];
+    for (i = 0; i < spaces; i++)
+        hData[i] = KEY_SPACE;
     startNewSession();
+    _spaceCount = 0;
     _specialChar.clear();
     _typingStates.clear();
     _mixedDecider.forgetLast();
@@ -2110,6 +2119,9 @@ void vKeyHandleEvent(const vKeyEvent& event,
             hCode = vReplaceMaro;
             hMacroKey.clear(); //the next name starts after this boundary
             _hasHandledMacro = true;
+        } else if (_spaceCount > 0) {
+            //the space already settled the word: rewriting it now would count one
+            //backspace too few ("this" + space + Enter gave "tthis")
         } else if ((vKeyActiveConfig().quickStartConsonant || vKeyActiveConfig().quickEndConsonant) && !tempDisableKey && isQuickConsonantBreakCode(data)) {
             checkQuickConsonant();
         } else if (!_hasHandledMacro && event != vKeyEvent::Mouse &&

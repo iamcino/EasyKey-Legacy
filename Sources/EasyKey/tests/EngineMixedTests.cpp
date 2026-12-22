@@ -26,6 +26,13 @@ void testMixed() {
     expectTyping("Mixed", "Did you see ", L"Did you see ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed", "The car was ", L"The car was ");
+    //a break key after the space leaves the word before it alone ("this" + space + dot gave "tthis.")
+    for (const char* tail : {".", ",", "?", ";"}) {
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+        expectTyping("Mixed break after space", string("this ") + tail, L"th\u00ed " + wstring(1, (wchar_t)tail[0]));
+    }
+    vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    expectTyping("Mixed Esc after space", "this ~", L"this ");
     //the two words are read together: neither "this" nor "the" is sure of itself.
     //One common English word does not undo a Vietnamese word such as se + ngã
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
