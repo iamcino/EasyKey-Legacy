@@ -2,6 +2,18 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## Unreleased
+
+### New
+
+- Once you have installed the new EasyKey, EasyKey Legacy asks which one you want to type with. Choose the new EasyKey and Legacy closes and no longer starts with Windows, with its settings kept; choose to stay and Legacy keeps running and does not ask again.
+
+### Changed
+
+- The program file is now called `EasyKey Legacy.exe`, which leaves the name EasyKey to the new typing program. After the update, EasyKey Legacy renames its file in the folder it is in; the startup entry and the desktop shortcut follow, and your settings stay. The file on the download page is still `EasyKey.exe`.
+- The tray menu, dialogs and notices now say "EasyKey Legacy" instead of "EasyKey", so they are not mistaken for the new one.
+- Moving to a permanent folder on the first run now uses `%LOCALAPPDATA%\Programs\EasyKey Legacy`. A copy that is already in the old folder stays there.
+
 ## 1.6.5 - 2026-12-23
 
 ### Fixed

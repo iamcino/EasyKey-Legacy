@@ -1,4 +1,5 @@
-//Tests for the move of Legacy's names off "EasyKey" (1.6.0): a Run value is
+//Tests for the move of Legacy's names off "EasyKey" (1.6.0, the exe since
+//1.6.6): only an exe named exactly EasyKey.exe is renamed, a Run value is
 //removed only when it starts this exe, and the old settings key is moved
 //only while the new EasyKey is not installed.
 #include <cstdio>
@@ -25,6 +26,16 @@ int main() {
 	check(!runValueIsOurs(L"", exe), "empty value");
 	check(!runValueIsOurs(L"\"\"", exe), "empty quotes");
 	check(!runValueIsOurs(exe, L""), "unknown exe path");
+
+	check(legacyExePath(exe) == L"C:\\Users\\Nguyen Van A\\Tools\\EasyKey Legacy.exe", "EasyKey.exe is renamed in its folder");
+	check(legacyExePath(L"D:\\easykey.EXE") == L"D:\\EasyKey Legacy.exe", "name compared without case");
+	check(legacyExePath(L"D:\\EasyKey Legacy.exe").empty(), "already renamed: nothing to do");
+	check(legacyExePath(L"D:\\EasyKey (1).exe").empty(), "a browser's second copy is left alone");
+	check(legacyExePath(L"D:\\MyEasyKey.exe").empty(), "a longer name is left alone");
+	check(legacyExePath(L"D:\\EasyKey.old.exe").empty(), "the updater's backup is left alone");
+	check(legacyExePath(L"D:\\EasyKey.exe\\tool.exe").empty(), "a folder of that name is left alone");
+	check(legacyExePath(L"EasyKey.exe").empty(), "no folder: nothing to do");
+	check(legacyExePath(L"").empty(), "unknown exe path: nothing to do");
 
 	check(settingsMove(true, true, false) == SETTINGS_KEEP, "Legacy key exists: keep");
 	check(settingsMove(true, false, true) == SETTINGS_KEEP, "Legacy key exists, successor: keep");

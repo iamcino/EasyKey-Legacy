@@ -4,7 +4,7 @@
 
 # EasyKey Legacy
 
-A Vietnamese input method for Windows 11. One file, `EasyKey.exe`, and no installer.
+A Vietnamese input method for Windows 11. A single program file, no installer.
 
 This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The new EasyKey is being built separately. Legacy is still maintained: bug fixes, security and Windows compatibility, no new features. When the new one is ready, EasyKey Legacy asks whether you want to move or stay; nothing moves by itself.
 
@@ -43,8 +43,8 @@ Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) ·
 
 ## Start here
 
-1. Download `EasyKey.exe` [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) or [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable.
-2. The first time you open it from Downloads or a temporary folder, EasyKey asks **Move EasyKey to a permanent folder?**. **Move** copies it to `%LOCALAPPDATA%\Programs\EasyKey` and runs it from there. **Keep it here** leaves the file where it is. If OpenKey is already installed, the first run copies its settings and shortcut list from `HKCU\Software\TuyenMai\OpenKey`.
+1. Download `EasyKey.exe` [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) or [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable. From 1.6.6, the first run renames the file to `EasyKey Legacy.exe`, in the same folder.
+2. The first time you open it from Downloads or a temporary folder, EasyKey asks **Move EasyKey Legacy to a permanent folder?**. **Move** copies it to `%LOCALAPPDATA%\Programs\EasyKey Legacy` and runs it from there. **Keep it here** leaves the file where it is. If OpenKey is already installed, the first run copies its settings and shortcut list from `HKCU\Software\TuyenMai\OpenKey`.
 3. Defaults: Telex, Unicode, **Vietnamese**, **Smart typing** on, **Shortcuts: ko → không** on, and **Start with Windows** on.
 
 The icon sits in the notification area. A single click cycles **Vietnamese** → **Mixed** → **English**. A double-click opens Settings. A right-click opens the menu. The default switch keys are **Alt + Z**, in that same order. If Windows warns you when you open the file, see [Windows warnings](#windows-warnings).
@@ -152,9 +152,9 @@ The tray icon shows a **V** on a filled tile for Vietnamese, a **V** on a hollow
 
 **Check for updates automatically** is on by default (Advanced › System). EasyKey checks at startup and every 6 hours. It reads the `version.json` attached to the latest release on GitHub first, then on GitLab if GitHub does not answer. When a newer version exists, the tray icon gains a green arrow and the **Check for updates…** item becomes **Update to** plus the version number. Settings shows **↑ Update to** with the same number. Nothing is installed until you agree.
 
-The dialog offers **Update** or **Later**. EasyKey downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the release host that answered the check, compares the SHA-256, checks the signature, and restarts. A file that fails the checksum, or whose EasyKey signature or timestamp does not verify, is not installed.
+The dialog offers **Update** or **Later**. EasyKey downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the release host that answered the check, compares the SHA-256, checks the signature, and restarts. The file on the release page is always `EasyKey.exe`; the file on your PC keeps its name, or becomes `EasyKey Legacy.exe` if it was `EasyKey.exe`. The startup entry and the desktop shortcut follow. If you pinned EasyKey to the taskbar and that icon no longer opens it, pin it again. If several Windows accounts share one file, each of the other accounts has to open `EasyKey Legacy.exe` once for it to start with Windows again. A file that fails the checksum, or whose EasyKey signature or timestamp does not verify, is not installed.
 
-To check now: tray menu › **Check for updates…**. If you already have the latest, the notice is **EasyKey is up to date**. If the check fails, it is **Could not check for updates**.
+To check now: tray menu › **Check for updates…**. If you already have the latest, the notice is **EasyKey Legacy is up to date**. If the check fails, it is **Could not check for updates**.
 
 ## Quick tips
 
@@ -195,7 +195,10 @@ No. Windows x64 only.
 Advanced › System › **Reset all settings**. The dialog says **Your shortcut list is kept.**
 
 **How do I remove EasyKey?**
-Advanced › System › **Remove EasyKey from Windows**, then confirm **Remove**. EasyKey quits, deletes its startup entry, its desktop shortcut, the `HKCU\Software\EasyKey Legacy` key, and the shortcut list, then opens the folder that contains `EasyKey.exe` so you can delete the file if you want.
+Advanced › System › **Remove EasyKey Legacy from Windows**, then confirm **Remove**. EasyKey quits, deletes its startup entry, its desktop shortcut, the `HKCU\Software\EasyKey Legacy` key, and the shortcut list, then opens the folder that contains the program file so you can delete it if you want.
+
+**What happens to EasyKey Legacy once I install the new EasyKey?**
+EasyKey Legacy asks which one you want to type with. **Use the new EasyKey** closes Legacy and stops it starting with Windows; its settings are kept. **Stay on EasyKey Legacy** keeps it running and it does not ask again. If you close the question without choosing, it comes back the next time Legacy starts.
 
 ## Troubleshooting
 
@@ -206,7 +209,7 @@ Releases are signed with the project's own certificate, not a commercial one. Th
 Antivirus software sometimes flags an input method, because it has to read keystrokes to add marks. To check that the file is a release build:
 
 - Download only from the release pages on [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) or [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
-- In PowerShell, in the file's folder, run `(Get-AuthenticodeSignature .\EasyKey.exe).SignerCertificate.Thumbprint`. It must print `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
+- In PowerShell, in the file's folder, run `(Get-AuthenticodeSignature ".\EasyKey Legacy.exe").SignerCertificate.Thumbprint` (a file you just downloaded and have not opened yet is still `EasyKey.exe`). It must print `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
 - Each release includes `virustotal-<version>.json`, which links to that build's VirusTotal report.
 
 SHA-256 hashes and the signature check are in [SECURITY.md](SECURITY.md#verifying-a-download). A build you make yourself does not carry this signature.
@@ -234,7 +237,7 @@ Adding Vietnamese under Windows Settings › Language also removes the underline
 If the wrong text keeps coming back, for example raw keys such as "chaats" or capitals in the wrong places, turn on the key log and attach it to a bug report.
 
 1. Open PowerShell and run `reg add "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
-2. Tray menu › **Quit EasyKey**, then start EasyKey again.
+2. Tray menu › **Quit EasyKey Legacy**, then start EasyKey again.
 3. Type until the problem shows up. The log is `%TEMP%\EasyKeyKeyLog.txt`. Every 2000 lines the previous file is renamed to `EasyKeyKeyLog.old.txt`.
 4. Turn it off with `reg delete "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /f`, then start EasyKey again.
 

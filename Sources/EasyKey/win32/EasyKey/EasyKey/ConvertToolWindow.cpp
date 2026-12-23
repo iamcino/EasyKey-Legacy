@@ -95,8 +95,8 @@ void ConvertToolWindow::layout() {
 		convertToolDontAlertWhenCompleted == 0, true);
 	y += rowH + s(12);
 
-	wstring note = TR("EasyKey chuyển chữ đang có trong Clipboard: sao chép chữ cần chuyển, bấm Chuyển mã hoặc phím tắt, rồi dán ra.",
-		"EasyKey converts the text in the clipboard: copy the text, press Convert or the keys, then paste it.");
+	wstring note = TR("EasyKey Legacy chuyển chữ đang có trong Clipboard: sao chép chữ cần chuyển, bấm Chuyển mã hoặc phím tắt, rồi dán ra.",
+		"EasyKey Legacy converts the text in the clipboard: copy the text, press Convert or the keys, then paste it.");
 	int noteH = textHeight(fontCaption, note, right - left - s(4));
 	addText(note, makeRect(left + s(2), y, right - left - s(4), noteH), fontCaption, pal.sub, 0, true);
 	y += noteH + s(16);

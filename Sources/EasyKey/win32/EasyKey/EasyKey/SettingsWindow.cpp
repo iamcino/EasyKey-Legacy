@@ -130,7 +130,7 @@ static const RowInfo advancedRows[] = {
 	{ K_SUBTOGGLE, OPT_CHECK_UPDATE, _T("Tự kiểm tra bản mới"), _T("Check for updates automatically") },
 	{ K_SUBLABEL, 1, _T("Đặt lại và gỡ"), _T("Reset and remove") },
 	{ K_SUBBUTTON, ACT_DEFAULT_CONFIG, _T("Đưa mọi cài đặt về mặc định"), _T("Reset all settings") },
-	{ K_SUBBUTTON, ACT_UNINSTALL, _T("Gỡ EasyKey khỏi Windows"), _T("Remove EasyKey from Windows"), _T("Xoá cài đặt, bảng gõ tắt và lối tắt"), _T("Deletes settings, shortcut list and desktop shortcut") },
+	{ K_SUBBUTTON, ACT_UNINSTALL, _T("Gỡ EasyKey Legacy khỏi Windows"), _T("Remove EasyKey Legacy from Windows"), _T("Xoá cài đặt, bảng gõ tắt và lối tắt"), _T("Deletes settings, shortcut list and desktop shortcut") },
 };
 
 //code tables in the order they are offered, CP 1258 only for people who already use it
@@ -1414,10 +1414,10 @@ void SettingsWindow::doAction(const int& action) {
 		}
 		break;
 	case ACT_UNINSTALL:
-		if (MessageWindow::ask(hWnd, T(_T("Gỡ EasyKey khỏi Windows?"), _T("Remove EasyKey from Windows?")),
-			T(_T("EasyKey sẽ thoát và không chạy cùng Windows nữa. Cài đặt, bảng gõ tắt và lối tắt trên màn hình nền sẽ bị xoá."),
-				_T("EasyKey quits and stops starting with Windows. Its settings, shortcut list and desktop shortcut are deleted.")),
-			T(_T("Gỡ EasyKey"), _T("Remove")), T(_T("Huỷ"), _T("Cancel")))) {
+		if (MessageWindow::ask(hWnd, T(_T("Gỡ EasyKey Legacy khỏi Windows?"), _T("Remove EasyKey Legacy from Windows?")),
+			T(_T("EasyKey Legacy sẽ thoát và không chạy cùng Windows nữa. Cài đặt, bảng gõ tắt và lối tắt trên màn hình nền sẽ bị xoá."),
+				_T("EasyKey Legacy quits and stops starting with Windows. Its settings, shortcut list and desktop shortcut are deleted.")),
+			T(_T("Gỡ EasyKey Legacy"), _T("Remove")), T(_T("Huỷ"), _T("Cancel")))) {
 			AppDelegate::getInstance()->onUninstall();
 		}
 		break;
@@ -1658,8 +1658,8 @@ void SettingsWindow::showGameApps(const Item& item) {
 		if (cand.lockedByPrivilege) {
 			MessageWindow::notice(hWnd,
 				T(_T("Cần quyền Admin"), _T("Admin required")),
-				T(_T("Game đang chạy quyền Admin. Cần chạy EasyKey quyền Admin để hỗ trợ."),
-				  _T("The game is running as Admin. EasyKey must run as Admin to support it.")));
+				T(_T("Game đang chạy quyền Admin. Cần chạy EasyKey Legacy quyền Admin để hỗ trợ."),
+				  _T("The game is running as Admin. EasyKey Legacy must run as Admin to support it.")));
 		} else {
 			bool on = !isGameApp(cand.exeBaseName);
 			setGameApp(cand.exeBaseName, on, cand.hwnd);
@@ -1728,15 +1728,15 @@ void SettingsWindow::showGameApps(const Item& item) {
 void SettingsWindow::requestRestartAsAdmin() {
 	EasyKeyHelper::registerRunOnStartup(false);
 	if (vRunAsAdmin && !IsUserAnAdmin()) {
-		if (MessageWindow::ask(hWnd, T(_T("Khởi động lại EasyKey?"), _T("Restart EasyKey?")),
-			T(_T("EasyKey cần khởi động lại để chạy với quyền Admin."), _T("EasyKey needs to restart to run as administrator.")),
+		if (MessageWindow::ask(hWnd, T(_T("Khởi động lại EasyKey Legacy?"), _T("Restart EasyKey Legacy?")),
+			T(_T("EasyKey Legacy cần khởi động lại để chạy với quyền Admin."), _T("EasyKey Legacy needs to restart to run as administrator.")),
 			T(_T("Khởi động lại"), _T("Restart")), T(_T("Để sau"), _T("Later")))) {
 			//elevate only a verified exe; on failure stay running and say so
 			if (Updater::launchElevatedVerified())
 				PostQuitMessage(0);
 			else
 				AppDelegate::getInstance()->showNotice(T(_T("Không xác minh được chữ ký EasyKey"), _T("Could not verify the EasyKey signature")),
-					T(_T("EasyKey vẫn chạy không có quyền Admin."), _T("EasyKey keeps running without administrator rights.")));
+					T(_T("EasyKey Legacy vẫn chạy không có quyền Admin."), _T("EasyKey Legacy keeps running without administrator rights.")));
 		}
 	} else {
 		EasyKeyHelper::registerRunOnStartup(vRunWithWindows);

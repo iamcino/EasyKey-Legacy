@@ -33,8 +33,6 @@ public:
 
 	static void registerRunOnStartup(const int& val, bool duringInit = false);
 
-	static LPTSTR getExecutePath();
-
 	static bool isWindowCloaked(HWND hWnd);
 	static string queryProcessExe(DWORD pid);
 	static bool queryWindowContext(HWND hwnd, HWND& outRoot, DWORD& outPid, string& outExe, bool& outIsAppFrameWithoutCore);
@@ -47,7 +45,12 @@ public:
 	static bool isRealApp(const string& exe);
 	static string getLastAppExecuteName();
 
+	//the file this process runs from, also after takeLegacyFileName renamed it
 	static wstring getFullPath();
+	//an exe still named EasyKey.exe becomes "EasyKey Legacy.exe" in the same folder, and the
+	//Run value follows. Returns the old path, empty when nothing was renamed. Call it only
+	//while no other EasyKey runs: that one would go on using the old path
+	static wstring takeLegacyFileName();
 
 	static wstring getClipboardText(const int& type);
 	static void setClipboardText(LPCTSTR data, const int& len, const int& type);

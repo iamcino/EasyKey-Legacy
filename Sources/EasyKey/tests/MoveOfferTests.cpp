@@ -62,6 +62,14 @@ int main() {
 	check(!shouldShowMoveOffer(MOVE_MOVING, true, false), "moving: no second ask");
 	check(!shouldShowMoveOffer(MOVE_MOVED, true, false), "moved: no second ask");
 
+	//the new EasyKey was installed without the offer
+	check(shouldAskWhichToUse(MOVE_UNSET, true, false), "installed, no answer: ask");
+	check(!shouldAskWhichToUse(MOVE_UNSET, true, true), "installed: ask once per run");
+	check(!shouldAskWhichToUse(MOVE_UNSET, false, false), "not installed: nothing to ask");
+	check(!shouldAskWhichToUse(MOVE_LEGACY, true, false), "stayed: the answer is kept");
+	check(!shouldAskWhichToUse(MOVE_MOVING, true, false), "moving: retires instead");
+	check(!shouldAskWhichToUse(MOVE_MOVED, true, false), "moved: retires instead");
+
 	//at start
 	check(moveStartAction(MOVE_UNSET, true) == MOVE_START_RUN, "no answer: runs even beside the new EasyKey");
 	check(moveStartAction(MOVE_LEGACY, true) == MOVE_START_RUN, "stayed: runs even beside the new EasyKey");

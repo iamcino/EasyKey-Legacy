@@ -410,7 +410,7 @@ void Updater::restartAs(const wstring& path, HANDLE heldFile) {
 	if (heldFile == INVALID_HANDLE_VALUE) {
 		AppDelegate::getInstance()->onUpdateStage(UPDATE_STAGE_RESTART_NEEDED, available);
 		AppDelegate::getInstance()->showNotice(TR("Bản cập nhật đã cài", "Update installed"),
-			TR("Hãy khởi động lại EasyKey để áp dụng bản mới.", "Restart EasyKey to apply the new version."));
+			TR("Hãy khởi động lại EasyKey Legacy để áp dụng bản mới.", "Restart EasyKey Legacy to apply the new version."));
 		return;
 	}
 	//the hooks go first: starting a new exe makes antivirus scan it while this thread waits,
@@ -430,7 +430,7 @@ void Updater::restartAs(const wstring& path, HANDLE heldFile) {
 		EasyKeyManager::initEngine();
 		AppDelegate::getInstance()->onUpdateStage(UPDATE_STAGE_RESTART_NEEDED, available);
 		AppDelegate::getInstance()->showNotice(TR("Bản cập nhật đã cài", "Update installed"),
-			TR("Hãy khởi động lại EasyKey để áp dụng bản mới.", "Restart EasyKey to apply the new version."));
+			TR("Hãy khởi động lại EasyKey Legacy để áp dụng bản mới.", "Restart EasyKey Legacy to apply the new version."));
 		return;
 	}
 	CloseHandle(process.hThread);
@@ -480,8 +480,8 @@ static void offer(Job* job, const HWND& owner) {
 	wstring version = utf8ToWideString(job->version);
 	MessageWindow::Options options;
 	options.heading = TR("Đã có EasyKey Legacy ", "EasyKey Legacy ") + version + TR("", " is available");
-	options.text = TR("Cập nhật ngay? EasyKey sẽ tự tải về, thay file và khởi động lại.",
-		"Update now? EasyKey downloads it, replaces itself and restarts.");
+	options.text = TR("Cập nhật ngay? EasyKey Legacy sẽ tự tải về, thay file và khởi động lại.",
+		"Update now? EasyKey Legacy downloads it, replaces itself and restarts.");
 	options.link = TR("Xem có gì mới", "See what's new");
 	options.linkUrl = Updater::releaseNotesUrl(version);
 	options.buttons.push_back(TR("Cập nhật", "Update"));
@@ -536,7 +536,7 @@ static void finishJobAndAnswer(Job* job) {
 			busy = false;
 			if (!job->silent && job->failed)
 				AppDelegate::getInstance()->showNotice(TR("Chưa kiểm tra được bản mới", "Could not check for updates"),
-					TR("Kiểm tra mạng, hoặc cho phép EasyKey trong phần mềm diệt virus", "Check the network, or allow EasyKey in your antivirus"));
+					TR("Kiểm tra mạng, hoặc cho phép EasyKey Legacy trong phần mềm diệt virus", "Check the network, or allow EasyKey Legacy in your antivirus"));
 			else if (!job->silent)
 				AppDelegate::getInstance()->showNotice(TR("EasyKey Legacy đã là bản mới nhất", "EasyKey Legacy is up to date"),
 					TR("Phiên bản ", "Version ") + EasyKeyHelper::getVersionString());
@@ -561,8 +561,8 @@ static void finishJobAndAnswer(Job* job) {
 		showError(owner, TR("Không xác minh được chữ ký EasyKey hoặc dấu thời gian của bản cập nhật nên chưa được cài. Mở trang tải về?",
 			"The update's EasyKey signature or timestamp could not be verified, so it was not installed. Open the download page?"));
 	else if (job->result == INSTALL_FAILED)
-		showError(owner, TR("Không ghi được vào thư mục của EasyKey, có thể cần quyền Admin. Mở trang tải về để tải thủ công?",
-			"Could not write to the EasyKey folder, it may need admin rights. Open the download page to get it yourself?"));
+		showError(owner, TR("Không ghi được vào thư mục chương trình, có thể cần quyền Admin. Mở trang tải về để tải thủ công?",
+			"Could not write to the program folder, it may need admin rights. Open the download page to get it yourself?"));
 	else {
 		Updater::restartAs(job->path, job->installedFile);
 		job->installedFile = INVALID_HANDLE_VALUE;
@@ -637,6 +637,10 @@ void Updater::checkQuietly() {
 	job->silent = true;
 	job->quiet = true;
 	startJob(job);
+}
+
+bool Updater::isBusy() {
+	return busy;
 }
 
 const string& Updater::availableVersion() {

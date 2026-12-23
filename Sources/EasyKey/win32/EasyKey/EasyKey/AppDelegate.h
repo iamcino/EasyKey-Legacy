@@ -34,6 +34,8 @@ private:
 	bool offerToMoveApp();
 	//at start: false when the user moved to the new EasyKey, it is installed, and Legacy should exit
 	bool retireForSuccessor();
+	//the new EasyKey is installed and the user never chose: false when Legacy should exit now
+	bool askWhichToUse();
 	void showWhatsNew();
 public:
 	AppDelegate();
@@ -62,7 +64,8 @@ public: //event
 	void onUpdateAvailable(const int& notice);
 	//a check read the switch of the move offer (MoveOffer.h); updaterBusy while an update dialog of its own is open
 	void onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy);
-	//on a timer while the user is moving: the new EasyKey just finished installing, so Legacy steps aside now
+	//on a timer: once the new EasyKey is installed, Legacy steps aside if the user chose to
+	//move, or asks which of the two to use if they never answered
 	void watchForSuccessor();
 	void onUninstall();
 	void onDefaultConfig();

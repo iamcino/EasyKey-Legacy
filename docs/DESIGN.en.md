@@ -190,8 +190,8 @@ The interface is owner-drawn. The two languages are chosen with `TR("tiáº¿ng Viá
 - Everything is under `HKCU\Software\EasyKey Legacy`. Each option is a `REG_DWORD` with the variable's name, read with `APP_GET_DATA` and written with `APP_SET_DATA`.
 - Binary values: `macroData` (the shortcut list), `smartSwitchKey` (per-app memory). `gameApps` and `disabledDefaultGames` are exe names, one per line.
 - On the first run, if `HKCU\Software\TuyenMai\OpenKey` exists, EasyKey copies it.
-- **Start with Windows**: the `EasyKey` value under `HKCU\...\CurrentVersion\Run`. With **Run as administrator** also on, the process starts unelevated and relaunches as administrator after verifying its own signature; an elevated logon task left by an older version is deleted on the first elevated run, at the latest the next logon.
-- **Remove EasyKey from Windows** deletes the `HKCU\Software\EasyKey Legacy` key (the shortcut list included), the startup entry, and the desktop shortcut.
+- **Start with Windows**: the `EasyKey Legacy` value under `HKCU\...\CurrentVersion\Run`. With **Run as administrator** also on, the process starts unelevated and relaunches as administrator after verifying its own signature; an elevated logon task left by an older version is deleted on the first elevated run, at the latest the next logon.
+- **Remove EasyKey Legacy from Windows** deletes the `HKCU\Software\EasyKey Legacy` key (the shortcut list included), the startup entry, and the desktop shortcut.
 - **Reset all settings** does not delete `macroData`.
 
 ## 10. Updates
@@ -200,8 +200,10 @@ The interface is owner-drawn. The two languages are chosen with `TR("tiáº¿ng Viá
 1. Read `version.json`, field `latestWinVersion.versionName`, and compare it with the running build. Try `raw.githubusercontent.com/iamcino/EasyKey-Legacy/master/version.json` first, then `gitlab.com/cino-group/easykey-legacy/-/raw/master/version.json`. The check runs at startup and every 6 hours while **Check for updates automatically** is on (`UPDATE_CHECK_INTERVAL`).
 2. **Update** downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the host that answered the check. The checksum file is `<64 hex digits>  EasyKey.exe`. The download is rejected if the SHA-256 does not match or the file does not start with `MZ`.
 3. Write `EasyKey.new.<random>.exe` with `CREATE_NEW` and keep the handle, which denies other writers and deleters. `UpdateSignature.cpp` checks the signature on that handle: one SHA-256 signature, a certificate byte-for-byte equal to the embedded `docs/signing/EasyKey-codesign.cer`, a chain built in memory that trusts only that certificate, and a required RFC 3161 timestamp that Windows trusts. A failure deletes the file. The SHA-256 only catches a broken download. The signature is what rejects a swapped exe.
-4. Rename the running file to `EasyKey.old.exe`, then rename the new file to `EasyKey.exe` through the handle that was checked. On failure, the old name is put back.
+4. Rename the running file to `EasyKey.old.exe`, then give the new file the name the running one had, through the handle that was checked. On failure, the old name is put back.
 5. Remove the hooks, start the new exe with `--updated`, and exit. The new process waits until the old one has left. After the engine and the tray are up, a background thread deletes `EasyKey.old.exe`, up to 120 attempts, 500 ms apart. A file that is still locked is tried again on the next start.
+6. A program file still named `EasyKey.exe` is renamed to `EasyKey Legacy.exe` in the same folder, before the hooks go in (`EasyKeyHelper::takeLegacyFileName`). A Run value and a desktop shortcut that start the old name are corrected at once. An existing `EasyKey Legacy.exe` is never replaced, nothing is renamed while UAC has elevated the process (it may be another account), and if the rename fails the program runs under the old name and tries again on the next start.
+7. When the new EasyKey's uninstall key appears and the user never answered, Legacy asks once per run whether to use the new EasyKey or stay (`AppDelegate::askWhichToUse`, `app-core/MoveOffer.h`). This question does not depend on the `moveOffer` switch in `version.json`.
 
 ## 11. Build and release
 - `EasyKey.vcxproj` sets `PlatformToolset` to `v145` and `LanguageStandard` to `stdcpp23`. Only `Release|x64` is published. Visual Studio 2022's toolset is v143, so that version cannot build this tree. The commands are in [BUILD](BUILD.en.md).
