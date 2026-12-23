@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
-## Chưa phát hành
+## 1.6.6 - 2026-12-24
 
 ### Tính năng mới
 
