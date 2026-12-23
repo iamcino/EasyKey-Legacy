@@ -27,7 +27,7 @@ Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) ·
 
 | Settings light | Advanced | About |
 |---|---|---|
-| <img src="docs/screenshots/settings-light-en.png" width="280"> | <img src="docs/screenshots/advanced-en.png" width="280"> | <img src="docs/screenshots/about-en.png" width="240"> |
+| <img src="docs/screenshots/settings-light-en.png" width="280"> | <img src="docs/screenshots/advanced-dark-en.png" width="280"> | <img src="docs/screenshots/about-en.png" width="240"> |
 
 | Convert text | Mixed pop-up | English pop-up |
 |---|---|---|
