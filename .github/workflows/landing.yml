@@ -1,0 +1,27 @@
+name: Landing page
+
+# The website shows the README pictures, so a change to them asks it to rebuild.
+# A release asks for the same in msbuild.yml.
+on:
+  push:
+    branches: [master]
+    paths: ["docs/screenshots/**"]
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - name: Rebuild the landing page
+      env:
+        LANDING_DEPLOY_HOOK: ${{ secrets.LANDING_DEPLOY_HOOK }}
+      run: |
+        if [ -z "$LANDING_DEPLOY_HOOK" ]; then
+          echo "LANDING_DEPLOY_HOOK is not set, skipped."
+        elif curl -fsS -m 30 -X POST -o /dev/null "$LANDING_DEPLOY_HOOK" 2>/dev/null; then
+          echo "Landing page build requested."
+        else
+          echo "::warning::The landing page build could not be requested."
+        fi
