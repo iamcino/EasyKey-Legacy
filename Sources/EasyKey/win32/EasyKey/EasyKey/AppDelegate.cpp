@@ -32,8 +32,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"Khi chưa xác định được ô nhập có phải là ô mật khẩu hay không, EasyKey giữ nguyên phím gõ. Giao diện Glass tối có đường phân cách rõ hơn."
-#define WHATS_NEW_EN L"EasyKey leaves keystrokes unchanged when it cannot tell whether a field is a password field. Dark Glass now has clearer dividers."
+#define WHATS_NEW_VI L"Gõ tắt không còn mất chữ trong Notepad của Windows 11. Có công tắc mới Sửa lại từ trước theo từ sau cho chế độ Anh-Việt, trong Nâng cao › Gõ. Chữ E ở khay nổi rõ như chữ V."
+#define WHATS_NEW_EN L"Shortcuts no longer lose letters in the Windows 11 Notepad. Mixed (EV) mode has a new switch, Fix the last word from the next one, under Advanced › Typing. The E tray icon now stands out like the V."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)
