@@ -70,7 +70,18 @@ def first_bullet(section):
     return None
 
 
+def strip_code_spans(text):
+    # Intentional mojibake examples live in Markdown code spans / fenced
+    # blocks (e.g. a changelog bullet quoting `khÃ´ng` as the broken text
+    # an import fix repairs). Those are examples, not encoding damage, so
+    # remove code before scanning. Mojibake outside code still fails.
+    text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    text = re.sub(r"(`+)(.+?)\1", "", text, flags=re.DOTALL)
+    return text
+
+
 def mojibake_hits(text):
+    text = strip_code_spans(text)
     hits = []
     for marker in MOJIBAKE_MARKERS:
         if marker in text:
