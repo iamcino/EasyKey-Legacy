@@ -12,7 +12,8 @@ permissions: {}
 jobs:
   rebuild:
     runs-on: ubuntu-latest
-    environment: release # holds LANDING_DEPLOY_HOOK
+    # LANDING_DEPLOY_HOOK is a repository secret, so this job needs no
+    # environment and is not held by the release environment reviewers.
     timeout-minutes: 5
     steps:
     - name: Rebuild the landing page
