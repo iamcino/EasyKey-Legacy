@@ -20,18 +20,18 @@ This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The new EasyKey is bei
 
 Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases) · [What's new](CHANGELOG.en.md) · [Report a bug](https://github.com/iamcino/EasyKey-Legacy/issues)
 
-<img src="docs/screenshots/settings-dark.png" width="420" alt="EasyKey Settings window">
+<img src="docs/screenshots/settings-dark-en.png" width="420" alt="EasyKey Settings window">
 
 <details>
 <summary>Screenshots</summary>
 
 | Settings light | Advanced | About |
 |---|---|---|
-| <img src="docs/screenshots/settings-light-vi.png" width="280"> | <img src="docs/screenshots/settings-appearance.png" width="280"> | <img src="docs/screenshots/about.png" width="240"> |
+| <img src="docs/screenshots/settings-light-en.png" width="280"> | <img src="docs/screenshots/advanced-dark-en.png" width="280"> | <img src="docs/screenshots/about-dark-en.png" width="240"> |
 
 | Convert text | Mixed pop-up | English pop-up |
 |---|---|---|
-| <img src="docs/screenshots/convert.png" width="280"> | <img src="docs/screenshots/popup-mixed-dark.png" width="280"> | <img src="docs/screenshots/popup-english.png" width="280"> |
+| <img src="docs/screenshots/convert-dark-en.png" width="280"> | <img src="docs/screenshots/popup-mixed-en.png" width="280"> | <img src="docs/screenshots/popup-english-en.png" width="280"> |
 
 </details>
 

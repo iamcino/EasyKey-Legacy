@@ -27,11 +27,11 @@ Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/l
 
 | Cài đặt tối | Nâng cao | Giới thiệu |
 |---|---|---|
-| <img src="docs/screenshots/settings-dark.png" width="280"> | <img src="docs/screenshots/settings-dark-vi.png" width="280"> | <img src="docs/screenshots/about-vi.png" width="240"> |
+| <img src="docs/screenshots/settings-dark-vi.png" width="280"> | <img src="docs/screenshots/advanced-light-vi.png" width="280"> | <img src="docs/screenshots/about-light-vi.png" width="240"> |
 
 | Chuyển mã | Bảng báo Anh-Việt | Bảng báo Tiếng Anh |
 |---|---|---|
-| <img src="docs/screenshots/convert-vi.png" width="280"> | <img src="docs/screenshots/popup-mixed.png" width="280"> | <img src="docs/screenshots/popup-english.png" width="280"> |
+| <img src="docs/screenshots/convert-light-vi.png" width="280"> | <img src="docs/screenshots/popup-mixed-vi.png" width="280"> | <img src="docs/screenshots/popup-english-vi.png" width="280"> |
 
 </details>
 
