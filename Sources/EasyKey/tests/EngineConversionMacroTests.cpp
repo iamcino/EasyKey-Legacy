@@ -235,6 +235,78 @@ void testMacroFileIO() {
             }
         }
     }
+    // Lists from other typing programs and editors: with or without the first
+    // line, with a byte order mark, in UTF-16, and UTF-8 that was read as
+    // Windows-1252 or 1258 on the way and saved again (field report 2026-12-23:
+    // "ko" came in as "khÃ´ng").
+    auto importBytes = [&](const string& bytes, bool append) {
+        FILE* file = nullptr;
+#ifdef _WIN32
+        fopen_s(&file, testFile, "wb");
+#else
+        file = fopen(testFile, "wb");
+#endif
+        if (!file)
+            return;
+        fwrite(bytes.data(), 1, bytes.size(), file);
+        fclose(file);
+        readFromFile(testFile, append);
+    };
+    auto contentOf = [](const string& name) {
+        vector<vector<Uint32>> keys;
+        vector<string> names, contents;
+        getAllMacro(keys, names, contents);
+        for (size_t i = 0; i < names.size(); i++)
+            if (names[i] == name)
+                return contents[i];
+        return string("(none)");
+    };
+    auto utf16 = [](const string& text, bool bigEndian) {
+        string bytes = bigEndian ? "\xFE\xFF" : "\xFF\xFE";
+        for (wchar_t ch : utf8ToWideString(text)) {
+            const char low = (char)(ch & 0xFF), high = (char)((ch >> 8) & 0xFF);
+            bytes.push_back(bigEndian ? high : low);
+            bytes.push_back(bigEndian ? low : high);
+        }
+        return bytes;
+    };
+    const string uniKeyHeader = ";DO NOT DELETE THIS LINE*** version=1 ***\r\n";
+    const string rows = "ko:không\r\nđc:được ở Đà Nẵng\r\n";
+    struct { const char* label; string bytes; const char* name; const char* content; } imports[] = {
+        { "UniKey file", "\xEF\xBB\xBF" + uniKeyHeader + rows, "ko", "không" },
+        { "UniKey file, accented name", "\xEF\xBB\xBF" + uniKeyHeader + rows, "đc", "được ở Đà Nẵng" },
+        { "no first line", rows, "ko", "không" },
+        { "no first line, byte order mark", "\xEF\xBB\xBF" + rows, "ko", "không" },
+        { "UTF-16", utf16(uniKeyHeader + rows, false), "đc", "được ở Đà Nẵng" },
+        { "UTF-16 big endian", utf16(rows, true), "ko", "không" },
+        { "read as 1252", uniKeyHeader + "ko:khÃ´ng\r\nÄ‘c:Ä‘Æ°á»£c\r\n", "ko", "không" },
+        { "read as 1252, accented name", uniKeyHeader + "Ä‘c:Ä‘Æ°á»£c\r\n", "đc", "được" },
+        { "read as 1252, unused byte", "o:\xC3\xA1\xC2\xBB\xC2\x8F\n", "o", "ỏ" },
+        { "read as 1258", uniKeyHeader + "ko:khĂ´ng\r\nvn:Việt Nam\r\n", "ko", "không" },
+        { "good row beside a broken one", uniKeyHeader + "ko:khĂ´ng\r\nvn:Việt Nam\r\n", "vn", "Việt Nam" },
+        { "capitals before an ellipsis", "x:ĐÃ… XÃ…\n", "x", "ĐÃ… XÃ…" },
+        { "capital before an ellipsis", "x:XÃ…\n", "x", "XÃ…" },
+        { "French stays", "x:façade, “déjà vu”\n", "x", "façade, “déjà vu”" },
+        { "address after the name", "web:https://cino.work\n", "web", "https://cino.work" },
+    };
+    for (const auto& item : imports) {
+        total++;
+        importBytes(item.bytes, false);
+        if (contentOf(item.name) != item.content) {
+            failures++;
+            printf("FAIL [macro import %s] got '%s'\n", item.label, contentOf(item.name).c_str());
+        }
+    }
+    total++;
+    initMacroMap(nullptr, 0);
+    addMacro("ko", "khÃ´ng");
+    addMacro("vn", "của tôi");
+    importBytes(uniKeyHeader + "ko:không\nvn:Việt Nam\n", true);
+    if (contentOf("ko") != "không" || contentOf("vn") != "của tôi") {
+        failures++;
+        printf("FAIL [macro import repairs a garbled shortcut and keeps the others]\n");
+    }
+    initMacroMap(nullptr, 0);
     remove(testFile);
 }
 

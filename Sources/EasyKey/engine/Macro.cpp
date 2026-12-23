@@ -300,13 +300,157 @@ void saveToFile(const string& path) {
     fclose(myfile);
 }
 
+//The byte a character stands for in a Windows code page: 1252 (Western) or 1258
+//(Vietnamese), -1 if it has none. Bytes the code page leaves empty come through
+//Windows as the control character of the same number
+static int codePageByte(const Uint32& ch, const bool& vietnamese) {
+    static const Uint16 high[32] = {
+        0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008D, 0x017D, 0x008F,
+        0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178
+    };
+    static const struct { Uint8 byte; Uint16 ch; } only1258[] = {
+        { 0x8A, 0x008A }, { 0x8E, 0x008E }, { 0x9A, 0x009A }, { 0x9E, 0x009E }, { 0xC3, 0x0102 }, { 0xCC, 0x0300 },
+        { 0xD0, 0x0110 }, { 0xD2, 0x0309 }, { 0xD5, 0x01A0 }, { 0xDD, 0x01AF }, { 0xDE, 0x0303 }, { 0xE3, 0x0103 },
+        { 0xEC, 0x0301 }, { 0xF0, 0x0111 }, { 0xF2, 0x0323 }, { 0xF5, 0x01A1 }, { 0xFD, 0x01B0 }, { 0xFE, 0x20AB }
+    };
+    if (ch < 0x80)
+        return (int)ch;
+    int byte = ch >= 0xA0 && ch <= 0xFF ? (int)ch : -1;
+    for (int n = 0; n < 32 && byte < 0; n++)
+        if (high[n] == ch)
+            byte = 0x80 + n;
+    if (vietnamese) {
+        for (const auto& own : only1258) {
+            if (own.ch == ch)
+                return own.byte;
+            if (own.byte == byte)
+                return -1; //1258 has another character there
+        }
+    }
+    return byte;
+}
+
+//one character of UTF-8 text from pos on, which moves past it; false if the bytes are not UTF-8
+static bool nextUtf8(const string& text, size_t& pos, Uint32& ch) {
+    const Uint8 lead = (Uint8)text[pos++];
+    const int more = lead < 0x80 ? 0 : lead >= 0xC2 && lead <= 0xDF ? 1 : (lead & 0xF0) == 0xE0 ? 2 : lead >= 0xF0 && lead <= 0xF4 ? 3 : -1;
+    if (more < 0 || pos + more > text.size())
+        return false;
+    ch = more == 0 ? lead : lead & (0x3F >> more);
+    for (int n = 0; n < more; n++) {
+        const Uint8 next = (Uint8)text[pos++];
+        if ((next & 0xC0) != 0x80)
+            return false;
+        ch = (ch << 6) | (next & 0x3F);
+    }
+    return more < 2 || (ch >= (more == 2 ? 0x800u : 0x10000u) && ch <= 0x10FFFF && (ch < 0xD800 || ch > 0xDFFF));
+}
+
+static bool isVietnameseLetter(const Uint32& ch) {
+    static const Uint16 letters[] = {
+        0xC0, 0xC1, 0xC2, 0xC3, 0xC8, 0xC9, 0xCA, 0xCC, 0xCD, 0xD2, 0xD3, 0xD4, 0xD5, 0xD9, 0xDA, 0xDD,
+        0x102, 0x110, 0x128, 0x168, 0x1A0, 0x1AF
+    };
+    if (ch >= 0x1EA0 && ch <= 0x1EF9)
+        return true;
+    for (const Uint16& letter : letters)
+        if (ch == letter || ch == (letter < 0x100 ? letter + 0x20u : letter + 1u))
+            return true;
+    return false;
+}
+
+//Undoes UTF-8 that was once read as a Windows code page and saved as UTF-8
+//again: "khÃ´ng" is "không". Lists passed from one typing program or
+//editor to another arrive like that. A row is only touched when all of it reads
+//as such text and Vietnamese letters come out, otherwise it is returned as it is
+static string undoDoubleUtf8(const string& text) {
+    for (int page = 0; page < 2; page++) {
+        string bytes;
+        Uint32 ch;
+        bool good = true;
+        for (size_t pos = 0; good && pos < text.size();) {
+            const int byte = nextUtf8(text, pos, ch) ? codePageByte(ch, page == 1) : -1;
+            good = byte >= 0;
+            bytes.push_back((char)byte);
+        }
+        bool letters = false;
+        for (size_t pos = 0; good && pos < bytes.size();) {
+            good = nextUtf8(bytes, pos, ch);
+            letters = letters || (good && isVietnameseLetter(ch));
+            //a capital A with tilde before an ellipsis or a quote is real text, not a broken letter
+            if (good && ch >= 0xC0 && ch < 0x600 && !isVietnameseLetter(ch) && !(ch >= 0x300 && ch < 0x370))
+                good = false;
+        }
+        if (good && letters)
+            return bytes;
+    }
+    return text;
+}
+
+//Hands out a shortcut file as UTF-8 bytes: skips a byte order mark and turns UTF-16,
+//which Notepad calls Unicode, into UTF-8
+class MacroFileReader {
+public:
+    explicit MacroFileReader(FILE* source) : file(source) {
+        const int first = fgetc(file), second = first == EOF ? EOF : fgetc(file);
+        if ((first == 0xFF && second == 0xFE) || (first == 0xFE && second == 0xFF)) {
+            wide = true;
+            bigEndian = first == 0xFE;
+            return;
+        }
+        const int third = second == EOF ? EOF : fgetc(file);
+        if (first == 0xEF && second == 0xBB && third == 0xBF)
+            return;
+        for (const int& byte : { first, second, third })
+            if (byte != EOF)
+                pending.push_back((char)byte);
+    }
+
+    int next() {
+        if (at < pending.size())
+            return (Uint8)pending[at++];
+        if (!wide)
+            return fgetc(file);
+        int unit = nextUnit();
+        if (unit == EOF)
+            return EOF;
+        Uint32 ch = (Uint32)unit;
+        if (ch >= 0xD800 && ch <= 0xDBFF) {
+            unit = nextUnit();
+            ch = unit >= 0xDC00 && unit <= 0xDFFF ? 0x10000 + ((ch - 0xD800) << 10) + (unit - 0xDC00) : 0xFFFD;
+        } else if (ch >= 0xDC00 && ch <= 0xDFFF) {
+            ch = 0xFFFD;
+        }
+        if (ch < 0x80)
+            return (int)ch;
+        pending.clear();
+        at = 1;
+        const int more = ch < 0x800 ? 1 : ch < 0x10000 ? 2 : 3;
+        pending.push_back((char)(((0xFF00 >> (more + 1)) & 0xFF) | (ch >> (6 * more))));
+        for (int n = more - 1; n >= 0; n--)
+            pending.push_back((char)(0x80 | ((ch >> (6 * n)) & 0x3F)));
+        return (Uint8)pending[0];
+    }
+
+private:
+    FILE* file;
+    bool wide = false, bigEndian = false;
+    string pending;
+    size_t at = 0;
+
+    int nextUnit() {
+        const int a = fgetc(file), b = a == EOF ? EOF : fgetc(file);
+        return b == EOF ? EOF : bigEndian ? (a << 8) | b : (b << 8) | a;
+    }
+};
+
 void readFromFile(const string& path, const bool& append) {
 #ifdef _WIN32
     FILE* myfile = NULL;
-    if (_wfopen_s(&myfile, utf8ToWideString(path).c_str(), L"r") != 0 || !myfile)
+    if (_wfopen_s(&myfile, utf8ToWideString(path).c_str(), L"rb") != 0 || !myfile)
         return;
 #else
-    FILE* myfile = fopen(path.c_str(), "r");
+    FILE* myfile = fopen(path.c_str(), "rb");
     if (!myfile)
         return;
 #endif
@@ -315,8 +459,11 @@ void readFromFile(const string& path, const bool& append) {
         macroMap.clear();
     }
 
-    auto parseLine = [](int lineNum, const string& line) {
-        if (lineNum <= 1) return;
+    auto parseLine = [](int lineNum, const string& row) {
+        //the line UniKey, OpenKey and EasyKey start a file with; a list written by hand has none
+        if (lineNum <= 1 && row.find("***") != string::npos && row.find("version=") != string::npos)
+            return;
+        const string line = undoDoubleUtf8(row);
         size_t pos = line.find(":");
         if (string::npos != pos) {
             string name = line.substr(0, pos);
@@ -332,12 +479,18 @@ void readFromFile(const string& path, const bool& append) {
                 }
             }
 
-            if (!name.empty() && !hasMacro(name)) {
+            if (name.empty())
+                return;
+            //a shortcut already there stays, unless an earlier import left it garbled
+            vector<Uint32> key;
+            convert(name, key);
+            const auto existing = macroMap.find(key);
+            if (existing == macroMap.end() || undoDoubleUtf8(existing->second.macroContent) != existing->second.macroContent)
                 addMacro(name, content);
-            }
         }
     };
 
+    MacroFileReader reader(myfile);
     string line;
     int k = 0;
     int ch;
@@ -346,7 +499,7 @@ void readFromFile(const string& path, const bool& append) {
     //line is consumed and skipped, and later rows still parse
     const size_t maxLineBytes = 128 * 1024;
     bool lineTooLong = false;
-    while ((ch = fgetc(myfile)) != EOF) {
+    while ((ch = reader.next()) != EOF) {
         if (ch == '\n') {
             if (!line.empty() && line.back() == '\r') {
                 line.pop_back();
