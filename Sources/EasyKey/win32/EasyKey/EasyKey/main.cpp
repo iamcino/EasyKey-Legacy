@@ -17,6 +17,8 @@ See LICENSE and NOTICE.
 #include "stdafx.h"
 #include "AppDelegate.h"
 #include "Updater.h"
+#include "EasyKeyHelper.h"
+#include "EasyKeyManager.h"
 #include <Shlobj.h>
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
@@ -26,7 +28,16 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 {
 	UNREFERENCED_PARAMETER(hPrevInstance);
 	UNREFERENCED_PARAMETER(lpCmdLine);
-	
+
+	//after an update the previous EasyKey is still closing
+	Updater::finishPreviousUpdate();
+	//before the restart as administrator, so that one starts from the new name too
+	if (!FindWindow(APP_CLASS, NULL)) {
+		wstring oldPath = EasyKeyHelper::takeLegacyFileName();
+		if (!oldPath.empty())
+			EasyKeyManager::updateDesktopShortcut(oldPath);
+	}
+
 #if NDEBUG
 	//check the program is run as administrator mode
 	APP_GET_DATA(vRunAsAdmin, 0);
@@ -35,8 +46,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 		//pinned certificate; an unverified file is never elevated
 		if (Updater::launchElevatedVerified())
 			return 1;
-		MessageBoxW(NULL, TR("EasyKey không xác minh được chữ ký của chính nó nên sẽ chạy không có quyền Admin.",
-			"EasyKey could not verify its own signature and will run without administrator rights."),
+		MessageBoxW(NULL, TR("EasyKey Legacy không xác minh được chữ ký của chính nó nên sẽ chạy không có quyền Admin.",
+			"EasyKey Legacy could not verify its own signature and will run without administrator rights."),
 			L"EasyKey Legacy", MB_OK | MB_ICONWARNING);
 	}
 #endif

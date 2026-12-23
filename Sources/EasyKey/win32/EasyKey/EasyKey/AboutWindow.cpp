@@ -182,14 +182,14 @@ void AboutWindow::showUpdateStage(const int& stage, const string& version) {
 		updateVersion = version;
 	switch (stage) {
 	case UPDATE_STAGE_DOWNLOADING:
-		setUpdateState(UPDATE_DOWNLOADING, TR("EasyKey sẽ tự khởi động lại khi cài xong", "EasyKey restarts by itself when done"));
+		setUpdateState(UPDATE_DOWNLOADING, TR("Tự khởi động lại khi cài xong", "Restarts by itself when done"));
 		break;
 	case UPDATE_STAGE_FAILED:
 		//the dialog that follows says why and offers the download page
 		setUpdateState(UPDATE_AVAILABLE, TR("Chưa cập nhật được, bấm nút để thử lại", "The update did not finish, press to retry"));
 		break;
 	case UPDATE_STAGE_RESTART_NEEDED:
-		setUpdateState(UPDATE_INSTALLED, TR("Hãy khởi động lại EasyKey để dùng bản mới", "Restart EasyKey to use the new version"));
+		setUpdateState(UPDATE_INSTALLED, TR("Hãy khởi động lại để dùng bản mới", "Restart to use the new version"));
 		break;
 	default: //Later
 		setUpdateState(UPDATE_AVAILABLE, L"");

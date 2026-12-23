@@ -84,6 +84,36 @@ void EasyKeyManager::removeDesktopShortcut() {
 		DeleteFile(path.c_str());
 }
 
+//the program a shortcut starts, empty when it cannot be read
+static wstring shortcutTarget(const wstring& path) {
+	wstring target;
+	if (!fileExists(path) || FAILED(CoInitialize(NULL)))
+		return target;
+	IShellLink* link = NULL;
+	if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, NULL, CLSCTX_ALL, IID_IShellLink, (void**)&link))) {
+		IPersistFile* file = NULL;
+		if (SUCCEEDED(link->QueryInterface(IID_IPersistFile, (void**)&file))) {
+			TCHAR buffer[MAX_PATH] = { 0 };
+			if (SUCCEEDED(file->Load(path.c_str(), STGM_READ)) && link->GetPath(buffer, MAX_PATH, NULL, 0) == S_OK)
+				target = buffer;
+			file->Release();
+		}
+		link->Release();
+	}
+	CoUninitialize();
+	return target;
+}
+
+void EasyKeyManager::updateDesktopShortcut(const wstring& oldExePath) {
+	const wstring current = desktopShortcutPath(), old = oldDesktopShortcutPath();
+	const bool currentIsOurs = runValueIsOurs(shortcutTarget(current), oldExePath);
+	const bool oldIsOurs = runValueIsOurs(shortcutTarget(old), oldExePath);
+	if (currentIsOurs || (oldIsOurs && !fileExists(current)))
+		createDesktopShortcut();
+	if (oldIsOurs && fileExists(current))
+		DeleteFile(old.c_str());
+}
+
 void EasyKeyManager::createDesktopShortcut() {
 	const HRESULT initialized = CoInitialize(NULL);
 	if (FAILED(initialized)) return;

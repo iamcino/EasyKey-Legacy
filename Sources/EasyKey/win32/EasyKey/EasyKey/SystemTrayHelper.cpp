@@ -89,7 +89,7 @@ static LPCTSTR menuText(const UINT& command) {
 	case POPUP_CONVERT_TOOL: return TR("Công cụ chuyển mã…", "Convert text…");
 	case POPUP_CHECK_UPDATE: return TR("Kiểm tra cập nhật…", "Check for updates…");
 	case POPUP_CONTROL_PANEL: return TR("Cài đặt…", "Settings…");
-	case POPUP_EASYKEY_EXIT: return TR("Thoát EasyKey", "Quit EasyKey");
+	case POPUP_EASYKEY_EXIT: return TR("Thoát EasyKey Legacy", "Quit EasyKey Legacy");
 	}
 	return _T("");
 }
@@ -204,8 +204,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 					if (cand.lockedByPrivilege) {
 						AppDelegate::getInstance()->showNotice(
 							TR("Cần quyền Admin", "Admin required"),
-							TR("Game đang chạy quyền Admin. Cần chạy EasyKey quyền Admin để hỗ trợ.",
-							   "The game is running as Admin. EasyKey must run as Admin to support it."));
+							TR("Game đang chạy quyền Admin. Cần chạy EasyKey Legacy quyền Admin để hỗ trợ.",
+							   "The game is running as Admin. EasyKey Legacy must run as Admin to support it."));
 					} else {
 						bool on = !isGameApp(cand.exeBaseName);
 						setGameApp(cand.exeBaseName, on, cand.hwnd);

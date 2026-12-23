@@ -41,8 +41,6 @@ static LPCTSTR _openKeyRegPath = TEXT("SOFTWARE\\TuyenMai\\OpenKey"); //settings
 static HKEY hKey;
 static bool _firstRun = false;
 static LPCTSTR _runOnStartupKeyPath = _T("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-static TCHAR _executePath[MAX_PATH];
-static bool _hasGetPath = false;
 
 static const char* _noAppYet = "TheEasyKeyProject"; //until the user switches to an app
 static string _unknownProgram = "UnknownProgram";
@@ -148,30 +146,34 @@ static void deleteAdminTask() {
 		CoUninitialize();
 }
 
-//the Run value an older Legacy wrote as "EasyKey", removed only while it still starts this exe
-static void deleteOldRunValue(const HKEY& runKey) {
+//whether a Run value starts this exe, and nothing else
+static bool runValueStarts(const HKEY& runKey, LPCTSTR name, const wstring& exePath) {
 	TCHAR value[MAX_PATH * 2];
 	DWORD size = sizeof(value), type = 0;
-	if (RegQueryValueEx(runKey, OLD_RUN_VALUE, NULL, &type, (BYTE*)value, &size) != ERROR_SUCCESS || type != REG_SZ)
-		return;
+	if (RegQueryValueEx(runKey, name, NULL, &type, (BYTE*)value, &size) != ERROR_SUCCESS || type != REG_SZ)
+		return false;
 	size_t count = size / sizeof(TCHAR);
 	value[count < MAX_PATH * 2 ? count : MAX_PATH * 2 - 1] = 0;
-	if (runValueIsOurs(value, EasyKeyHelper::getFullPath()))
-		RegDeleteValue(runKey, OLD_RUN_VALUE);
+	return runValueIsOurs(value, exePath);
+}
+
+static void writeRunValue(const HKEY& runKey) {
+	//quoted, or a path with spaces (C:\Users\Nguyen Van A\...) makes Windows try C:\Users\Nguyen.exe first
+	wstring path = L"\"" + EasyKeyHelper::getFullPath() + L"\"";
+	RegSetValueEx(runKey, LEGACY_RUN_VALUE, 0, REG_SZ, (BYTE*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
 }
 
 static void setRunValue(const bool& on) {
 	HKEY runKey;
 	if (RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &runKey) != ERROR_SUCCESS)
 		return;
-	deleteOldRunValue(runKey);
-	if (on) {
-		//quoted, or a path with spaces (C:\Users\Nguyen Van A\...) makes Windows try C:\Users\Nguyen.exe first
-		wstring path = L"\"" + EasyKeyHelper::getFullPath() + L"\"";
-		RegSetValueEx(runKey, LEGACY_RUN_VALUE, 0, REG_SZ, (BYTE*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
-	} else {
+	//the Run value an older Legacy wrote as "EasyKey", removed only while it still starts this exe
+	if (runValueStarts(runKey, OLD_RUN_VALUE, EasyKeyHelper::getFullPath()))
+		RegDeleteValue(runKey, OLD_RUN_VALUE);
+	if (on)
+		writeRunValue(runKey);
+	else
 		RegDeleteValue(runKey, LEGACY_RUN_VALUE);
-	}
 	RegCloseKey(runKey);
 }
 
@@ -206,15 +208,6 @@ void EasyKeyHelper::registerRunOnStartup(const int& val, bool duringInit) {
 		// Thread creation failed. Still remove the legacy elevated task.
 	}
 	deleteAdminTask();
-}
-
-LPTSTR EasyKeyHelper::getExecutePath() {
-	if (!_hasGetPath) {
-		HMODULE hModule = GetModuleHandleW(NULL);
-		GetModuleFileNameW(hModule, _executePath, MAX_PATH);
-		_hasGetPath = true;
-	}
-	return _executePath;
 }
 
 const string& EasyKeyHelper::getLastStableAppExecuteName() {
@@ -317,7 +310,57 @@ bool EasyKeyHelper::queryWindowContext(HWND hwnd, HWND& outRoot, DWORD& outPid, 
 	return !outExe.empty();
 }
 
+//Windows keeps answering GetModuleFileName with the name the process started under
+static wstring _renamedPath;
+
+//elevated through UAC, maybe as another account: the Run value of the user who logs on
+//is then out of reach, and would be left pointing at a file that is gone
+static bool isElevatedByUac() {
+	HANDLE token = NULL;
+	if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token))
+		return true;
+	TOKEN_ELEVATION_TYPE type = TokenElevationTypeFull;
+	DWORD size = 0;
+	bool known = GetTokenInformation(token, TokenElevationType, &type, sizeof(type), &size) != FALSE;
+	CloseHandle(token);
+	return !known || type == TokenElevationTypeFull;
+}
+
+wstring EasyKeyHelper::takeLegacyFileName() {
+	wstring oldPath = getFullPath(), newPath = legacyExePath(oldPath);
+	if (newPath.empty() || isElevatedByUac())
+		return L"";
+	//Windows lets a running exe be renamed. An existing "EasyKey Legacy.exe" is never replaced.
+	//Antivirus may still hold the file right after an update: try for half a second,
+	//then keep the old name until the next start
+	bool renamed = false;
+	for (int i = 0; i < 5 && !renamed; i++) {
+		if (i > 0)
+			Sleep(100);
+		renamed = MoveFileEx(oldPath.c_str(), newPath.c_str(), 0) != FALSE;
+		if (!renamed && GetLastError() != ERROR_SHARING_VIOLATION && GetLastError() != ERROR_ACCESS_DENIED)
+			break;
+	}
+	if (!renamed)
+		return L"";
+	_renamedPath = newPath;
+
+	//at once, not at the end of the start: a Run value left behind would start nothing at the next logon
+	HKEY runKey;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &runKey) == ERROR_SUCCESS) {
+		bool started = runValueStarts(runKey, LEGACY_RUN_VALUE, oldPath), startedOld = runValueStarts(runKey, OLD_RUN_VALUE, oldPath);
+		if (started || startedOld)
+			writeRunValue(runKey);
+		if (startedOld)
+			RegDeleteValue(runKey, OLD_RUN_VALUE);
+		RegCloseKey(runKey);
+	}
+	return oldPath;
+}
+
 wstring EasyKeyHelper::getFullPath() {
+	if (!_renamedPath.empty())
+		return _renamedPath;
 	HMODULE hModule = GetModuleHandle(NULL);
 	TCHAR path[MAX_PATH];
 	GetModuleFileName(hModule, path, MAX_PATH);
@@ -519,10 +562,8 @@ bool EasyKeyHelper::quickConvert() {
 
 DWORD EasyKeyHelper::getVersionNumber() {
 	// get the filename of the executable containing the version resource
-	TCHAR szFilename[MAX_PATH + 1] = { 0 };
-	if (GetModuleFileName(NULL, szFilename, MAX_PATH) == 0) {
-		return 0;
-	}
+	const wstring path = getFullPath();
+	LPCTSTR szFilename = path.c_str();
 
 	// allocate a block of memory for the version info
 	DWORD dummy;
@@ -558,12 +599,6 @@ wstring EasyKeyHelper::getVersionString() {
 	DWORD ver = getVersionNumber();
 	wsprintfW(versionBuffer, _T("%lu.%lu.%lu"), ver & 0xFF, (ver>>8) & 0xFF, (ver >> 16) & 0xFF);
 	return wstring(versionBuffer);
-
-	// get the filename of the executable containing the version resource
-	TCHAR szFilename[MAX_PATH + 1] = { 0 };
-	if (GetModuleFileName(NULL, szFilename, MAX_PATH) == 0) { 
-		return _T("");
-	}
 }
 
 wstring EasyKeyHelper::getHotKeyString(const int& hotKey) {

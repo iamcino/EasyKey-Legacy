@@ -28,6 +28,9 @@ the MIT license, see LICENSES/MIT.txt.
  *     unset -> legacy             stay; never asked again
  *     unset -> moving -> moved    move; Legacy retires once the new
  *                                 EasyKey is installed
+ * A user who installs the new EasyKey without the offer is asked the same
+ * question once it is there, whatever the remote switch says:
+ *     unset -> legacy | moved
  * Closing the offer is not an answer: it comes back on a later run, at
  * most once per run. Legacy never moves by itself.
  */
@@ -77,6 +80,11 @@ inline bool parseMoveOfferEnabled(const std::string& data) {
 //whether a finished update check may show the offer now
 inline bool shouldShowMoveOffer(const MoveState& state, const bool& enabled, const bool& shownThisRun) {
 	return enabled && state == MOVE_UNSET && !shownThisRun;
+}
+
+//whether to ask which of the two to use: the new EasyKey is installed and the user never answered
+inline bool shouldAskWhichToUse(const MoveState& state, const bool& successorInstalled, const bool& shownThisRun) {
+	return successorInstalled && state == MOVE_UNSET && !shownThisRun;
 }
 
 //what Legacy does at start, before it hooks the keyboard

@@ -26,14 +26,15 @@ See LICENSE and NOTICE.
 #include "../../../app-core/AppProfileState.h"
 #include "../../../app-core/VersionToken.h"
 #include "../../../app-core/MoveOffer.h"
+#include "../../../app-core/LegacyIdentity.h"
 #include <commctrl.h>
 #include <Shlobj.h>
 
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"Gõ tắt không còn mất chữ trong Notepad của Windows 11. Có công tắc mới Sửa lại từ trước theo từ sau cho chế độ Anh-Việt, trong Nâng cao › Gõ. Chữ E ở khay nổi rõ như chữ V."
-#define WHATS_NEW_EN L"Shortcuts no longer lose letters in the Windows 11 Notepad. Mixed (EV) mode has a new switch, Fix the last word from the next one, under Advanced › Typing. The E tray icon now stands out like the V."
+#define WHATS_NEW_VI L"File chương trình nay tên là EasyKey Legacy.exe, nhường tên EasyKey cho bộ gõ mới. Mục chạy cùng Windows và lối tắt trên màn hình nền tự đổi theo, cài đặt giữ nguyên."
+#define WHATS_NEW_EN L"The program file is now called EasyKey Legacy.exe, which leaves the name EasyKey to the new typing program. The startup entry and the desktop shortcut follow by themselves, and your settings stay."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)
@@ -153,8 +154,7 @@ int AppDelegate::run(HINSTANCE instance) {
 		if (vCheckNewVersion)
 			Updater::checkQuietly();
 	});
-	//after the user chose to move, the new EasyKey may finish installing while Legacy
-	//runs: look every few seconds, two registry reads, so the two never type together until a restart
+	//the new EasyKey may be installed while Legacy runs: look every few seconds, two registry reads
 	SetTimer(NULL, 0, 5000, [](HWND, UINT, UINT_PTR, DWORD) {
 		AppDelegate::getInstance()->watchForSuccessor();
 	});
@@ -236,8 +236,8 @@ void AppDelegate::onElevatedWindow(const HWND& hWnd) {
 		return;
 	warned.push_back(processId);
 	flyout->showMessage(TR("Ứng dụng này chạy với quyền Admin", "This app runs as administrator"),
-		TR("EasyKey không gõ được ở đây. Bật \"Chạy với quyền Admin\" trong Nâng cao.",
-			"EasyKey can't type here. Turn on \"Run as administrator\" in Advanced."));
+		TR("EasyKey Legacy không gõ được ở đây. Bật \"Chạy với quyền Admin\" trong Nâng cao.",
+			"EasyKey Legacy can't type here. Turn on \"Run as administrator\" in Advanced."));
 }
 
 void AppDelegate::greet() {
@@ -247,7 +247,7 @@ void AppDelegate::greet() {
 		APP_SET_DATA(vLastVersion, (int)version);
 	if (EasyKeyHelper::isFirstRun()) {
 		//no questions on the first run, the defaults work: just say how to switch
-		flyout->showMessage(TR("EasyKey đang chạy", "EasyKey is running"),
+		flyout->showMessage(TR("EasyKey Legacy đang chạy", "EasyKey Legacy is running"),
 			TR("Bấm ", "Press ") + EasyKeyHelper::getHotKeyString(vSwitchKeyStatus) + TR(" để chuyển Việt/Anh", " to switch Vietnamese/English"), false);
 		if (offerToMoveApp())
 			return;
@@ -283,28 +283,28 @@ bool AppDelegate::offerToMoveApp() {
 	CoTaskMemFree(downloads);
 	wstring folder;
 	if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_UserProgramFiles, KF_FLAG_CREATE, NULL, &programs)))
-		folder = wstring(programs) + L"\\EasyKey";
+		folder = wstring(programs) + L"\\EasyKey Legacy";
 	CoTaskMemFree(programs);
 	if (!passing || folder.empty())
 		return false;
 
-	if (!MessageWindow::ask(NULL, TR("Chuyển EasyKey vào thư mục cố định?", "Move EasyKey to a permanent folder?"),
-			TR("EasyKey đang chạy từ thư mục Tải về hoặc thư mục tạm. Dọn thư mục đó thì EasyKey không còn chạy cùng Windows. Chuyển sang ",
-				"EasyKey runs from Downloads or a temporary folder. Once that folder is cleaned up, EasyKey no longer starts with Windows. Move it to ")
+	if (!MessageWindow::ask(NULL, TR("Chuyển EasyKey Legacy vào thư mục cố định?", "Move EasyKey Legacy to a permanent folder?"),
+			TR("EasyKey Legacy đang chạy từ thư mục Tải về hoặc thư mục tạm. Dọn thư mục đó thì nó không còn chạy cùng Windows. Chuyển sang ",
+				"EasyKey Legacy runs from Downloads or a temporary folder. Once that folder is cleaned up, it no longer starts with Windows. Move it to ")
 				+ folder + TR("? Sau đó có thể xoá file vừa tải về.", "? The downloaded file can be deleted afterwards."),
 			TR("Chuyển", "Move"), TR("Để nguyên", "Keep it here")))
 		return false;
-	wstring target = folder + L"\\EasyKey.exe";
+	wstring target = folder + L"\\" LEGACY_EXE_NAME;
 	CreateDirectory(folder.c_str(), NULL);
 	if (!CopyFile(path.c_str(), target.c_str(), FALSE)) {
-		MessageWindow::notice(NULL, TR("Chưa chuyển được EasyKey", "EasyKey was not moved"),
-			TR("Không chép được vào ", "Could not copy it to ") + folder + TR(". EasyKey vẫn chạy từ chỗ cũ.", ". EasyKey keeps running from where it is."));
+		MessageWindow::notice(NULL, TR("Chưa chuyển được EasyKey Legacy", "EasyKey Legacy was not moved"),
+			TR("Không chép được vào ", "Could not copy it to ") + folder + TR(". EasyKey Legacy vẫn chạy từ chỗ cũ.", ". EasyKey Legacy keeps running from where it is."));
 		return false;
 	}
 	//the copy is executed only after it verifies, held across exec like an update
 	if (!Updater::restartAsVerified(target)) {
-		MessageWindow::notice(NULL, TR("Chưa chuyển được EasyKey", "EasyKey was not moved"),
-			TR("Không xác minh được chữ ký của bản sao. EasyKey vẫn chạy từ chỗ cũ.", "The copy's signature could not be verified. EasyKey keeps running from where it is."));
+		MessageWindow::notice(NULL, TR("Chưa chuyển được EasyKey Legacy", "EasyKey Legacy was not moved"),
+			TR("Không xác minh được chữ ký của bản sao. EasyKey Legacy vẫn chạy từ chỗ cũ.", "The copy's signature could not be verified. EasyKey Legacy keeps running from where it is."));
 		return false;
 	}
 	return true;
@@ -332,7 +332,7 @@ void AppDelegate::warnOtherKeyboard(const wstring& name) {
 void AppDelegate::showWhatsNew() {
 	wstring version = EasyKeyHelper::getVersionString();
 	MessageWindow::Options options;
-	options.heading = TR("Có gì mới trong EasyKey ", "What's new in EasyKey ") + version;
+	options.heading = TR("Có gì mới trong EasyKey Legacy ", "What's new in EasyKey Legacy ") + version;
 	wstring whatsNew = EasyKeyHelper::isEnglishUi() ? WHATS_NEW_EN : WHATS_NEW_VI;
 	options.text = expandVersionToken(whatsNew, version);
 	options.link = TR("Xem đầy đủ các thay đổi", "See all changes");
@@ -409,12 +409,45 @@ bool AppDelegate::retireForSuccessor() {
 	return true;
 }
 
+//one question about the new EasyKey per run, whichever of the two comes first
+static bool moveQuestionShown = false;
+
+bool AppDelegate::askWhichToUse() {
+	if (!shouldAskWhichToUse(readMoveState(), EasyKeyHelper::isSuccessorInstalled(), moveQuestionShown))
+		return true;
+	moveQuestionShown = true;
+	MessageWindow::Options options;
+	options.heading = TR("Đã cài EasyKey mới", "The new EasyKey is installed");
+	options.text = TR("Bạn muốn gõ bằng bộ gõ nào? Dùng EasyKey mới thì EasyKey Legacy tắt và không chạy cùng Windows nữa, cài đặt vẫn được giữ. Ở lại thì EasyKey Legacy chạy tiếp như cũ.",
+		"Which one do you want to type with? With the new EasyKey, EasyKey Legacy closes and no longer starts with Windows; its settings are kept. If you stay, EasyKey Legacy keeps running as before.");
+	options.buttons.push_back(TR("Dùng EasyKey mới", "Use the new EasyKey"));
+	options.buttons.push_back(TR("Ở lại EasyKey Legacy", "Stay on EasyKey Legacy"));
+	options.noDefault = true;
+	int answer = MessageWindow::show(NULL, options);
+	if (answer == 0) {
+		EasyKeyHelper::registerRunOnStartup(false);
+		EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_MOVED);
+		return false;
+	}
+	if (answer == 1) {
+		EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_LEGACY);
+		//the new EasyKey's setup may have taken Legacy out of the startup list
+		EasyKeyHelper::registerRunOnStartup(vRunWithWindows);
+	}
+	//closed without an answer: asked again on a later run
+	return true;
+}
+
 void AppDelegate::watchForSuccessor() {
 	static bool asking = false; //the timer fires again while the notice is up
-	if (asking || readMoveState() != MOVE_MOVING || !EasyKeyHelper::isSuccessorInstalled())
+	if (asking)
+		return;
+	MoveState state = readMoveState();
+	bool choose = state == MOVE_UNSET && !moveQuestionShown && !Updater::isBusy();
+	if ((state != MOVE_MOVING && !choose) || !EasyKeyHelper::isSuccessorInstalled())
 		return;
 	asking = true;
-	if (!retireForSuccessor()) {
+	if (!(choose ? askWhichToUse() : retireForSuccessor())) {
 		onEasyKeyExit();
 		return;
 	}
@@ -422,15 +455,15 @@ void AppDelegate::watchForSuccessor() {
 }
 
 void AppDelegate::onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy) {
-	static bool shownThisRun = false;
-	//an update dialog is open: the offer waits for a later check
-	if (updaterBusy || !shouldShowMoveOffer(readMoveState(), enabled, shownThisRun))
+	//an update dialog is open: the offer waits for a later check. With the new EasyKey
+	//already installed there is nothing to download: askWhichToUse asks instead
+	if (updaterBusy || !shouldShowMoveOffer(readMoveState(), enabled, moveQuestionShown) || EasyKeyHelper::isSuccessorInstalled())
 		return;
-	shownThisRun = true;
+	moveQuestionShown = true;
 	MessageWindow::Options options;
 	options.heading = TR("Đã có EasyKey mới", "The new EasyKey is here");
-	options.text = TR("Bạn muốn chuyển sang EasyKey mới hay ở lại EasyKey Legacy? Legacy vẫn được sửa lỗi, và bạn không phải chọn ngay: đóng hộp này thì lần sau EasyKey hỏi lại. EasyKey mới có bộ cài riêng, tự ký, nên Windows có thể cảnh báo hoặc hỏi quyền khi cài.",
-		"Move to the new EasyKey, or stay on EasyKey Legacy? Legacy keeps getting fixes, and you do not have to choose now: close this and EasyKey asks again next time. The new EasyKey has its own self-signed installer, so Windows may warn or ask for permission when you install it.");
+	options.text = TR("Bạn muốn chuyển sang EasyKey mới hay ở lại EasyKey Legacy? Legacy vẫn được sửa lỗi, và bạn không phải chọn ngay: đóng hộp này thì lần sau Legacy hỏi lại. EasyKey mới có bộ cài riêng, tự ký, nên Windows có thể cảnh báo hoặc hỏi quyền khi cài.",
+		"Move to the new EasyKey, or stay on EasyKey Legacy? Legacy keeps getting fixes, and you do not have to choose now: close this and Legacy asks again next time. The new EasyKey has its own self-signed installer, so Windows may warn or ask for permission when you install it.");
 	options.buttons.push_back(TR("Chuyển sang EasyKey mới", "Move to the new EasyKey"));
 	options.buttons.push_back(TR("Ở lại EasyKey Legacy", "Stay on EasyKey Legacy"));
 	options.noDefault = true; //no answer is preselected: staying and moving weigh the same
@@ -450,9 +483,9 @@ void AppDelegate::onUninstall() {
 	EasyKeyManager::freeEngine();
 	EasyKeyHelper::removeFromSystem();
 	//one literal per language: _T() only widens the first piece of a concatenated string
-	MessageWindow::notice(NULL, TR("Đã gỡ EasyKey khỏi Windows", "EasyKey was removed from Windows"),
-		TR("EasyKey không còn chạy cùng Windows, lối tắt và cài đặt đã xoá. Thư mục chứa EasyKey.exe sẽ mở ra để bạn xoá file nếu muốn.",
-			"It no longer starts with Windows, and its shortcut and settings are gone. The folder with EasyKey.exe opens next, so you can delete the file if you like."));
+	MessageWindow::notice(NULL, TR("Đã gỡ EasyKey Legacy khỏi Windows", "EasyKey Legacy was removed from Windows"),
+		TR("EasyKey Legacy không còn chạy cùng Windows, lối tắt và cài đặt đã xoá. Thư mục chứa file chương trình sẽ mở ra để bạn xoá file nếu muốn.",
+			"It no longer starts with Windows, and its shortcut and settings are gone. The folder with the program file opens next, so you can delete it if you like."));
 	wstring select = L"/select,\"" + EasyKeyHelper::getFullPath() + L"\"";
 	ShellExecute(NULL, L"open", L"explorer.exe", select.c_str(), NULL, SW_SHOWNORMAL);
 	SystemTrayHelper::removeSystemTray();

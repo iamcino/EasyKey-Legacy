@@ -49,6 +49,12 @@ class TracerTests(unittest.TestCase):
         with patch('journey.time.monotonic', side_effect=lambda: next(ticks)), patch('journey.time.sleep'):
             return trace_restart(10, 'C:/EasyKey.exe', 'abc', snap,
                                  lambda path: digest, timeout=timeout, interval=0, **kwargs)
+    def test_renamed_exe_is_the_new_build(self):
+        # From 1.6.6 the new exe renames itself on its first start.
+        result = self.trace([[(10, 'C:/EasyKey.exe')], [],
+                             [(11, 'C:/EasyKey Legacy.exe')], [(11, 'C:/EasyKey Legacy.exe')]],
+                            trigger_menu_open=True)
+        self.assertEqual(result['new_pid'], 11)
     def test_absent_new_pid_fails(self):
         with self.assertRaises(JourneyFailure) as caught:
             self.trace([[]])

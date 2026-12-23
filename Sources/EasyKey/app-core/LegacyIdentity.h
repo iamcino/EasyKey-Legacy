@@ -20,8 +20,11 @@ the MIT license, see LICENSES/MIT.txt.
  *   - settings      HKCU\SOFTWARE\EasyKey        -> HKCU\SOFTWARE\EasyKey Legacy
  *   - autostart     Run value "EasyKey"          -> Run value "EasyKey Legacy"
  *   - shortcut      Desktop\EasyKey.lnk          -> Desktop\EasyKey Legacy.lnk
- * The exe keeps its name, EasyKey.exe: the updater of every older release
- * downloads and swaps a file of that name.
+ *   - program file  EasyKey.exe                  -> EasyKey Legacy.exe
+ * The file on the release page keeps the name EasyKey.exe: the updater of
+ * every older release downloads a file of that name and swaps it in under
+ * the name it already runs as. So the program renames its own file, in the
+ * same folder, on its first start (EasyKeyHelper::takeLegacyFileName).
  *
  * An old name is only cleaned up while it is still Legacy's own. Once the
  * new EasyKey is installed (its Uninstall key, below) the old names may be
@@ -31,6 +34,8 @@ the MIT license, see LICENSES/MIT.txt.
 #define OLD_SETTINGS_KEY L"SOFTWARE\\EasyKey"
 #define LEGACY_RUN_VALUE L"EasyKey Legacy"
 #define OLD_RUN_VALUE L"EasyKey"
+#define LEGACY_EXE_NAME L"EasyKey Legacy.exe"
+#define OLD_EXE_NAME L"EasyKey.exe"
 #define LEGACY_SHORTCUT_NAME L"EasyKey Legacy.lnk"
 #define OLD_SHORTCUT_NAME L"EasyKey.lnk"
 //written last by the new EasyKey's per-machine installer, once its text
@@ -60,6 +65,21 @@ inline bool runValueIsOurs(const std::wstring& value, const std::wstring& exePat
 		if (std::towlower(path[i]) != std::towlower(exePath[i]))
 			return false;
 	return true;
+}
+
+//where an exe still named EasyKey.exe moves to: "EasyKey Legacy.exe" in the same
+//folder. Empty for any other name: a file the user named is left as it is
+inline std::wstring legacyExePath(const std::wstring& exePath) {
+	size_t slash = exePath.find_last_of(L"\\/");
+	if (slash == std::wstring::npos)
+		return L"";
+	const std::wstring oldName = OLD_EXE_NAME;
+	if (exePath.size() - slash - 1 != oldName.size())
+		return L"";
+	for (size_t i = 0; i < oldName.size(); i++)
+		if (std::towlower(exePath[slash + 1 + i]) != std::towlower(oldName[i]))
+			return L"";
+	return exePath.substr(0, slash + 1) + LEGACY_EXE_NAME;
 }
 
 //whether the first run of a Legacy build moves the old settings key:

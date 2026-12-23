@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `version.json`: versionName 1.6.5, versionCode 67. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.6, versionCode 68. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 Tài liệu này nói EasyKey chạy thế nào và mã nằm ở đâu. Cách dùng ở [README](../README.md), cách build ở [BUILD](BUILD.md), cách đóng góp ở [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -190,8 +190,8 @@ Giao diện tự vẽ. Chữ hai ngôn ngữ chọn bằng `TR("tiếng Việt",
 - Mọi cài đặt ở `HKCU\Software\EasyKey Legacy`. Mỗi tuỳ chọn là `REG_DWORD` cùng tên biến, đọc bằng `APP_GET_DATA`, ghi bằng `APP_SET_DATA`.
 - Dữ liệu nhị phân: `macroData` (bảng gõ tắt), `smartSwitchKey` (nhớ theo ứng dụng). `gameApps` và `disabledDefaultGames` là tên exe, mỗi dòng một tên.
 - Lần đầu chạy, nếu có `HKCU\Software\TuyenMai\OpenKey`, EasyKey chép sang.
-- **Chạy cùng Windows**: giá trị `EasyKey` trong `HKCU\...\CurrentVersion\Run`. Khi bật thêm **Chạy với quyền Admin**, tiến trình khởi động không nâng quyền rồi tự khởi động lại với quyền Admin sau khi xác minh chữ ký; tác vụ đăng nhập nâng quyền của bản cũ bị xoá ở lần chạy nâng quyền đầu tiên, chậm nhất là lần đăng nhập kế tiếp.
-- **Gỡ EasyKey khỏi Windows** xoá khoá `HKCU\Software\EasyKey Legacy` (gồm bảng gõ tắt), mục chạy cùng Windows và lối tắt trên màn hình nền.
+- **Chạy cùng Windows**: giá trị `EasyKey Legacy` trong `HKCU\...\CurrentVersion\Run`. Khi bật thêm **Chạy với quyền Admin**, tiến trình khởi động không nâng quyền rồi tự khởi động lại với quyền Admin sau khi xác minh chữ ký; tác vụ đăng nhập nâng quyền của bản cũ bị xoá ở lần chạy nâng quyền đầu tiên, chậm nhất là lần đăng nhập kế tiếp.
+- **Gỡ EasyKey Legacy khỏi Windows** xoá khoá `HKCU\Software\EasyKey Legacy` (gồm bảng gõ tắt), mục chạy cùng Windows và lối tắt trên màn hình nền.
 - **Đưa mọi cài đặt về mặc định** không xoá `macroData`.
 - `vSurfaceStyle`: 0 **Solid**, 1 **Glass**. Thẻ Glass có một độ đục cố định 86% (không có công tắc); chữ phụ Glass (`#57575C` sáng, `#CCCCD1` tối) đạt 4,5:1 trên thẻ, kể cả trên rãnh của thanh chọn, với mọi hình nền. Về 0 khi đưa về mặc định.
 
@@ -201,8 +201,10 @@ Giao diện tự vẽ. Chữ hai ngôn ngữ chọn bằng `TR("tiếng Việt",
 1. Đọc `version.json`, trường `latestWinVersion.versionName`, rồi so với bản đang chạy. Thử `raw.githubusercontent.com/iamcino/EasyKey-Legacy/master/version.json` trước, không được thì `gitlab.com/cino-group/easykey-legacy/-/raw/master/version.json`. Kiểm tra lúc khởi động và mỗi 6 giờ nếu **Tự kiểm tra bản mới** đang bật (`UPDATE_CHECK_INTERVAL`).
 2. Người dùng bấm **Cập nhật** thì tải `EasyKey.exe` và `EasyKey.exe.sha256` từ host đã trả lời lần kiểm tra. File mã kiểm tra có dạng `<64 ký tự hex>  EasyKey.exe`. Từ chối nếu SHA-256 không khớp hoặc file không bắt đầu bằng `MZ`.
 3. Ghi `EasyKey.new.<ngẫu nhiên>.exe` bằng `CREATE_NEW` và giữ handle khoá ghi và xoá. `UpdateSignature.cpp` kiểm tra chữ ký trên chính handle đó: một chữ ký SHA-256, chứng chỉ trùng từng byte với `docs/signing/EasyKey-codesign.cer` đã nhúng, chain dựng trong bộ nhớ chỉ tin chứng chỉ đó, và bắt buộc có timestamp RFC 3161 mà Windows tin. Sai thì xoá file. SHA-256 chỉ bắt file tải hỏng. Chữ ký chặn file bị tráo.
-4. Đổi tên file đang chạy thành `EasyKey.old.exe`, rồi đổi tên file mới thành `EasyKey.exe` bằng handle đã kiểm tra. Lỗi thì trả lại tên cũ.
+4. Đổi tên file đang chạy thành `EasyKey.old.exe`, rồi đặt cho file mới đúng tên file đang chạy, bằng handle đã kiểm tra. Lỗi thì trả lại tên cũ.
 5. Gỡ hook, chạy bản mới với `--updated`, rồi thoát. Bản mới chờ tiến trình cũ thoát. Sau khi engine và khay đã chạy, một luồng nền xoá `EasyKey.old.exe`, thử tối đa 120 lần, mỗi lần cách 500 ms. Còn khoá thì để lần khởi động sau.
+6. File chương trình còn tên `EasyKey.exe` thì được đổi thành `EasyKey Legacy.exe` trong cùng thư mục, trước khi gắn hook (`EasyKeyHelper::takeLegacyFileName`). Giá trị Run và lối tắt đang trỏ vào tên cũ được sửa ngay. Không đè lên file `EasyKey Legacy.exe` có sẵn, không đổi khi tiến trình đang được UAC nâng quyền (có thể là tài khoản khác), và nếu không đổi được thì chạy tiếp với tên cũ rồi thử lại lần sau.
+7. Khi khoá gỡ cài đặt của EasyKey mới xuất hiện mà người dùng chưa từng trả lời, Legacy hỏi một lần mỗi lượt chạy: dùng EasyKey mới hay ở lại (`AppDelegate::askWhichToUse`, `app-core/MoveOffer.h`). Câu hỏi này không phụ thuộc công tắc `moveOffer` trong `version.json`.
 
 ## 11. Build và phát hành
 - `EasyKey.vcxproj` đặt `PlatformToolset` là `v145` và `LanguageStandard` là `stdcpp23`. Chỉ `Release|x64` được phát hành. Visual Studio 2022 dùng toolset v143, không build được cây này. Chi tiết lệnh ở [BUILD](BUILD.md).

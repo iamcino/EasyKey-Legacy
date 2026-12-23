@@ -4,7 +4,7 @@
 
 # EasyKey Legacy
 
-Bộ gõ tiếng Việt cho Windows 11. Một file `EasyKey.exe`, không có trình cài đặt.
+Bộ gõ tiếng Việt cho Windows 11. Một file chương trình duy nhất, không có trình cài đặt.
 
 Đây là EasyKey 1.x, từ bản 1.6.0 mang tên **EasyKey Legacy**. Bản EasyKey mới đang được phát triển riêng. Legacy vẫn được bảo trì: sửa lỗi, bảo mật và tương thích Windows, không thêm tính năng mới. Khi bản mới sẵn sàng, EasyKey Legacy sẽ hỏi bạn muốn chuyển sang hay ở lại; không có gì tự chuyển.
 
@@ -43,8 +43,8 @@ Trang phát hành: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/l
 
 ## Bắt đầu
 
-1. Tải `EasyKey.exe` từ [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) hoặc [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe), rồi mở file. Không cần quyền Admin, không cần .NET, không cần Visual C++ Redistributable.
-2. Lần đầu mở từ thư mục Tải về hoặc thư mục tạm, EasyKey hỏi **Chuyển EasyKey vào thư mục cố định?**. Bấm **Chuyển** thì file được chép vào `%LOCALAPPDATA%\Programs\EasyKey` và chạy từ đó. Bấm **Để nguyên** thì EasyKey ở lại chỗ cũ. Đang dùng OpenKey thì lần chạy đầu EasyKey chép cài đặt và bảng gõ tắt từ `HKCU\Software\TuyenMai\OpenKey`.
+1. Tải `EasyKey.exe` từ [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) hoặc [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe), rồi mở file. Không cần quyền Admin, không cần .NET, không cần Visual C++ Redistributable. Từ 1.6.6, lần chạy đầu EasyKey Legacy tự đổi tên file thành `EasyKey Legacy.exe`, ngay trong thư mục đó.
+2. Lần đầu mở từ thư mục Tải về hoặc thư mục tạm, EasyKey hỏi **Chuyển EasyKey Legacy vào thư mục cố định?**. Bấm **Chuyển** thì file được chép vào `%LOCALAPPDATA%\Programs\EasyKey Legacy` và chạy từ đó. Bấm **Để nguyên** thì EasyKey ở lại chỗ cũ. Đang dùng OpenKey thì lần chạy đầu EasyKey chép cài đặt và bảng gõ tắt từ `HKCU\Software\TuyenMai\OpenKey`.
 3. Mặc định: kiểu gõ Telex, bảng mã Unicode, đang gõ **Tiếng Việt**, **Gõ thông minh** bật, **Gõ tắt: ko → không** bật, và **Chạy cùng Windows** bật.
 
 Biểu tượng nằm ở khay hệ thống. Bấm một lần để chuyển **Tiếng Việt** → **Anh-Việt** → **Tiếng Anh**. Bấm đúp để mở Cài đặt. Bấm phải để mở menu. Phím chuyển mặc định là **Alt + Z**, cùng thứ tự đó. Nếu Windows hiện cảnh báo khi mở file, xem [Cảnh báo của Windows](#cảnh-báo-của-windows).
@@ -152,9 +152,9 @@ Biểu tượng khay: chữ **V** trên khối đặc là tiếng Việt, chữ 
 
 **Tự kiểm tra bản mới** bật mặc định (Nâng cao › Hệ thống). EasyKey kiểm tra lúc mở và mỗi 6 giờ. Nó đọc `version.json` đính kèm bản phát hành mới nhất trên GitHub trước, không được thì đọc trên GitLab. Có bản mới thì biểu tượng khay có mũi tên xanh, và dòng **Kiểm tra cập nhật…** đổi thành **Cập nhật lên** kèm số phiên bản. Cửa sổ Cài đặt hiện **↑ Cập nhật lên** cùng số đó. Chưa bấm thì chưa có gì được cài.
 
-Khi bạn đồng ý, hộp thoại hỏi **Cập nhật** hoặc **Để sau**. EasyKey tải `EasyKey.exe` và `EasyKey.exe.sha256` từ trang phát hành đã trả lời lần kiểm tra, đối chiếu SHA-256, kiểm tra chữ ký, rồi tự khởi động lại. File không khớp mã kiểm tra, hoặc chữ ký hay dấu thời gian không đúng, thì không được cài.
+Khi bạn đồng ý, hộp thoại hỏi **Cập nhật** hoặc **Để sau**. EasyKey tải `EasyKey.exe` và `EasyKey.exe.sha256` từ trang phát hành đã trả lời lần kiểm tra, đối chiếu SHA-256, kiểm tra chữ ký, rồi tự khởi động lại. File trên trang phát hành luôn tên là `EasyKey.exe`; file trên máy bạn giữ tên đang có, hoặc được đổi thành `EasyKey Legacy.exe` nếu đang là `EasyKey.exe`. Mục chạy cùng Windows và lối tắt trên màn hình nền tự đổi theo. Nếu bạn đã ghim EasyKey vào thanh tác vụ mà biểu tượng đó không mở được nữa, hãy ghim lại. Máy có nhiều tài khoản Windows dùng chung một file thì mỗi tài khoản khác cần mở `EasyKey Legacy.exe` một lần để nó chạy cùng Windows trở lại. File không khớp mã kiểm tra, hoặc chữ ký hay dấu thời gian không đúng, thì không được cài.
 
-Muốn kiểm tra ngay: menu khay › **Kiểm tra cập nhật…**. Đang là bản mới nhất thì báo **EasyKey đã là bản mới nhất**. Không kiểm tra được thì báo **Chưa kiểm tra được bản mới**.
+Muốn kiểm tra ngay: menu khay › **Kiểm tra cập nhật…**. Đang là bản mới nhất thì báo **EasyKey Legacy đã là bản mới nhất**. Không kiểm tra được thì báo **Chưa kiểm tra được bản mới**.
 
 ## Mẹo nhanh
 
@@ -195,7 +195,10 @@ Không. Chỉ có bản Windows x64.
 Nâng cao › Hệ thống › **Đưa mọi cài đặt về mặc định**. Hộp thoại ghi **Bảng gõ tắt vẫn được giữ nguyên.**
 
 **Gỡ EasyKey thế nào?**
-Nâng cao › Hệ thống › **Gỡ EasyKey khỏi Windows**, rồi xác nhận **Gỡ EasyKey**. EasyKey thoát, xoá mục chạy cùng Windows, lối tắt trên màn hình nền, khoá `HKCU\Software\EasyKey Legacy` và bảng gõ tắt, rồi mở thư mục chứa `EasyKey.exe` để bạn xoá file nếu muốn.
+Nâng cao › Hệ thống › **Gỡ EasyKey Legacy khỏi Windows**, rồi xác nhận **Gỡ EasyKey Legacy**. EasyKey thoát, xoá mục chạy cùng Windows, lối tắt trên màn hình nền, khoá `HKCU\Software\EasyKey Legacy` và bảng gõ tắt, rồi mở thư mục chứa file chương trình để bạn xoá nếu muốn.
+
+**Cài EasyKey mới rồi thì EasyKey Legacy ra sao?**
+EasyKey Legacy hỏi bạn muốn gõ bằng bộ gõ nào. **Dùng EasyKey mới** thì Legacy tắt và không chạy cùng Windows nữa, cài đặt vẫn được giữ. **Ở lại EasyKey Legacy** thì Legacy chạy tiếp và không hỏi lại. Đóng hộp mà chưa chọn thì lần mở sau hỏi lại.
 
 ## Xử lý sự cố
 
@@ -206,7 +209,7 @@ Bản phát hành được ký số bằng chứng chỉ của dự án, chưa p
 Phần mềm diệt virus đôi khi báo nhầm, vì bộ gõ phải đọc phím để bỏ dấu. Muốn chắc file là bản phát hành:
 
 - Chỉ tải từ trang phát hành trên [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) hoặc [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
-- Trong PowerShell, đứng ở thư mục chứa file, chạy `(Get-AuthenticodeSignature .\EasyKey.exe).SignerCertificate.Thumbprint`. Kết quả phải là `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
+- Trong PowerShell, đứng ở thư mục chứa file, chạy `(Get-AuthenticodeSignature ".\EasyKey Legacy.exe").SignerCertificate.Thumbprint` (file vừa tải, chưa mở lần nào thì tên là `EasyKey.exe`). Kết quả phải là `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
 - Mỗi bản phát hành kèm `virustotal-<phiên bản>.json`, trong đó có đường dẫn tới kết quả quét trên VirusTotal.
 
 SHA-256 và cách đối chiếu chữ ký nằm ở [SECURITY.md](SECURITY.md#kiểm-tra-bản-tải-về). File bạn tự build không có chữ ký này.
@@ -234,7 +237,7 @@ Thêm tiếng Việt trong Cài đặt Windows › Ngôn ngữ cũng hết gạc
 Nếu chữ sai lặp lại, ví dụ ra phím thô như "chaats" hoặc chữ hoa lẫn lộn, hãy bật nhật ký rồi gửi kèm báo lỗi.
 
 1. Mở PowerShell và chạy `reg add "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /t REG_DWORD /d 1 /f`.
-2. Menu khay › **Thoát EasyKey**, rồi mở lại.
+2. Menu khay › **Thoát EasyKey Legacy**, rồi mở lại.
 3. Gõ cho tới khi lỗi xảy ra. Nhật ký nằm ở `%TEMP%\EasyKeyKeyLog.txt`. Đủ 2000 dòng thì file cũ được chuyển thành `EasyKeyKeyLog.old.txt`.
 4. Tắt bằng `reg delete "HKCU\Software\EasyKey Legacy" /v vDebugKeyLog /f`, rồi mở lại EasyKey.
 

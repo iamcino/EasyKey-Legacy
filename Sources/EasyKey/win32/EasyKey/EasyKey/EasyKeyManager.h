@@ -30,6 +30,8 @@ public:
 	static void createDesktopShortcut();
 	static void removeDesktopShortcut();
 	static bool hasDesktopShortcut();
+	//after the exe was renamed: the desktop shortcuts that start oldExePath start the new name
+	static void updateDesktopShortcut(const wstring& oldExePath);
 };
 //the diagnostic key log: real open state for the tray indicator, and the
 //30-minute stop the house timer drives

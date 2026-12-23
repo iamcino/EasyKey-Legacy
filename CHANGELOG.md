@@ -2,6 +2,18 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## 1.6.6 - 2026-12-24
+
+### Tính năng mới
+
+- Khi bạn đã cài EasyKey mới, EasyKey Legacy hỏi bạn muốn gõ bằng bộ gõ nào. Chọn EasyKey mới thì Legacy tắt và không chạy cùng Windows nữa, cài đặt vẫn được giữ; chọn ở lại thì Legacy chạy tiếp và không hỏi lại.
+
+### Cải tiến
+
+- File chương trình nay tên là `EasyKey Legacy.exe`, nhường tên EasyKey cho bộ gõ mới. Sau khi cập nhật, EasyKey Legacy tự đổi tên file trong thư mục đang dùng; mục chạy cùng Windows và lối tắt trên màn hình nền tự đổi theo, cài đặt giữ nguyên. File trên trang tải về vẫn là `EasyKey.exe`.
+- Menu khay, hộp thoại và thông báo nay ghi "EasyKey Legacy" thay cho "EasyKey", để không nhầm với bộ gõ mới.
+- Chuyển vào thư mục cố định ở lần chạy đầu nay dùng `%LOCALAPPDATA%\Programs\EasyKey Legacy`. Bản đã nằm ở thư mục cũ thì ở nguyên đó.
+
 ## 1.6.5 - 2026-12-23
 
 ### Sửa lỗi

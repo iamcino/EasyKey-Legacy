@@ -58,6 +58,15 @@ def trace_restart(old_pid, expected_path, expected_sha256, snapshot, digest=sha2
         except Exception:
             return False
     normalize = lambda path: os.path.normcase(os.path.abspath(path)).casefold()
+    # From 1.6.6 a file named EasyKey.exe renames itself to "EasyKey Legacy.exe"
+    # in the same folder on its first start; Windows may report either path.
+    renamed_path = os.path.join(os.path.dirname(str(expected_path)), 'EasyKey Legacy.exe')
+    expected_paths = {normalize(expected_path), normalize(renamed_path)}
+    def installed_digest():
+        try:
+            return digest(renamed_path).lower()
+        except OSError:
+            return digest(expected_path).lower()
     updater_signal = bool(updater_ran or updater_observed or update_ui_observed
                          or updater_process_observed
                          or kwargs.get('updater') or kwargs.get('update_ui')
@@ -79,16 +88,16 @@ def trace_restart(old_pid, expected_path, expected_sha256, snapshot, digest=sha2
         if any(pid == old_pid for pid, _ in processes):
             reason, previous = 'old_pid_alive', None
             candidates = [pid for pid, path in processes
-                          if pid != old_pid and normalize(path) == normalize(expected_path)]
+                          if pid != old_pid and normalize(path) in expected_paths]
             if candidates:
                 saw_updater = True
         else:
-            candidates = [pid for pid, path in processes if pid != old_pid and normalize(path) == normalize(expected_path)]
+            candidates = [pid for pid, path in processes if pid != old_pid and normalize(path) in expected_paths]
             if len(candidates) == 1:
                 pid = candidates[0]
                 saw_updater = True
                 try:
-                    actual = digest(expected_path).lower()
+                    actual = installed_digest()
                 except OSError:
                     previous = None
                 else:
