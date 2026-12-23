@@ -2,11 +2,11 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
-## Unreleased
+## 1.6.5 - 2026-12-23
 
 ### Fixed
 
-- Importing a shortcut list from another typing program no longer gives broken text such as "khÃ´ng" for "ko": EasyKey recognizes a file saved in the wrong encoding and reads "không" again. If you already imported broken text, import the same file again and choose Keep and add: the broken shortcuts are repaired and the others stay.
+- Importing a shortcut list from another typing program no longer gives broken text for a shortcut such as "ko": EasyKey recognizes a file saved in the wrong encoding and reads "không" again. If you already imported broken text, import the same file again and choose Keep and add: the broken shortcuts are repaired and the others stay.
 - Importing a list without UniKey's first line no longer drops its first shortcut, and files Notepad saved as Unicode (UTF-16) can be read.
 
 ## 1.6.4 - 2026-12-23

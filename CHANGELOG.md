@@ -2,11 +2,11 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
-## Chưa phát hành
+## 1.6.5 - 2026-12-23
 
 ### Sửa lỗi
 
-- Nạp bảng gõ tắt từ bộ gõ khác không còn ra chữ hỏng như "ko" thành "khÃ´ng": EasyKey nhận ra file bị lưu sai bảng mã và đọc lại đúng "không". Đã nạp phải chữ hỏng thì chỉ cần nạp lại file đó, chọn Giữ và thêm vào: từ bị hỏng được sửa, các từ khác giữ nguyên.
+- Nạp bảng gõ tắt từ bộ gõ khác không còn ra chữ hỏng khi nạp từ "ko": EasyKey nhận ra file bị lưu sai bảng mã và đọc lại đúng "không". Đã nạp phải chữ hỏng thì chỉ cần nạp lại file đó, chọn Giữ và thêm vào: từ bị hỏng được sửa, các từ khác giữ nguyên.
 - Nạp file gõ tắt không có dòng đầu của UniKey không còn mất từ đầu tiên, và đọc được file lưu dạng Unicode (UTF-16) của Notepad.
 
 ## 1.6.4 - 2026-12-23
