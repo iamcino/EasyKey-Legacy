@@ -34,15 +34,20 @@ static float distanceToSegment2(const float& x, const float& y, const Point& a, 
 	return px * px + py * py;
 }
 
-//E: a stem and three arms on whole pixels, from left at the rows top to top + height
+//E: a stem and three arms, drawn like the V: strokes with round ends and round outer corners. Their middle
+//lines sit so that every bar covers whole pixels, from left at the rows top to top + height
 static bool insideE(const float& x, const float& y, const int& left, const int& top, const int& height,
 					const int& width, const int& stroke) {
-	int bottom = top + height;
-	int middle = top + (height - stroke) / 2;
-	int middleRight = left + width - (stroke + 1) / 2;
-	return (x >= left && x < left + stroke && y >= top && y < bottom) ||
-		(x >= left && x < left + width && ((y >= top && y < top + stroke) || (y >= bottom - stroke && y < bottom))) ||
-		(x >= left && x < middleRight && y >= middle && y < middle + stroke);
+	float half = stroke / 2.0f;
+	float stem = left + half, right = left + width - half, middleRight = right - stroke / 2;
+	float upper = top + half, lower = top + height - half, middle = (upper + lower) / 2;
+	const Point corners[] = { { stem, upper }, { stem, lower }, { right, upper }, { right, lower },
+		{ stem, middle }, { middleRight, middle } };
+	const int bars[][2] = { { 0, 1 }, { 0, 2 }, { 1, 3 }, { 4, 5 } };
+	for (const auto& bar : bars)
+		if (distanceToSegment2(x, y, corners[bar[0]], corners[bar[1]]) <= half * half)
+			return true;
+	return false;
 }
 
 void drawTrayGlyph(const int& size, const int& letters,
@@ -86,16 +91,18 @@ void drawTrayGlyph(const int& size, const int& letters,
 	while (height - 3 * stroke < 2 * gap)
 		height += 2;
 	int top = tileTop + (capHeight - height) / 2;
-	int eWidth = (int)floorf(height * 0.72f + 0.5f);
+	int eWidth = (int)floorf(height * 0.80f + 0.5f);
 	int eLeft = inset + (side - eWidth + 1) / 2; //half a pixel right: the stem makes E heavy on the left
 
-	//V: two strokes with round ends meeting at the foot, like the app icon, as wide as it is tall
-	float vHeight = capHeight * 0.54f;
+	//V: two strokes with round ends meeting at the foot, like the app icon, as wide as it is tall. It takes the
+	//height and place of the E, a hair taller since its round ends look shorter, so the letter keeps its size
+	//when the mode changes
+	float vHeight = height * 1.04f;
 	float vStroke = capHeight * 0.15f;
 	if (vStroke < 1.6f)
 		vStroke = 1.6f;
 	float vWidth = vHeight;
-	float vTop = tileTop + (capHeight - vHeight) / 2.0f;
+	float vTop = top + (height - vHeight) / 2.0f;
 	float vCenter = inset + side / 2.0f;
 	Point vLeft = { vCenter - vWidth / 2 + vStroke / 2, vTop + vStroke / 2 };
 	Point vRight = { vCenter + vWidth / 2 - vStroke / 2, vTop + vStroke / 2 };

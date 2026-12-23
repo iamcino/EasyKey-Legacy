@@ -4,9 +4,14 @@
 
 ## Unreleased
 
-### Added
+### New
 
 - New **Fix the last word from the next one** switch in Settings › Advanced › Typing, for Mixed (EV) mode, off by default. While it is on, an English word typed next has the word just before it read again together with it: "this the", "its the" no longer give "thí the", "ít the". A Vietnamese word such as "sẽ" in "tôi sẽ check" stays. It does nothing with the VNI Windows and Unicode combining code tables.
+
+### Changed
+
+- Settings › Advanced › Appearance: the choice that follows Windows for the language, color mode and accent color is now labeled **Auto**. It works as before.
+- The E tray icon now matches the V: a white letter with round strokes, the same height, on a grey tile instead of a white or black one.
 
 ### Fixed
 
