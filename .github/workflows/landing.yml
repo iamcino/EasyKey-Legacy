@@ -12,6 +12,7 @@ permissions: {}
 jobs:
   rebuild:
     runs-on: ubuntu-latest
+    environment: release # holds LANDING_DEPLOY_HOOK
     timeout-minutes: 5
     steps:
     - name: Rebuild the landing page
