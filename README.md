@@ -6,7 +6,7 @@
 
 Bộ gõ tiếng Việt cho Windows 11. Một file chương trình duy nhất, không có trình cài đặt.
 
-Đây là EasyKey 1.x, từ bản 1.6.0 mang tên **EasyKey Legacy**. Bản EasyKey mới đang được phát triển riêng. Legacy vẫn được bảo trì: sửa lỗi, bảo mật và tương thích Windows, không thêm tính năng mới. Khi bản mới sẵn sàng, EasyKey Legacy sẽ hỏi bạn muốn chuyển sang hay ở lại; không có gì tự chuyển.
+Đây là EasyKey 1.x, từ bản 1.6.0 mang tên **EasyKey Legacy**. [EasyKey mới](https://github.com/iamcino/EasyKey/releases/latest) đã phát hành, là một chương trình riêng. Legacy vẫn được bảo trì: sửa lỗi, bảo mật và tương thích Windows, không thêm tính năng mới. EasyKey Legacy hỏi bạn muốn chuyển sang bản mới hay ở lại; không có gì tự chuyển.
 
 **Tiếng Việt** · [English](README.en.md)
 

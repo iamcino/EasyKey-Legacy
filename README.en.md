@@ -6,7 +6,7 @@
 
 A Vietnamese input method for Windows 11. A single program file, no installer.
 
-This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The new EasyKey is being built separately. Legacy is still maintained: bug fixes, security and Windows compatibility, no new features. When the new one is ready, EasyKey Legacy asks whether you want to move or stay; nothing moves by itself.
+This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The [new EasyKey](https://github.com/iamcino/EasyKey/releases/latest) is out, as a separate program. Legacy is still maintained: bug fixes, security and Windows compatibility, no new features. EasyKey Legacy asks whether you want to move to the new one or stay; nothing moves by itself.
 
 [Tiếng Việt](README.md) · **English**
 
