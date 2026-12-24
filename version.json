@@ -4,6 +4,6 @@
 		"versionCode": 69
 	},
 	"moveOffer": {
-		"enabled": false
+		"enabled": true
 	}
 }
