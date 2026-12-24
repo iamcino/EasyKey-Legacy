@@ -2,6 +2,12 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## Chưa phát hành
+
+### Cải tiến
+
+- File tải về nay tên là `EasyKey-Legacy.exe`, và tính năng cập nhật trong EasyKey Legacy cũng tải file này. Bản cũ vẫn cập nhật được như trước; file đang dùng trên máy bạn giữ nguyên tên và cài đặt.
+
 ## 1.6.6 - 2026-12-24
 
 ### Tính năng mới

@@ -64,6 +64,7 @@ bool GameCandidateFinder::isSystemProcess(const std::string& exeName) {
 		"taskmgr.exe",
 		"easykey.exe",
 		"easykey legacy.exe",
+		"easykey-legacy.exe",
 		"cmd.exe",
 		"powershell.exe",
 		"windowsterminal.exe",

@@ -9,7 +9,8 @@ on:
     paths-ignore: ["*.md", "**/*.md", "docs/images/**", "docs/screenshots/**"]
   # releases: run "MSBuild" by hand on master (Actions tab, Run workflow): it tags the
   # versionName from version.json and publishes that release; EasyKey's updater downloads
-  # releases/download/<versionName>/EasyKey.exe and checks it against EasyKey.exe.sha256
+  # releases/download/<versionName>/EasyKey-Legacy.exe and checks it against its .sha256;
+  # EasyKey.exe is the same file for the updaters up to 1.6.6, never drop it
   workflow_dispatch:
 
 env:
@@ -320,13 +321,17 @@ jobs:
         $out = "${{env.SOLUTION_FILE_PATH}}\x64\Release"
         Copy-Item "$out\EasyKey.exe" EasyKey.exe
         $zipName = "EasyKey${{ steps.version.outputs.name }}-Windows.zip"
-        Compress-Archive -Path EasyKey.exe -DestinationPath $zipName
-        # the in-app updater reads "<sha256>  EasyKey.exe"
+        # the same signed file under two names: EasyKey-Legacy.exe for people and the updater
+        # from 1.6.7, EasyKey.exe for the updaters up to 1.6.6, which know no other name
+        Copy-Item EasyKey.exe EasyKey-Legacy.exe
+        Compress-Archive -Path EasyKey-Legacy.exe -DestinationPath $zipName
+        # the in-app updater reads "<sha256>  <file name>"
         $hashExe = (Get-FileHash EasyKey.exe -Algorithm SHA256).Hash.ToLower()
         [IO.File]::WriteAllText("EasyKey.exe.sha256", "$hashExe  EasyKey.exe`n")
+        [IO.File]::WriteAllText("EasyKey-Legacy.exe.sha256", "$hashExe  EasyKey-Legacy.exe`n")
         $hashZip = (Get-FileHash $zipName -Algorithm SHA256).Hash.ToLower()
         [IO.File]::WriteAllText("$zipName.sha256", "$hashZip  $zipName`n")
-        $sums = "$hashExe  EasyKey.exe`n$hashZip  $zipName`n"
+        $sums = "$hashExe  EasyKey-Legacy.exe`n$hashExe  EasyKey.exe`n$hashZip  $zipName`n"
         [IO.File]::WriteAllText("SHA256SUMS.txt", $sums)
     - name: Generate artifact attestation
       uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
@@ -388,6 +393,8 @@ jobs:
         $assets = @(
           "EasyKey${{ steps.version.outputs.name }}-Windows.zip",
           "EasyKey${{ steps.version.outputs.name }}-Windows.zip.sha256",
+          "EasyKey-Legacy.exe",
+          "EasyKey-Legacy.exe.sha256",
           "EasyKey.exe",
           "EasyKey.exe.sha256",
           "SHA256SUMS.txt",

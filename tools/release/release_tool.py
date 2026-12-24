@@ -193,19 +193,19 @@ def cleanup(io, execute):
 
 def names(v):
     z = f"EasyKey{v}-Windows.zip"
-    return {"EasyKey.exe", "EasyKey.exe.sha256", z, z+".sha256", "SHA256SUMS.txt",
+    return {"EasyKey-Legacy.exe", "EasyKey-Legacy.exe.sha256", "EasyKey.exe", "EasyKey.exe.sha256", z, z+".sha256", "SHA256SUMS.txt",
             "EasyKey-codesign.cer", "signature.json", "version.json", f"virustotal-{v}.json"}
 
 
 def verify_mirror(data, sha, v):
     require(data and data["tag_name"] == v and data["commit"]["id"] == sha, "GitLab release missing or wrong SHA")
     links = data["assets"]["links"]
-    require(len(links) == 9 and {a["name"] for a in links if a["url"]} == names(v), "GitLab assets")
+    require(len(links) == len(names(v)) and {a["name"] for a in links if a["url"]} == names(v), "GitLab assets")
 
 
 def verify_assets(data, v):
     assets = data["assets"]
-    require(not data["draft"] and data["tag_name"] == v and len(assets) == 9 and
+    require(not data["draft"] and data["tag_name"] == v and len(assets) == len(names(v)) and
             {a["name"] for a in assets} == names(v), "GitHub assets")
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -219,9 +219,10 @@ def verify_assets(data, v):
             hashes[name] = hashlib.sha256(content).hexdigest()
             require(a.get("digest") == "sha256:" + hashes[name], name + " digest")
             (folder / name).write_bytes(content)
-        for name in ("EasyKey.exe", f"EasyKey{v}-Windows.zip"):
+        for name in ("EasyKey-Legacy.exe", "EasyKey.exe", f"EasyKey{v}-Windows.zip"):
             require(hashes[name] in (folder / (name+".sha256")).read_text().lower()
                     and hashes[name] in (folder / "SHA256SUMS.txt").read_text().lower(), name + " checksum")
+        require(hashes["EasyKey-Legacy.exe"] == hashes["EasyKey.exe"], "the two exe names are not the same file")
         def read(name):
             return json.loads((folder / name).read_bytes())
         require(read("version.json") == json.loads((ROOT / "version.json").read_bytes()), "version.json")

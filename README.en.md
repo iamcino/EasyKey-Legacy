@@ -16,7 +16,7 @@ This is EasyKey 1.x, named **EasyKey Legacy** from 1.6.0. The new EasyKey is bei
 ![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0a7aff)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-green)](LICENSE)
 
-### ⬇ Download EasyKey.exe: [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) · [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe)
+### ⬇ Download EasyKey-Legacy.exe: [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey-Legacy.exe) · [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey-Legacy.exe)
 
 Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) · [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases) · [What's new](CHANGELOG.en.md) · [Report a bug](https://github.com/iamcino/EasyKey-Legacy/issues)
 
@@ -43,7 +43,7 @@ Releases: [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest) ·
 
 ## Start here
 
-1. Download `EasyKey.exe` [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey.exe) or [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable. From 1.6.6, the first run renames the file to `EasyKey Legacy.exe`, in the same folder.
+1. Download `EasyKey-Legacy.exe` [from GitHub](https://github.com/iamcino/EasyKey-Legacy/releases/latest/download/EasyKey-Legacy.exe) or [from GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases/permalink/latest/downloads/EasyKey-Legacy.exe) and open it. You do not need an administrator account, .NET, or the Visual C++ Redistributable.
 2. The first time you open it from Downloads or a temporary folder, EasyKey asks **Move EasyKey Legacy to a permanent folder?**. **Move** copies it to `%LOCALAPPDATA%\Programs\EasyKey Legacy` and runs it from there. **Keep it here** leaves the file where it is. If OpenKey is already installed, the first run copies its settings and shortcut list from `HKCU\Software\TuyenMai\OpenKey`.
 3. Defaults: Telex, Unicode, **Vietnamese**, **Smart typing** on, **Shortcuts: ko → không** on, and **Start with Windows** on.
 
@@ -152,7 +152,7 @@ The tray icon shows a **V** on a filled tile for Vietnamese, a **V** on a hollow
 
 **Check for updates automatically** is on by default (Advanced › System). EasyKey checks at startup and every 6 hours. It reads the `version.json` attached to the latest release on GitHub first, then on GitLab if GitHub does not answer. When a newer version exists, the tray icon gains a green arrow and the **Check for updates…** item becomes **Update to** plus the version number. Settings shows **↑ Update to** with the same number. Nothing is installed until you agree.
 
-The dialog offers **Update** or **Later**. EasyKey downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the release host that answered the check, compares the SHA-256, checks the signature, and restarts. The file on the release page is always `EasyKey.exe`; the file on your PC keeps its name, or becomes `EasyKey Legacy.exe` if it was `EasyKey.exe`. The startup entry and the desktop shortcut follow. If you pinned EasyKey to the taskbar and that icon no longer opens it, pin it again. If several Windows accounts share one file, each of the other accounts has to open `EasyKey Legacy.exe` once for it to start with Windows again. A file that fails the checksum, or whose EasyKey signature or timestamp does not verify, is not installed.
+The dialog offers **Update** or **Later**. EasyKey downloads `EasyKey-Legacy.exe` and `EasyKey-Legacy.exe.sha256` from the release host that answered the check, compares the SHA-256, checks the signature, and restarts. The file on your PC keeps its name, except that an `EasyKey.exe` from an older version becomes `EasyKey Legacy.exe`. The release page still has `EasyKey.exe`, identical to `EasyKey-Legacy.exe`, so versions up to 1.6.6 can update themselves. The startup entry and the desktop shortcut follow. If you pinned EasyKey to the taskbar and that icon no longer opens it, pin it again. If several Windows accounts share one file, each of the other accounts has to open `EasyKey Legacy.exe` once for it to start with Windows again. A file that fails the checksum, or whose EasyKey signature or timestamp does not verify, is not installed.
 
 To check now: tray menu › **Check for updates…**. If you already have the latest, the notice is **EasyKey Legacy is up to date**. If the check fails, it is **Could not check for updates**.
 
@@ -209,7 +209,7 @@ Releases are signed with the project's own certificate, not a commercial one. Th
 Antivirus software sometimes flags an input method, because it has to read keystrokes to add marks. To check that the file is a release build:
 
 - Download only from the release pages on [GitHub](https://github.com/iamcino/EasyKey-Legacy/releases) or [GitLab](https://gitlab.com/cino-group/easykey-legacy/-/releases).
-- In PowerShell, in the file's folder, run `(Get-AuthenticodeSignature ".\EasyKey Legacy.exe").SignerCertificate.Thumbprint` (a file you just downloaded and have not opened yet is still `EasyKey.exe`). It must print `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
+- In PowerShell, in the file's folder, run `(Get-AuthenticodeSignature ".\EasyKey Legacy.exe").SignerCertificate.Thumbprint` (a file you downloaded and did not move to the permanent folder is `EasyKey-Legacy.exe`). It must print `073FF7FEF09B3E51C8863CA5B2168A79D396976A`.
 - Each release includes `virustotal-<version>.json`, which links to that build's VirusTotal report.
 
 SHA-256 hashes and the signature check are in [SECURITY.md](SECURITY.md#verifying-a-download). A build you make yourself does not carry this signature.

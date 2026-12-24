@@ -2,6 +2,12 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## Unreleased
+
+### Changed
+
+- The download is now called `EasyKey-Legacy.exe`, and the update inside EasyKey Legacy downloads that file too. Older versions still update as before; the file on your PC keeps its name and your settings stay.
+
 ## 1.6.6 - 2026-12-24
 
 ### New
