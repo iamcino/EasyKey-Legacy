@@ -2,7 +2,7 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
-## 1.6.7 - 2026-12-26
+## 1.6.7 - 2026-12-24
 
 ### Changed
 

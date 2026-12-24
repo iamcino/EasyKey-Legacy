@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
-## 1.6.7 - 2026-12-26
+## 1.6.7 - 2026-12-24
 
 ### Cải tiến
 
