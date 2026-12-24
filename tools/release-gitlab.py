@@ -205,10 +205,14 @@ def copy_tree_children(source, dest):
             shutil.copy2(child, target)
 
 
+# the name people download; EasyKey.exe is the same file, for the updaters up to 1.6.6
+LEGACY_EXE = "EasyKey-Legacy.exe"
+
+
 def make_zip(exe_path, zip_path):
-    # Compress-Archive in the ps1 stored EasyKey.exe at the zip root, deflated.
+    # Compress-Archive in the ps1 stored the exe at the zip root, deflated.
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        zf.write(exe_path, "EasyKey.exe")
+        zf.write(exe_path, LEGACY_EXE)
 
 
 def main(argv=None):
@@ -290,7 +294,7 @@ def main(argv=None):
 
             step("Checking the files")
             zip_name = f"EasyKey{version}-Windows.zip"
-            required = ["EasyKey.exe", "EasyKey.exe.sha256", zip_name, zip_name + ".sha256", "SHA256SUMS.txt", "EasyKey-codesign.cer", "version.json"]
+            required = [LEGACY_EXE, LEGACY_EXE + ".sha256", "EasyKey.exe", "EasyKey.exe.sha256", zip_name, zip_name + ".sha256", "SHA256SUMS.txt", "EasyKey-codesign.cer", "version.json"]
             for req in required:
                 if not (out / req).is_file():
                     raise RuntimeError(f"Missing required release asset: {req}")
@@ -303,6 +307,8 @@ def main(argv=None):
             ])
             if verify.returncode != 0:
                 raise RuntimeError(f"verify.py failed with exit code {verify.returncode}")
+            if sha256_file(out / LEGACY_EXE) != sha256_file(out / "EasyKey.exe"):
+                raise RuntimeError(f"{LEGACY_EXE} and EasyKey.exe are not the same file")
             verified_exe = False
             for line in (out / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
                 if not line.strip():
@@ -382,6 +388,7 @@ def main(argv=None):
             step("Packaging")
             out.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(built, out / "EasyKey.exe")
+            shutil.copyfile(built, out / LEGACY_EXE)
             if not unsigned_exe:
                 shutil.copyfile(work / "signature.json", out / "signature.json")
             shutil.copyfile(work / "docs" / "signing" / "EasyKey-codesign.cer", out / "EasyKey-codesign.cer")
@@ -391,8 +398,9 @@ def main(argv=None):
             hash_exe = sha256_file(out / "EasyKey.exe").lower()
             hash_zip = sha256_file(out / zip_name).lower()
             (out / "EasyKey.exe.sha256").write_bytes(f"{hash_exe}  EasyKey.exe\n".encode("utf-8"))
+            (out / (LEGACY_EXE + ".sha256")).write_bytes(f"{hash_exe}  {LEGACY_EXE}\n".encode("utf-8"))
             (out / (zip_name + ".sha256")).write_bytes(f"{hash_zip}  {zip_name}\n".encode("utf-8"))
-            (out / "SHA256SUMS.txt").write_bytes(f"{hash_exe}  EasyKey.exe\n{hash_zip}  {zip_name}\n".encode("utf-8"))
+            (out / "SHA256SUMS.txt").write_bytes(f"{hash_exe}  {LEGACY_EXE}\n{hash_exe}  EasyKey.exe\n{hash_zip}  {zip_name}\n".encode("utf-8"))
             print(f"EasyKey.exe sha256 {hash_exe}")
 
         blob = f"{args['gitlab']}/{args['project']}/-/blob/master"
@@ -444,7 +452,7 @@ def main(argv=None):
         }, ensure_ascii=False).encode("utf-8")
         request_json("POST", f"{api}/releases", headers, data=body, content_type="application/json; charset=utf-8")
         print(f"Done: {args['gitlab']}/{args['project']}/-/releases/{version}")
-        print(f"Latest download: {args['gitlab']}/{args['project']}/-/releases/permalink/latest/downloads/EasyKey.exe")
+        print(f"Latest download: {args['gitlab']}/{args['project']}/-/releases/permalink/latest/downloads/{LEGACY_EXE}")
         return 0
     except Exception as exc:
         print(str(exc), file=sys.stderr)

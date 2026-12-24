@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `version.json`: versionName 1.6.6, versionCode 68. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.7, versionCode 69. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 Tài liệu này nói EasyKey chạy thế nào và mã nằm ở đâu. Cách dùng ở [README](../README.md), cách build ở [BUILD](BUILD.md), cách đóng góp ở [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -199,7 +199,7 @@ Giao diện tự vẽ. Chữ hai ngôn ngữ chọn bằng `TR("tiếng Việt",
 `Updater.cpp` chạy ở luồng riêng.
 
 1. Đọc `version.json`, trường `latestWinVersion.versionName`, rồi so với bản đang chạy. Thử `raw.githubusercontent.com/iamcino/EasyKey-Legacy/master/version.json` trước, không được thì `gitlab.com/cino-group/easykey-legacy/-/raw/master/version.json`. Kiểm tra lúc khởi động và mỗi 6 giờ nếu **Tự kiểm tra bản mới** đang bật (`UPDATE_CHECK_INTERVAL`).
-2. Người dùng bấm **Cập nhật** thì tải `EasyKey.exe` và `EasyKey.exe.sha256` từ host đã trả lời lần kiểm tra. File mã kiểm tra có dạng `<64 ký tự hex>  EasyKey.exe`. Từ chối nếu SHA-256 không khớp hoặc file không bắt đầu bằng `MZ`.
+2. Người dùng bấm **Cập nhật** thì tải `EasyKey-Legacy.exe.sha256` và `EasyKey-Legacy.exe` từ host đã trả lời lần kiểm tra, không có thì thử tên `EasyKey.exe` (`RELEASE_EXE_NAMES`). Mỗi bản phát hành đăng cùng một file dưới cả hai tên, vì các bản đến 1.6.6 chỉ biết `EasyKey.exe`: không được bỏ file đó. File mã kiểm tra có dạng `<64 ký tự hex>  <tên file>`. Từ chối nếu SHA-256 không khớp hoặc file không bắt đầu bằng `MZ`.
 3. Ghi `EasyKey.new.<ngẫu nhiên>.exe` bằng `CREATE_NEW` và giữ handle khoá ghi và xoá. `UpdateSignature.cpp` kiểm tra chữ ký trên chính handle đó: một chữ ký SHA-256, chứng chỉ trùng từng byte với `docs/signing/EasyKey-codesign.cer` đã nhúng, chain dựng trong bộ nhớ chỉ tin chứng chỉ đó, và bắt buộc có timestamp RFC 3161 mà Windows tin. Sai thì xoá file. SHA-256 chỉ bắt file tải hỏng. Chữ ký chặn file bị tráo.
 4. Đổi tên file đang chạy thành `EasyKey.old.exe`, rồi đặt cho file mới đúng tên file đang chạy, bằng handle đã kiểm tra. Lỗi thì trả lại tên cũ.
 5. Gỡ hook, chạy bản mới với `--updated`, rồi thoát. Bản mới chờ tiến trình cũ thoát. Sau khi engine và khay đã chạy, một luồng nền xoá `EasyKey.old.exe`, thử tối đa 120 lần, mỗi lần cách 500 ms. Còn khoá thì để lần khởi động sau.

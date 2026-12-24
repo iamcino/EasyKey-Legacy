@@ -21,9 +21,11 @@ the MIT license, see LICENSES/MIT.txt.
  *   - autostart     Run value "EasyKey"          -> Run value "EasyKey Legacy"
  *   - shortcut      Desktop\EasyKey.lnk          -> Desktop\EasyKey Legacy.lnk
  *   - program file  EasyKey.exe                  -> EasyKey Legacy.exe
- * The file on the release page keeps the name EasyKey.exe: the updater of
- * every older release downloads a file of that name and swaps it in under
- * the name it already runs as. So the program renames its own file, in the
+ * From 1.6.7 the release page offers the program as EasyKey-Legacy.exe, and
+ * the updater downloads that. The same file also stays there as EasyKey.exe:
+ * the updater of every release up to 1.6.6 knows no other name. An update is
+ * swapped in under the name the program already runs as, so a program file
+ * still named EasyKey.exe renames itself, in the
  * same folder, on its first start (EasyKeyHelper::takeLegacyFileName).
  *
  * An old name is only cleaned up while it is still Legacy's own. Once the
@@ -36,6 +38,9 @@ the MIT license, see LICENSES/MIT.txt.
 #define OLD_RUN_VALUE L"EasyKey"
 #define LEGACY_EXE_NAME L"EasyKey Legacy.exe"
 #define OLD_EXE_NAME L"EasyKey.exe"
+//the names a release offers the program under, in the order the updater tries them;
+//the checksum file is the name + ".sha256"
+static const wchar_t* const RELEASE_EXE_NAMES[] = { L"EasyKey-Legacy.exe", OLD_EXE_NAME };
 #define LEGACY_SHORTCUT_NAME L"EasyKey Legacy.lnk"
 #define OLD_SHORTCUT_NAME L"EasyKey.lnk"
 //written last by the new EasyKey's per-machine installer, once its text

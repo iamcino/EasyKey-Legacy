@@ -33,8 +33,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"File chương trình nay tên là EasyKey Legacy.exe, nhường tên EasyKey cho bộ gõ mới. Mục chạy cùng Windows và lối tắt trên màn hình nền tự đổi theo, cài đặt giữ nguyên."
-#define WHATS_NEW_EN L"The program file is now called EasyKey Legacy.exe, which leaves the name EasyKey to the new typing program. The startup entry and the desktop shortcut follow by themselves, and your settings stay."
+#define WHATS_NEW_VI L"File tải về và bản cập nhật nay tên là EasyKey-Legacy.exe. File đang dùng trên máy bạn giữ nguyên tên và cài đặt."
+#define WHATS_NEW_EN L"The download and the updates are now called EasyKey-Legacy.exe. The file on your PC keeps its name, and your settings stay."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)

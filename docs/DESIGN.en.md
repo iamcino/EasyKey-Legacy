@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `version.json`: versionName 1.6.6, versionCode 68. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.7, versionCode 69. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 This document says how EasyKey runs and where the code lives. How to use it is in the [README](../README.en.md). How to build it is in [BUILD](BUILD.en.md). How to contribute is in [CONTRIBUTING](../CONTRIBUTING.md#english).
 
@@ -198,7 +198,7 @@ The interface is owner-drawn. The two languages are chosen with `TR("tiếng Vi�
 `Updater.cpp` runs on its own thread.
 
 1. Read `version.json`, field `latestWinVersion.versionName`, and compare it with the running build. Try `raw.githubusercontent.com/iamcino/EasyKey-Legacy/master/version.json` first, then `gitlab.com/cino-group/easykey-legacy/-/raw/master/version.json`. The check runs at startup and every 6 hours while **Check for updates automatically** is on (`UPDATE_CHECK_INTERVAL`).
-2. **Update** downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the host that answered the check. The checksum file is `<64 hex digits>  EasyKey.exe`. The download is rejected if the SHA-256 does not match or the file does not start with `MZ`.
+2. **Update** downloads `EasyKey-Legacy.exe.sha256` and `EasyKey-Legacy.exe` from the host that answered the check, and tries the name `EasyKey.exe` when they are not there (`RELEASE_EXE_NAMES`). Every release publishes the same file under both names, because versions up to 1.6.6 only know `EasyKey.exe`: never drop that file. The checksum file is `<64 hex digits>  <file name>`. The download is rejected if the SHA-256 does not match or the file does not start with `MZ`.
 3. Write `EasyKey.new.<random>.exe` with `CREATE_NEW` and keep the handle, which denies other writers and deleters. `UpdateSignature.cpp` checks the signature on that handle: one SHA-256 signature, a certificate byte-for-byte equal to the embedded `docs/signing/EasyKey-codesign.cer`, a chain built in memory that trusts only that certificate, and a required RFC 3161 timestamp that Windows trusts. A failure deletes the file. The SHA-256 only catches a broken download. The signature is what rejects a swapped exe.
 4. Rename the running file to `EasyKey.old.exe`, then give the new file the name the running one had, through the handle that was checked. On failure, the old name is put back.
 5. Remove the hooks, start the new exe with `--updated`, and exit. The new process waits until the old one has left. After the engine and the tray are up, a background thread deletes `EasyKey.old.exe`, up to 120 attempts, 500 ms apart. A file that is still locked is tried again on the next start.

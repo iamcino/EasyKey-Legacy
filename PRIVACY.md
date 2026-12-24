@@ -42,7 +42,7 @@ Từ 1.6.6, file chương trình tên `EasyKey.exe` được đổi thành `Easy
 EasyKey chỉ tự mở kết nối trong hai trường hợp sau.
 
 - **Kiểm tra bản mới.** **Tự kiểm tra bản mới** bật mặc định (Nâng cao › Hệ thống). EasyKey kiểm tra lúc mở và mỗi 6 giờ. Lần kiểm tra chỉ đọc `version.json` bằng GET, không kèm nội dung gửi lên: trước là bản đính kèm bản phát hành mới nhất ở `github.com`, không được thì ở `gitlab.com`; khi bản phát hành không có tệp đó, EasyKey đọc bản trên nhánh master của kho mã. Kho mã là `iamcino/EasyKey-Legacy` trên GitHub và `cino-group/easykey-legacy` trên GitLab. Công tắc của lời mời chuyển sang EasyKey mới nằm trong chính tệp này, nên không có kết nối nào thêm.
-- **Cập nhật.** Chỉ khi bạn bấm **Cập nhật**. EasyKey tải `EasyKey.exe` và `EasyKey.exe.sha256` từ trang phát hành của máy chủ đã trả lời lần kiểm tra, GitHub hoặc GitLab.
+- **Cập nhật.** Chỉ khi bạn bấm **Cập nhật**. EasyKey tải `EasyKey-Legacy.exe` và `EasyKey-Legacy.exe.sha256` từ trang phát hành của máy chủ đã trả lời lần kiểm tra, GitHub hoặc GitLab.
 
 Liên kết trong cửa sổ **Giới thiệu EasyKey Legacy**, nút **Chuyển sang EasyKey mới**, nút **Windows gạch đỏ chữ Việt?** và nút **Mở trang tải về** (khi cập nhật không xong) chỉ mở trình duyệt khi bạn bấm.
 
@@ -92,7 +92,7 @@ From 1.6.6, a program file named `EasyKey.exe` is renamed to `EasyKey Legacy.exe
 EasyKey opens a connection on its own in only two cases.
 
 - **Update check.** **Check for updates automatically** is on by default (Advanced › System). EasyKey checks at startup and every 6 hours. The check only reads `version.json` with a GET and no request body: first the copy attached to the latest release on `github.com`, then `gitlab.com` if GitHub does not answer; when a release carries no such file, EasyKey reads the copy on the repository's master branch. The repositories are `iamcino/EasyKey-Legacy` on GitHub and `cino-group/easykey-legacy` on GitLab. The switch of the offer to move to the new EasyKey is in this same file, so it adds no connection.
-- **Update.** Only after you choose **Update**. EasyKey downloads `EasyKey.exe` and `EasyKey.exe.sha256` from the release page of the host that answered the check, GitHub or GitLab.
+- **Update.** Only after you choose **Update**. EasyKey downloads `EasyKey-Legacy.exe` and `EasyKey-Legacy.exe.sha256` from the release page of the host that answered the check, GitHub or GitLab.
 
 Links in the **About EasyKey Legacy** window, the button **Move to the new EasyKey**, the button **Red underlines under Vietnamese?**, and the button **Open download page** (when an update does not finish) open your browser only when you click them.
 

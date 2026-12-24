@@ -37,6 +37,10 @@ int main() {
 	check(legacyExePath(L"EasyKey.exe").empty(), "no folder: nothing to do");
 	check(legacyExePath(L"").empty(), "unknown exe path: nothing to do");
 
+	check(std::wstring(RELEASE_EXE_NAMES[0]) == L"EasyKey-Legacy.exe", "the updater asks for the Legacy name first");
+	check(std::wstring(RELEASE_EXE_NAMES[1]) == L"EasyKey.exe", "then for the name older releases have");
+	check(legacyExePath(L"D:\\EasyKey-Legacy.exe").empty(), "a downloaded EasyKey-Legacy.exe keeps its name");
+
 	check(settingsMove(true, true, false) == SETTINGS_KEEP, "Legacy key exists: keep");
 	check(settingsMove(true, false, true) == SETTINGS_KEEP, "Legacy key exists, successor: keep");
 	check(settingsMove(false, true, false) == SETTINGS_MOVE_OLD, "old key only: move");

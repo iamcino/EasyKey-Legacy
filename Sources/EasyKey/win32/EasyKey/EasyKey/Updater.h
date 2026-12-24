@@ -13,7 +13,7 @@ the MIT license, see LICENSES/MIT.txt.
 #include "stdafx.h"
 
 /*
- * Updates the exe in place, whatever its name (the release file is EasyKey.exe), from the GitHub or GitLab release (whichever answers). The new exe is downloaded
+ * Updates the exe in place, whatever its name (the release file is EasyKey-Legacy.exe, see LegacyIdentity.h), from the GitHub or GitLab release (whichever answers). The new exe is downloaded
  * over HTTPS, checked against the SHA-256 published next to it and against the
  * pinned EasyKey Authenticode certificate (UpdateSignature.h). The running
  * exe is renamed to EasyKey.old.exe, the new one takes its name and starts, and

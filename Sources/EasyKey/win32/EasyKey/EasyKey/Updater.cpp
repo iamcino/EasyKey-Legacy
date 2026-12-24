@@ -22,6 +22,7 @@ the MIT license, see LICENSES/MIT.txt.
 #include "UpdateCleanup.h"
 #include "UpdateSignature.h"
 #include "../../../app-core/VersionInfo.h"
+#include "../../../app-core/LegacyIdentity.h"
 #include "../../../app-core/CmdLineToken.h"
 #include "../../../app-core/MoveOffer.h"
 #include "AppDelegate.h"
@@ -362,16 +363,20 @@ static void download(Job* job) {
 	for (LONG attempt = 0; attempt < hostCount && !fetched; attempt++) {
 		LONG index = (first + attempt) % hostCount;
 		wstring base = hosts[index].downloadPrefix + wideVersion + hosts[index].downloadMiddle;
-		if (httpGet(base + L"EasyKey.exe", job->exe) && httpGet(base + L"EasyKey.exe.sha256", checksum)) {
-			InterlockedExchange(&workingHost, index);
-			fetched = true;
+		//the small checksum file first: a name the release does not have costs one short request
+		for (const wchar_t* name : RELEASE_EXE_NAMES) {
+			if (httpGet(base + name + L".sha256", checksum) && httpGet(base + name, job->exe)) {
+				InterlockedExchange(&workingHost, index);
+				fetched = true;
+				break;
+			}
 		}
 	}
 	if (!fetched) {
 		job->result = DOWNLOAD_FAILED;
 		return;
 	}
-	//the checksum file is "<64 hex digits>  EasyKey.exe"
+	//the checksum file is "<64 hex digits>  <file name>"
 	string expected = checksum.substr(0, min(checksum.size(), (size_t)64));
 	for (char& c : expected)
 		c = (char)tolower(c);
