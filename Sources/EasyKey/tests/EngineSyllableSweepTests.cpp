@@ -181,6 +181,22 @@ void testSyllableSweep() {
                             typings.push_back(head + kToneKeys[tone] + keys.substr(head.size()));
                         }
                     }
+                    //Backspace over the end of the word, then the same end again with its
+                    //tone key: from the vowel with the tone, and the last letter alone
+                    if (tone >= 0 && &s == &settings[0]) {
+                        const size_t back = nucleus.size() - toneAt + coda.size();
+                        const string whole = keys + kToneKeys[tone];
+                        vector<string> again = { whole + string(back, '<') + telexKeys(nucleus.substr(toneAt) + coda) + kToneKeys[tone] };
+                        if (back > 1)
+                            again.push_back(whole + '<' + telexKeys(wstring(1, word.back())));
+                        for (const string& k : again) {
+                            sweepTotal++;
+                            wstring actual = typeKeysWith(k + " ", cfg);
+                            if (actual != expected + L" " && ++sweepFailures <= 30)
+                                printf("FAIL [syllable sweep, Backspace] \"%s \": expected \"%s \", got \"%s\"\n", k.c_str(),
+                                       toUtf8(expected).c_str(), toUtf8(actual).c_str());
+                        }
+                    }
                     for (const string& k : typings) {
                         //with free tone placement off, a mid-word tone key over a
                         //known English word that is more common than the Vietnamese

@@ -66,10 +66,10 @@ void testLiteralK() {
     expectIso("LiteralK", "peek ", L"peek ");
     expectIso("LiteralK", "week ", L"week ");
     //editing across the boundary
-    expectIso("LiteralK", "DDawks< ", L"DDawk "); //a-breve final: syllable gate restores raw (Cino 22:33-22:36)
+    expectIso("LiteralK", "DDawks< ", L"DDaws "); //a-breve final: syllable gate restores raw (Cino 22:33-22:36)
     expectIso("LiteralK", "DDawks < ", L"Đắk ");
     expectIso("LiteralK", "DDawks <k ", L"DDawksk ");
-    expectIso("LiteralK", "DDawks <<s ", L"DDawk ");
+    expectIso("LiteralK", "DDawks <<s ", L"DDaws ");
     expectIso("LiteralK", "DDawksz ", L"Đăk ");
     expectIso("LiteralK", "Rooksz ", L"Rooksz ");
     expectIso("LiteralK", "Buksz ", L"Buk ");
@@ -207,7 +207,7 @@ void testLiteralK() {
         { "DDawks~", L"DDawks", 1, 0, "C120" },
         { "DDawks < ", L"Đắk ", 1, 0, "C121" },
         { "DDawks <k ", L"DDawksk ", 1, 0, "C122" },
-        { "DDawks <<s ", L"DDawk ", 1, 0, "C123" },
+        { "DDawks <<s ", L"DDaws ", 1, 0, "C123" },
         { "DDawks Lawks <<k ", L"Đắk Lắk ", 1, 0, "C124" },
         { "rookw ", L"rookw ", 1, 0, "C125" },
         { "busk ", L"búk ", 1, 0, "C126" },
@@ -1048,3 +1048,66 @@ void testCapsLock() {
 
 
 void runBugC2Tests() { testBugC2(); }
+
+//Backspace inside a word takes the keys of the letter it deletes, not just the
+//last key: the deleted letters came back when the word was restored as typed
+void testBackspaceKeys() {
+    vKeyConfig saved = testCfg();
+    for (int mode = 0; mode < 5; mode++) {
+        vKeyConfig cfg = saved;
+        cfg.inputType = mode == 4 ? 1 : 0;
+        cfg.freeMark = mode == 1;
+        cfg.checkSpelling = cfg.restoreIfWrongSpelling = mode != 2;
+        cfg.mixedEnglish = mode == 3;
+        //what is left has no mark: the word goes on as if only that had been typed
+        struct Again { const char* keys; const char* fresh; };
+        const Again telex[] = {
+            { "row<order ", "rorder " }, { "rer<eset ", "reset " }, { "mast<<hieengf ", "mhieengf " },
+            { "puyeenf<<<roanh ", "puroanh " }, { "hieems<<oacs ", "hioacs " }, { "tuaays<<aux ", "tuaux " },
+            { "phase<<<aanf ", "phaanf " }, { "tesst<<<ees ", "tees " }, { "ROW<ORDER ", "RORDER " },
+        };
+        const Again vni[] = {
+            { "cuye6n3<<up1 ", "cuyup1 " }, { "vo75<ya4 ", "vya4 " }, { "na6n2<<giai2 ", "ngiai2 " },
+        };
+        const Again* rows = mode == 4 ? vni : telex;
+        const int count = mode == 4 ? 3 : 9;
+        for (int n = 0; n < count; n++) {
+            if (mode == 1 && n == 6)
+                continue; //with free marks "phase" is "pháe", one letter shorter
+            total++;
+            const wstring fresh = typeKeysWith(rows[n].fresh, cfg);
+            const wstring actual = typeKeysWith(rows[n].keys, cfg);
+            if (actual != fresh) {
+                failures++;
+                printf("FAIL [Backspace keys, mode %d] \"%s\": expected \"%s\", got \"%s\"\n", mode, rows[n].keys,
+                       toUtf8(fresh).c_str(), toUtf8(actual).c_str());
+            }
+        }
+    }
+    vKeyConfig& cfg = testCfg();
+    cfg.inputType = 0;
+    cfg.mixedEnglish = cfg.freeMark = cfg.useModernOrthography = 0;
+    cfg.checkSpelling = cfg.restoreIfWrongSpelling = 1;
+    //the tone stays while the end of the word is typed again, with its tone key or without
+    expectTyping("Backspace tone", "toanf<<anf ", L"to\u00e0n ");
+    expectTyping("Backspace tone", "toanf<<an ", L"to\u00e0n ");
+    expectTyping("Backspace tone", "thuys<ys ", L"th\u00fay ");
+    expectTyping("Backspace tone", "huynhf<<<ynhf ", L"hu\u1ef3nh ");
+    expectTyping("Backspace tone", "chams<m ", L"ch\u00e1m "); //not "chasm"
+    expectTyping("Backspace tone", "data<ta ", L"data ");
+    //one key only: the next one undoes the tone as always
+    expectTyping("Backspace tone", "toanf<<anff", L"toanf");
+    expectTyping("Backspace tone", "resets ", L"resets ");
+    //đ typed at the end
+    expectTyping("d at the end", "diudf ", L"\u0111\u00ecu ");
+    expectTyping("d at the end", "doaids ", L"\u0111o\u00e1i ");
+    expectTyping("d at the end", "dieengds ", L"\u0111i\u1ebfng ");
+    expectTyping("d at the end", "dueenhdf ", L"\u0111u\u1ec1nh ");
+    expectTyping("d at the end", "died ", L"died ");
+    //Mixed: an English word whose doubled key undid a mark
+    cfg.mixedEnglish = 1;
+    expectTyping("Mixed undo", "tooi thichs loss ", L"t\u00f4i th\u00edch loss ");
+    expectTyping("Mixed undo", "tooi thichs less ", L"t\u00f4i th\u00edch less ");
+    expectTyping("Mixed undo", "tooi thichs mass ", L"t\u00f4i th\u00edch mass ");
+    testCfg() = saved;
+}

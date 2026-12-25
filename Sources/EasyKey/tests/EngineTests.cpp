@@ -17,6 +17,7 @@ int main(int argc, char** argv) {
     testMacroApostrophe();
     testEnglishRestore();
     testSyllableSweep();
+    testBackspaceKeys();
     testGameMode();
     testPasswordField();
     testVersionInfo();
