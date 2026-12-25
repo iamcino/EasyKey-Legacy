@@ -36,6 +36,33 @@ APP_TESTS = {
     WIN32 + "HttpBody.*": {"windows": {"HttpBodyTests"}, "app": True},
 }
 
+# Small decision files that only these tests contain. Every other file of app-core is in
+# EngineTestSupport.h or not listed yet, and runs everything.
+def only(*names):
+    return {"linux": set(names), "windows": set(names), "app": True}
+
+
+CORE = "Sources/EasyKey/app-core/"
+CORE_TESTS = {
+    CORE + "AutostartPlan.h": only("AutostartPlanTests"),
+    CORE + "CandidateScore.h": only("CandidateScoreTests"),
+    CORE + "EditEnter.h": only("EditEnterTests"),
+    CORE + "EntryVkRead.h": only("EntryVkReadTests"),
+    CORE + "ExcludedApps.h": only("PasswordFocusTests"),
+    CORE + "HeldKeyAdmit.h": only("EntryVkReadTests", "HeldKeyAdmitTests"),
+    CORE + "HeldKeyQueue.*": only("HeldKeyQueueTests", "Residual1TimeoutFlushTests"),
+    CORE + "LegacyIdentity.h": only("LegacyIdentityTests"),
+    CORE + "MacroFilter.h": only("MacroFilterTests"),
+    CORE + "MoveOffer.h": only("MoveOfferTests"),
+    CORE + "OwnWindowInput.h": only("OwnWindowInputTests"),
+    CORE + "PacketDelivery.h": only("PacketDeliveryTests"),
+    CORE + "SettingsGroupState.h": only("SettingsGroupStateTests"),
+    CORE + "TrayMenuModel.*": only("TrayMenuModelTests"),
+    CORE + "UiTextScale.h": only("UiTextScaleTests"),
+    CORE + "UpdateNoticePolicy.h": only("UpdateNoticePolicyTests"),
+    CORE + "VersionToken.h": only("VersionTokenTests"),
+}
+
 # First match wins; "*" also matches "/".
 RULES = [
     (".github/workflows/msbuild.yml", EVERYTHING),
@@ -46,7 +73,8 @@ RULES = [
     *APP_TESTS.items(),
     ("Sources/EasyKey/win32/*", {"app": True}),
     ("Sources/EasyKey/engine/*", {"linux": "all", "windows": "all", "app": True}),
-    ("Sources/EasyKey/app-core/*", {"linux": "all", "windows": "all", "app": True}),
+    *CORE_TESTS.items(),
+    (CORE + "*", {"linux": "all", "windows": "all", "app": True}),
     (TESTS + "UpdateSignatureTests.cpp", SIGNATURE),
     (TESTS + "*", {"linux": "all", "windows": "all"}),
     ("tools/check-bench.py", {"windows": "all"}),
