@@ -696,7 +696,10 @@ void FluentWindow::paintControl(Gdiplus::Graphics& g, const Control& c, const in
 	}
 	case F_ACCENT: {
 		DWORD fill = !c.enabled ? pal.disabled : isHot ? pal.accentHover : pal.accent;
-		fillRound(g, rc, (float)s(8), isPressed ? fade(fill, 85) : fill);
+		if (c.enabled && !isPressed)
+			fillAccent(g, pal, rc, (float)s(8), fill);
+		else
+			fillRound(g, rc, (float)s(8), isPressed ? fade(fill, 85) : fill);
 		drawText(g, c.text, rc, fontSmall, pal.onAccent, 1, 1);
 		break;
 	}
