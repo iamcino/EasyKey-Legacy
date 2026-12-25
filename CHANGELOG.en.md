@@ -2,6 +2,13 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## Unreleased
+
+### Fixed
+
+- A word typed right after an F key keeps its marks. For example, press F2 to rename a file or edit an Excel cell, then type "vieetj": you now get "việt". Before, that first word stayed as typed.
+- The volume and media keys no longer spoil the word you are typing. A word typed right after a key on the number pad gets its marks too.
+
 ## 1.6.7 - 2026-12-24
 
 ### Changed
