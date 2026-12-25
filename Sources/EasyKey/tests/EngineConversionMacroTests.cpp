@@ -306,6 +306,22 @@ void testMacroFileIO() {
         failures++;
         printf("FAIL [macro import repairs a garbled shortcut and keeps the others]\n");
     }
+    //the starters of a new install, which 1.3.6 to 1.6.7 stored with broken letters
+    total++;
+    initMacroMap(nullptr, 0);
+    addStarterMacros();
+    const bool fresh = contentOf("ko") == "không" && contentOf("dc") == "được" && contentOf("vs") == "với" &&
+        contentOf("mn") == "mọi người" && contentOf("ntn") == "như thế nào" && !repairStarterMacros();
+    addMacro("ko", "khÃ´ng");
+    addMacro("mn", "má»\xC2\x8Di ngÆ°á»\xC2\x9Di");
+    addMacro("vs", "versus");
+    deleteMacro("dc");
+    addMacro("xx", "khÃ´ng");
+    if (!fresh || !repairStarterMacros() || contentOf("ko") != "không" || contentOf("mn") != "mọi người" ||
+        contentOf("vs") != "versus" || hasMacro("dc") || contentOf("xx") != "khÃ´ng" || repairStarterMacros()) {
+        failures++;
+        printf("FAIL [starter shortcuts: right on a new install, repaired only where still broken]\n");
+    }
     initMacroMap(nullptr, 0);
     remove(testFile);
 }

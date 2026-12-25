@@ -400,7 +400,7 @@ void EasyKeyFree() {
 	}
 }
 
-void EasyKeyInit() {
+static void loadOptions() {
 	APP_GET_DATA(vLanguage, 1);
 	vLanguage = vLanguage ? 1 : 0; //older versions could save the code table bits here too
 	APP_GET_DATA(vMixedEnglish, 0);
@@ -436,7 +436,6 @@ void EasyKeyInit() {
 	APP_GET_DATA(vAccentAutoDark, 1);
 	APP_GET_DATA(vSurfaceStyle, 0);
 	APP_GET_DATA(vRunWithWindows, 1);
-	EasyKeyHelper::registerRunOnStartup(vRunWithWindows, true);
 	APP_GET_DATA(vUseSmartSwitchKey, 1);
 	APP_GET_DATA(vUpperCaseFirstChar, 0);
 	APP_GET_DATA(vAllowConsonantZFWJ, 0);
@@ -472,6 +471,45 @@ void EasyKeyInit() {
 	}
 
 	APP_GET_DATA(vDebugKeyLog, 0);
+}
+
+//the shortcuts and the modes remembered per app
+static void loadLists() {
+	//init and load macro data; loading converts the contents with the code
+	//table, so the engine must hold the user's settings before the first key
+	syncEngineConfig();
+	DWORD macroDataSize;
+	BYTE* macroData = EasyKeyHelper::getRegBinary(_T("macroData"), macroDataSize);
+	initMacroMap((Byte*)macroData, (int)macroDataSize);
+	bool changed = false;
+	if (EasyKeyHelper::isFirstRun() && !macroData) {
+		//a few common shortcuts to start with, so "ko → không" in Settings works out of the box
+		addStarterMacros();
+		changed = true;
+	} else {
+		changed = repairStarterMacros();
+	}
+	if (changed) {
+		vector<Byte> macros;
+		getMacroSaveData(macros);
+		EasyKeyHelper::setRegBinary(_T("macroData"), macros.data(), (int)macros.size());
+	}
+
+	//init and load smart switch key data
+	DWORD smartSwitchKeySize;
+	BYTE* data = EasyKeyHelper::getRegBinary(_T("smartSwitchKey"), smartSwitchKeySize);
+	initSmartSwitchKey((Byte*)data, (int)smartSwitchKeySize);
+}
+
+//everything the user set up; starts nothing
+void loadSettings() {
+	loadOptions();
+	loadLists();
+}
+
+void EasyKeyInit() {
+	loadOptions();
+	EasyKeyHelper::registerRunOnStartup(vRunWithWindows, true);
 
 	pData = (vKeyHookState*)vKeyInit();
 
@@ -496,26 +534,7 @@ void EasyKeyInit() {
 	if (GetKeyState(VK_NUMLOCK) < 0) _flag |= MASK_NUMLOCK;
 	if (GetKeyState(VK_SCROLL) < 0) _flag |= MASK_SCROLL;
 
-	//init and load macro data; loading converts the contents with the code
-	//table, so the engine must hold the user's settings before the first key
-	syncEngineConfig();
-	DWORD macroDataSize;
-	BYTE* macroData = EasyKeyHelper::getRegBinary(_T("macroData"), macroDataSize);
-	initMacroMap((Byte*)macroData, (int)macroDataSize);
-	if (EasyKeyHelper::isFirstRun() && !macroData) {
-		//a few common shortcuts to start with, so "ko â†’ khÃ´ng" in Settings works out of the box
-		const char* starters[][2] = { { "ko", "khÃ´ng" }, { "dc", "Ä‘Æ°á»£c" }, { "vs", "vá»›i" }, { "mn", "má»i ngÆ°á»i" }, { "ntn", "nhÆ° tháº¿ nÃ o" } };
-		for (auto& starter : starters)
-			addMacro(starter[0], starter[1]);
-		vector<Byte> starterData;
-		getMacroSaveData(starterData);
-		EasyKeyHelper::setRegBinary(_T("macroData"), starterData.data(), (int)starterData.size());
-	}
-
-	//init and load smart switch key data
-	DWORD smartSwitchKeySize;
-	BYTE* data = EasyKeyHelper::getRegBinary(_T("smartSwitchKey"), smartSwitchKeySize);
-	initSmartSwitchKey((Byte*)data, (int)smartSwitchKeySize);
+	loadLists();
 
 	//game mode apps, exe names separated by new lines.
 	//disabledDefaultGames is the same shape: built-in names the user switched off.
@@ -2337,7 +2356,7 @@ static void handleMacro() {
 //Shift, Ctrl, Alt, Win and Caps Lock as they really are now. The hook follows them from their own key
 //events, but it never sees a key up while it is gone (removed by Windows until the watchdog puts it back,
 //an elevated window or the lock screen in front): a Shift left down that way made every rewritten letter
-//upper case, "giÃšP tÃ”i hOÃ€N thIá»†N" in Firefox. The hook runs before the key changes the async state, so
+//upper case, "giÚP tÔi hOÀN thIỆN" in Firefox. The hook runs before the key changes the async state, so
 //this is right for any key but the modifier being pressed.
 static void syncModifierMask() {
 	_flag &= ~(MASK_SHIFT | MASK_CONTROL | MASK_ALT | MASK_WIN | MASK_CAPITAL);
@@ -2650,7 +2669,7 @@ static void commitForegroundWindow(HWND hwnd, bool fromHook) {
 }
 
 //Windows silently removes a low-level hook that once answered too slowly (LowLevelHooksTimeout),
-//after which keys reach the app untouched ("chaats" instead of "cháº¥t") until the hook is back.
+//after which keys reach the app untouched ("chaats" instead of "chất") until the hook is back.
 //Raw keyboard input (onRawKeyboard) finds a lost keyboard hook on the next key; this timer is
 //the fallback: input that keeps arriving without reaching the hooks means they are gone.
 void checkHooks() {
@@ -3144,7 +3163,7 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 					//select the last character so the backspace takes the suggestion with it; with nothing to delete
 					//(e.g. upper case first char) selecting would eat the character before the caret.
 					//Always send the backspaces: pages that track keys themselves (typing tests) ignore the
-					//selection, so typing over it would leave the old letter there ("so6" gave "soÃ´")
+					//selection, so typing over it would leave the old letter there ("so6" gave "soô")
 					//only when the backspaces below are really sent, or the selection would stay behind.
 					//Web pages get plain backspaces: the TikTok LIVE chat deleted the selection and one more letter
 					SendCombineKey(KEY_LEFT_SHIFT, KEY_LEFT, 0, KEYEVENTF_EXTENDEDKEY);

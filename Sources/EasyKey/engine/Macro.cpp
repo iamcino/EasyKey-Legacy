@@ -387,6 +387,27 @@ static string undoDoubleUtf8(const string& text) {
     return text;
 }
 
+static const char* const _starterMacros[][2] = {
+    { "ko", "không" }, { "dc", "được" }, { "vs", "với" }, { "mn", "mọi người" }, { "ntn", "như thế nào" }
+};
+
+void addStarterMacros() {
+    for (const auto& starter : _starterMacros)
+        addMacro(starter[0], starter[1]);
+}
+
+bool repairStarterMacros() {
+    bool repaired = false;
+    for (const auto& starter : _starterMacros) {
+        vector<Uint32> key;
+        convert(starter[0], key);
+        auto it = macroMap.find(key);
+        if (it != macroMap.end() && it->second.macroContent != starter[1] && undoDoubleUtf8(it->second.macroContent) == starter[1])
+            repaired = addMacro(it->second.macroText, starter[1]) || repaired;
+    }
+    return repaired;
+}
+
 //Hands out a shortcut file as UTF-8 bytes: skips a byte order mark and turns UTF-16,
 //which Notepad calls Unicode, into UTF-8
 class MacroFileReader {

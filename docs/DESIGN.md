@@ -192,6 +192,7 @@ Giao diện tự vẽ. Chữ hai ngôn ngữ chọn bằng `TR("tiếng Việt",
 - Lần đầu chạy, nếu có `HKCU\Software\TuyenMai\OpenKey`, EasyKey chép sang.
 - **Chạy cùng Windows**: giá trị `EasyKey Legacy` trong `HKCU\...\CurrentVersion\Run`. Khi bật thêm **Chạy với quyền Admin**, tiến trình khởi động không nâng quyền rồi tự khởi động lại với quyền Admin sau khi xác minh chữ ký; tác vụ đăng nhập nâng quyền của bản cũ bị xoá ở lần chạy nâng quyền đầu tiên, chậm nhất là lần đăng nhập kế tiếp.
 - **Gỡ EasyKey Legacy khỏi Windows** xoá khoá `HKCU\Software\EasyKey Legacy` (gồm bảng gõ tắt), mục chạy cùng Windows và lối tắt trên màn hình nền.
+- **Bản sao cho EasyKey mới**: `SettingsExporter` ghi `%LOCALAPPDATA%\EasyKey Legacy\settings-export.json` lúc mở và khi một cài đặt được lưu, trễ nhiều nhất 30 giây, trên một luồng riêng. Định dạng trung lập nằm ở `app-core/SettingsExport.h`: khoá nào không đúng nghĩa thì bỏ ra. Nội dung không đổi thì không ghi; ghi ra file tạm rồi đổi tên. Khi chạy quyền Admin, file được ghi bằng quyền của người dùng màn hình nền. Gỡ EasyKey Legacy khỏi Windows cũng xoá file này.
 - **Đưa mọi cài đặt về mặc định** không xoá `macroData`.
 - `vSurfaceStyle`: 0 **Solid**, 1 **Glass**. Thẻ Glass có một độ đục cố định 86% (không có công tắc); chữ phụ Glass (`#57575C` sáng, `#CCCCD1` tối) đạt 4,5:1 trên thẻ, kể cả trên rãnh của thanh chọn, với mọi hình nền. Về 0 khi đưa về mặc định.
 

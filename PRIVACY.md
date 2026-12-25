@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](#english)
 
-_Cập nhật lần cuối: 05/12/2026_
+_Cập nhật lần cuối: 25/12/2026_
 
 EasyKey không có tài khoản, không thu thập dữ liệu sử dụng, không phân tích, không báo cáo lỗi tự động và không quảng cáo. Phím được xử lý trên máy bạn. EasyKey không gửi phím cho tác giả.
 
@@ -26,6 +26,7 @@ Phím không được ghi ra file, trừ khi bạn tự bật nhật ký. Nhật
 | Bảng gõ tắt | giá trị `macroData` trong khoá đó |
 | Chế độ gõ và bảng mã nhớ theo ứng dụng (tên file exe, ví dụ `chrome.exe`) | giá trị `smartSwitchKey` trong khoá đó |
 | Danh sách game | giá trị `gameApps` và `disabledDefaultGames` (tên file exe) |
+| Bản sao cài đặt để EasyKey mới có thể mang sang: kiểu gõ, bảng gõ tắt, chế độ nhớ theo ứng dụng. EasyKey Legacy cập nhật file này khi bạn đổi cài đặt | `%LOCALAPPDATA%\EasyKey Legacy\settings-export.json` |
 | Chạy cùng Windows, nếu bật | giá trị `EasyKey Legacy` trong `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. EasyKey không còn dùng tác vụ Task Scheduler: tác vụ `EasyKey` mà bản cũ tạo sẽ bị xoá - Windows chỉ cho tiến trình nâng quyền xoá tác vụ đó, nên việc xoá hoàn tất ở lần chạy nâng quyền đầu tiên, chậm nhất là lần đăng nhập kế tiếp. Khi bật **Chạy với quyền Admin**, EasyKey khởi động không nâng quyền rồi tự khởi động lại với quyền Admin sau khi xác minh chữ ký của chính nó, nên Windows hỏi UAC mỗi phiên |
 | Lối tắt trên màn hình nền, nếu bật | `EasyKey Legacy.lnk` trên Desktop |
 | Câu trả lời khi được hỏi chuyển sang EasyKey mới hay ở lại | giá trị `MoveOfferState` trong khoá cài đặt |
@@ -35,7 +36,7 @@ Lần đầu chạy, nếu chưa có `HKCU\Software\EasyKey Legacy` mà máy đ�
 
 Từ 1.6.6, file chương trình tên `EasyKey.exe` được đổi thành `EasyKey Legacy.exe` ngay trong thư mục của nó, và mục chạy cùng Windows cùng lối tắt trỏ sang tên mới. Từ 1.6.0, mọi tên trên đều chuyển sang `EasyKey Legacy`, để không đụng với bản EasyKey mới. Lần đầu chạy 1.6.0, EasyKey chép khoá `HKCU\Software\EasyKey` cũ sang khoá mới rồi xoá khoá cũ, xoá giá trị Run `EasyKey` cũ nếu nó trỏ đúng vào file đang chạy, và vẫn coi `EasyKey.lnk` cũ là lối tắt của mình. Khi bản EasyKey mới đã được cài, Legacy để yên những tên cũ đó.
 
-**Gỡ EasyKey Legacy khỏi Windows** (Nâng cao › Hệ thống), rồi xác nhận **Gỡ EasyKey Legacy**, xoá khoá `HKCU\Software\EasyKey Legacy`, mục chạy cùng Windows, tác vụ `EasyKey` và lối tắt trên màn hình nền. Nhật ký phím và file chương trình không bị xoá. Khoá OpenKey gốc cũng không bị xoá, nên lần chạy đầu sau khi gỡ có thể chép lại.
+**Gỡ EasyKey Legacy khỏi Windows** (Nâng cao › Hệ thống), rồi xác nhận **Gỡ EasyKey Legacy**, xoá khoá `HKCU\Software\EasyKey Legacy`, mục chạy cùng Windows, tác vụ `EasyKey`, lối tắt trên màn hình nền và file `settings-export.json`. Nhật ký phím và file chương trình không bị xoá. Khoá OpenKey gốc cũng không bị xoá, nên lần chạy đầu sau khi gỡ có thể chép lại.
 
 ## Kết nối
 
@@ -52,7 +53,7 @@ GitHub hoặc GitLab thấy địa chỉ IP của bạn như mọi lần truy c�
 
 ## English
 
-_Last updated: 5 December 2026_
+_Last updated: 25 December 2026_
 
 EasyKey has no account, telemetry, analytics, crash reporting or advertising. Keys are handled on your computer. EasyKey does not send them to its authors.
 
@@ -76,6 +77,7 @@ Keys are not written to a file unless you turn the log on yourself. The log stay
 | Shortcut list | value `macroData` in that key |
 | Typing mode and character encoding remembered per app (the exe file name, such as `chrome.exe`) | value `smartSwitchKey` in that key |
 | Game list | values `gameApps` and `disabledDefaultGames` (exe file names) |
+| A copy of your settings that the new EasyKey can import: input method, shortcut list, modes remembered per app. EasyKey Legacy updates it when you change a setting | `%LOCALAPPDATA%\EasyKey Legacy\settings-export.json` |
 | Start with Windows, if on | value `EasyKey Legacy` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. EasyKey no longer uses a Task Scheduler task: a task an older version created is deleted - Windows lets only an elevated process delete it, so the deletion completes on the first elevated run, at the latest the next logon. With **Run as administrator** on, EasyKey starts unelevated and relaunches itself as administrator after verifying its own signature, so Windows asks for UAC approval each session |
 | Desktop shortcut, if on | `EasyKey Legacy.lnk` on the desktop |
 | Your answer when asked to move to the new EasyKey or stay | value `MoveOfferState` in the settings key |
@@ -85,7 +87,7 @@ On the first run, if `HKCU\Software\EasyKey Legacy` does not exist yet and `HKCU
 
 From 1.6.6, a program file named `EasyKey.exe` is renamed to `EasyKey Legacy.exe` in its own folder, and the startup entry and shortcut point to the new name. From 1.6.0 every name above moves to `EasyKey Legacy`, so it never clashes with the new EasyKey. On the first run of 1.6.0, EasyKey copies the old `HKCU\Software\EasyKey` key into the new one and then deletes the old key, deletes the old `EasyKey` Run value if it starts the running file, and still treats an old `EasyKey.lnk` as its own. Once the new EasyKey is installed, Legacy leaves those old names alone.
 
-**Remove EasyKey Legacy from Windows** (Advanced › System), then confirm **Remove**, deletes the `HKCU\Software\EasyKey Legacy` key, the startup entry, the `EasyKey` task and the desktop shortcut. The key log and the program file stay. The original OpenKey key stays too, so the first run after removal can copy it again.
+**Remove EasyKey Legacy from Windows** (Advanced › System), then confirm **Remove**, deletes the `HKCU\Software\EasyKey Legacy` key, the startup entry, the `EasyKey` task, the desktop shortcut and the file `settings-export.json`. The key log and the program file stay. The original OpenKey key stays too, so the first run after removal can copy it again.
 
 ### Connections
 

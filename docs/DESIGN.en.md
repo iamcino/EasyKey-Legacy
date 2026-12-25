@@ -192,6 +192,7 @@ The interface is owner-drawn. The two languages are chosen with `TR("tiáº¿ng Viá
 - On the first run, if `HKCU\Software\TuyenMai\OpenKey` exists, EasyKey copies it.
 - **Start with Windows**: the `EasyKey Legacy` value under `HKCU\...\CurrentVersion\Run`. With **Run as administrator** also on, the process starts unelevated and relaunches as administrator after verifying its own signature; an elevated logon task left by an older version is deleted on the first elevated run, at the latest the next logon.
 - **Remove EasyKey Legacy from Windows** deletes the `HKCU\Software\EasyKey Legacy` key (the shortcut list included), the startup entry, and the desktop shortcut.
+- **A copy for the new EasyKey**: `SettingsExporter` writes `%LOCALAPPDATA%\EasyKey Legacy\settings-export.json` at start and when a setting is saved, at most 30 seconds later, on its own thread. The neutral format is in `app-core/SettingsExport.h`: a setting whose meaning does not fit is left out. Nothing is written when nothing changed; the file goes to a temporary name first and is then renamed. Running as administrator, the file is written with the rights of the desktop user. Removing EasyKey Legacy from Windows deletes it too.
 - **Reset all settings** does not delete `macroData`.
 
 ## 10. Updates

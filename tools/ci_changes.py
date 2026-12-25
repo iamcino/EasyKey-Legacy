@@ -57,6 +57,7 @@ CORE_TESTS = {
     CORE + "OwnWindowInput.h": only("OwnWindowInputTests"),
     CORE + "PacketDelivery.h": only("PacketDeliveryTests"),
     CORE + "SettingsGroupState.h": only("SettingsGroupStateTests"),
+    CORE + "SettingsExport.h": only("SettingsExportTests"),
     CORE + "TrayMenuModel.*": only("TrayMenuModelTests"),
     CORE + "UiTextScale.h": only("UiTextScaleTests"),
     CORE + "UpdateNoticePolicy.h": only("UpdateNoticePolicyTests"),

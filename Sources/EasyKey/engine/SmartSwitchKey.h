@@ -25,6 +25,11 @@ void initSmartSwitchKey(const Byte* pData, const int& size);
 void getSmartSwitchKeySaveData(vector<Byte>& outData);
 
 /**
+ * every remembered app with its stored packed profile
+ */
+void getAllAppProfiles(vector<pair<string, Int8>>& apps);
+
+/**
  * find and get language input method, if don't has set @currentInputMethod value for this app
  * return:
  * -1: don't have this bundleId

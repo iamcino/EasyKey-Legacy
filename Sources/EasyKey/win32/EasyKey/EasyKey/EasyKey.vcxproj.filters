@@ -54,6 +54,9 @@
     <ClInclude Include="..\..\..\app-core\UpdateNoticePolicy.h">
       <Filter>app-core</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\app-core\SettingsExport.h">
+      <Filter>app-core</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\app-core\MoveOffer.h">
       <Filter>app-core</Filter>
     </ClInclude>
@@ -152,6 +155,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Updater.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SettingsExporter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="HttpBody.h">
@@ -316,6 +322,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Updater.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="SettingsExporter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="HttpBody.cpp">

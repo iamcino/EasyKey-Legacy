@@ -15,6 +15,7 @@ released under the GNU General Public License version 3.
 See LICENSE and NOTICE.
 -----------------------------------------------------------*/
 #include "EasyKeyHelper.h"
+#include "SettingsExporter.h"
 #include "../../../app-core/AutostartPlan.h"
 #include "../../../app-core/LegacyIdentity.h"
 #include <dwmapi.h>
@@ -90,6 +91,7 @@ void EasyKeyHelper::setRegInt(LPCTSTR key, const int & val) {
 	openRegKey();
 	RegSetValueEx(hKey, key, 0, REG_DWORD, (LPBYTE)&val, sizeof(val));
 	RegCloseKey(hKey);
+	SettingsExporter::markChanged();
 }
 
 int EasyKeyHelper::getRegInt(LPCTSTR key, const int & defaultValue) {
@@ -107,6 +109,7 @@ void EasyKeyHelper::setRegBinary(LPCTSTR key, const BYTE * pData, const int & si
 	openRegKey();
 	RegSetValueEx(hKey, key, 0, REG_BINARY, pData, size);
 	RegCloseKey(hKey);
+	SettingsExporter::markChanged();
 }
 
 BYTE * EasyKeyHelper::getRegBinary(LPCTSTR key, DWORD& outSize) {
@@ -697,6 +700,7 @@ void EasyKeyHelper::removeFromSystem() {
 		}
 	}
 	RegDeleteTree(HKEY_CURRENT_USER, sk);
+	SettingsExporter::remove();
 }
 
 bool EasyKeyHelper::isFirstRun() {
