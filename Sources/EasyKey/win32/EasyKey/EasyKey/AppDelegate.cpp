@@ -33,8 +33,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"File tải về và bản cập nhật nay tên là EasyKey-Legacy.exe. File đang dùng trên máy bạn giữ nguyên tên và cài đặt."
-#define WHATS_NEW_EN L"The download and the updates are now called EasyKey-Legacy.exe. The file on your PC keeps its name, and your settings stay."
+#define WHATS_NEW_VI L"Sửa lỗi từ đầu tiên không lên dấu khi gõ ngay sau một phím F, ví dụ bấm F2 để đổi tên file hoặc sửa ô trong Excel."
+#define WHATS_NEW_EN L"Fixed: the first word typed right after an F key, such as F2 to rename a file or edit an Excel cell, had no marks."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)

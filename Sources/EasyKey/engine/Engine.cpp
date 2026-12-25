@@ -44,6 +44,16 @@ static vector<Uint8> _breakCode = {
 #if _WIN32
 	, VK_INSERT, VK_HOME, VK_END, VK_DELETE, VK_PRIOR, VK_NEXT, VK_SNAPSHOT, VK_PRINT, VK_SELECT, VK_HELP,
 	VK_EXECUTE, VK_NUMLOCK, VK_SCROLL
+	//keys that act on the app and type nothing. Left out, each one counted as a
+	//letter of the next word, which then stayed as typed: F2 to rename a file or
+	//edit a cell, then "vieetj"
+	, VK_F1, VK_F2, VK_F3, VK_F4, VK_F5, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10, VK_F11, VK_F12,
+	VK_F13, VK_F14, VK_F15, VK_F16, VK_F17, VK_F18, VK_F19, VK_F20, VK_F21, VK_F22, VK_F23, VK_F24,
+	VK_APPS, VK_PAUSE, VK_CLEAR, VK_SLEEP,
+	VK_BROWSER_BACK, VK_BROWSER_FORWARD, VK_BROWSER_REFRESH, VK_BROWSER_STOP, VK_BROWSER_SEARCH,
+	VK_BROWSER_FAVORITES, VK_BROWSER_HOME, VK_LAUNCH_MAIL, VK_LAUNCH_MEDIA_SELECT, VK_LAUNCH_APP1, VK_LAUNCH_APP2
+	//the signs of the number pad close a word like the ones beside the letters
+	, VK_MULTIPLY, VK_ADD, VK_SEPARATOR, VK_SUBTRACT, VK_DECIMAL, VK_DIVIDE
 #endif
 };
 
@@ -2098,6 +2108,16 @@ void vKeyHandleEvent(const vKeyEvent& event,
         return;
     }
 #endif
+#if _WIN32
+    //volume and play keys touch neither the text nor the caret: the word goes on
+    if (event == Keyboard && data >= VK_VOLUME_MUTE && data <= VK_MEDIA_PLAY_PAUSE) {
+        hCode = vDoNothing; hBPC = 0; hNCC = 0; hExt = 0;
+        return;
+    }
+    const bool numpadDigit = data >= VK_NUMPAD0 && data <= VK_NUMPAD9;
+#else
+    const bool numpadDigit = false;
+#endif
     bool wordBreak = isWordBreak(event, state, data);
     bool numBreak = IS_NUMBER_KEY(data) && capsStatus == 1;
     if (vKeyActiveConfig().mixedEnglish && _index > 0) {
@@ -2107,7 +2127,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
         }
     }
     if (numBreak
-        || otherControlKey || wordBreak || (_index == 0 && IS_NUMBER_KEY(data))) {
+        || otherControlKey || wordBreak || (_index == 0 && (IS_NUMBER_KEY(data) || numpadDigit))) {
         hCode = vDoNothing;
         hBPC = 0;
         hNCC = 0;

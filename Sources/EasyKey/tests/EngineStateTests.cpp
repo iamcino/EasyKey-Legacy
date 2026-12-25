@@ -518,6 +518,55 @@ static void runT0BufferStateCells() {
     vKeySetConfig(testCfg());
 }
 
+//keys that type nothing, pressed right before a word: each used to count as a
+//letter of it, so F2 (rename, edit a cell) or F8 in a page left "vieetj" raw
+static void expectAfterKey(const char* name, const char* before, Uint16 vk, const char* after, const wstring& expected) {
+    total++;
+    vKeyConfig cfg = testCfg();
+    isolateRow(cfg);
+    wstring text = driveKeys(before, cfg);
+    vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, vk, cfg, 0, false);
+    int code = pData->code;
+    //apply the rest to the text so far: backspaces may reach into it
+    for (const char* c = after; *c; c++) {
+        Uint16 keyCode = charToKeyCode(*c);
+        vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, keyCode, cfg, 0, false);
+        if (pData->code == vDoNothing) {
+            text += keyCodeToChar(keyCode);
+            continue;
+        }
+        for (int i = 0; i < pData->backspaceCount && !text.empty(); i++)
+            text.pop_back();
+        for (int i = pData->newCharCount - 1; i >= 0; i--)
+            sendKeyCode(text, pData->charData[i]);
+        if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession)
+            sendKeyCode(text, keyCode);
+    }
+    if (code != vDoNothing || text != expected) {
+        failures++;
+        printf("FAIL [%s, key %02X]: expected \"%s\", got \"%s\" (code %d)\n", name, vk,
+               toUtf8(expected).c_str(), toUtf8(text).c_str(), code);
+    }
+}
+
+static void runSilentKeyCells() {
+    for (Uint16 vk = VK_F1; vk <= VK_F24; vk++) {
+        expectAfterKey("F key before a word", "", vk, "vieetj ", L"vi\u1ec7t ");
+        expectAfterKey("F key after a word and a space", "xin ", vk, "vieetj ", L"xin vi\u1ec7t ");
+        expectAfterKey("F key right after a word", "chaof", vk, "vieetj ", L"ch\u00e0ovi\u1ec7t ");
+    }
+    for (Uint16 vk : { VK_APPS, VK_PAUSE, VK_CLEAR, VK_HOME, VK_END, VK_DELETE, VK_INSERT, VK_BROWSER_BACK, VK_LAUNCH_MAIL })
+        expectAfterKey("other key before a word", "", vk, "vieetj ", L"vi\u1ec7t ");
+    //the caller of this test does not add the pad's own characters
+    for (Uint16 vk = VK_NUMPAD0; vk <= VK_DIVIDE; vk++)
+        expectAfterKey("number pad before a word", "", vk, "vieetj ", L"vi\u1ec7t ");
+    //volume and play keys do not touch the word being typed
+    for (Uint16 vk = VK_VOLUME_MUTE; vk <= VK_MEDIA_PLAY_PAUSE; vk++) {
+        expectAfterKey("volume before a word", "", vk, "vieetj ", L"vi\u1ec7t ");
+        expectAfterKey("volume inside a word", "viee", vk, "tj ", L"vi\u1ec7t ");
+    }
+}
+
 #endif //_WIN32
 
 int main() {
@@ -527,6 +576,7 @@ int main() {
     runMixedStateCells();
     runDooStateCells();
     runT0BufferStateCells();
+    runSilentKeyCells();
     printf("%d/%d engine state tests passed\n", total - failures, total);
     return failures ? 1 : 0;
 #else

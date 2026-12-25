@@ -2,6 +2,13 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## 1.6.8 - 2026-12-25
+
+### Sửa lỗi
+
+- Từ gõ ngay sau một phím F không còn mất dấu. Ví dụ bấm F2 để đổi tên file hoặc sửa ô trong Excel rồi gõ "vieetj" nay ra "việt"; trước đây từ đầu tiên giữ nguyên như lúc gõ phím.
+- Phím chỉnh âm lượng và phím phát nhạc không còn làm hỏng từ đang gõ. Từ gõ liền sau phím ở bàn phím số cũng lên dấu bình thường.
+
 ## 1.6.7 - 2026-12-24
 
 ### Cải tiến
