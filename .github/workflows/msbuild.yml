@@ -1,12 +1,12 @@
 name: MSBuild
 
+# Runs only what a change needs: tools/ci_changes.py maps the changed files to tests.
+# No paths-ignore here: a skipped workflow never reports the checks a pull request
+# requires, a skipped job does. Nothing runs again after the merge; a release compares
+# with the previous release, so it tests all that changed since then.
 on:
-  push:
-    branches: [ "master" ]
-    paths-ignore: ["*.md", "**/*.md", "docs/images/**", "docs/screenshots/**"]
   pull_request:
     branches: [ "master" ]
-    paths-ignore: ["*.md", "**/*.md", "docs/images/**", "docs/screenshots/**"]
   # releases: run "MSBuild" by hand on master (Actions tab, Run workflow): it tags the
   # versionName from version.json and publishes that release; EasyKey's updater downloads
   # releases/download/<versionName>/EasyKey-Legacy.exe and checks it against its .sha256;
@@ -25,35 +25,97 @@ env:
 permissions:
   contents: read
 
+# a new push to a pull request stops the run of the push before; a release is never stopped
+concurrency:
+  group: msbuild-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  engine-tests:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  # the guards that take a second each run on every change, then the plan for the rest
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      linux: ${{ steps.plan.outputs.linux }}
+      windows: ${{ steps.plan.outputs.windows }}
+      signature: ${{ steps.plan.outputs.signature }}
+      app: ${{ steps.plan.outputs.app }}
+      tools: ${{ steps.plan.outputs.tools }}
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        # a pull request is checked out merged into master: its first parent is master.
+        # A release needs the tags
+        fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+
+    - name: Plan the work for the changed files
+      id: plan
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+          python3 tools/ci_changes.py HEAD^1 HEAD >> "$GITHUB_OUTPUT"
+        else
+          last=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          python3 tools/ci_changes.py "$last" >> "$GITHUB_OUTPUT"
+          # a release always needs the exe
+          echo "app=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Guard against committed private key material
+      shell: pwsh
+      run: |
+        $bad = git ls-files | Where-Object { $_ -match '\.(pfx|p12|pvk|key)$' -or $_ -match '^\.signing/' }
+        if ($bad) {
+          throw "Security violation: private key material tracked in git: $bad"
+        }
+        Write-Host "Key material check: PASS"
+
+    - name: Version consistency (7 files)
+      run: python3 tools/check-version-consistency.py
+
+    - name: Elevation invariant guard
+      shell: pwsh
+      run: |
+        python tools/check-elevation-invariant.py -Root Sources
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+
+    - name: Release-notes gate
+      shell: pwsh
+      run: |
+        $version = (Get-Content version.json | ConvertFrom-Json).latestWinVersion.versionName
+        python tools/release/verify_notes.py $version
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  # both names below are required by the rules of master, keep them
+  engine-tests-windows:
+    name: engine-tests (windows-latest)
+    needs: changes
+    if: needs.changes.outputs.windows != ''
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-
-    - name: Install journey test dependencies
-      run: python -m pip install -r tools/release/requirements.txt
-
-    - name: Release journey and driver unit tests
-      run: python -m unittest discover -s tools/release -p "test_*.py" -v
-
     - name: Configure engine tests
       run: cmake -S Sources/EasyKey/tests -B build/tests
 
-    - name: Build engine tests
-      run: cmake --build build/tests --config Release --parallel
-
-    - name: Run engine tests
-      run: ctest --test-dir build/tests -C Release --output-on-failure
+    - name: Build and run the engine tests
+      shell: bash
+      env:
+        TESTS: ${{ needs.changes.outputs.windows }}
+      run: |
+        if [ "$TESTS" = all ]; then
+          cmake --build build/tests --config Release --parallel
+          ctest --test-dir build/tests -C Release --output-on-failure --no-tests=error
+        else
+          cmake --build build/tests --config Release --parallel --target $TESTS
+          ctest --test-dir build/tests -C Release --output-on-failure --no-tests=error -R "^(${TESTS// /|})$"
+        fi
 
     - name: Gate engine allocations (Windows baseline; latency is rig-only)
-      if: runner.os == 'Windows'
+      if: needs.changes.outputs.windows == 'all'
       shell: pwsh
       run: |
         & build/tests/Release/EngineBench_linked.exe 20 > bench-linked.json
@@ -66,7 +128,7 @@ jobs:
     #the exe users download today must pass the updater's signature check, on a runner
     #that never trusted the EasyKey certificate (the release job checks each new build too)
     - name: Check the latest release with the updater's signature check
-      if: runner.os == 'Windows'
+      if: needs.changes.outputs.signature == 'true'
       shell: pwsh
       env:
         GH_TOKEN: ${{ github.token }}
@@ -82,63 +144,65 @@ jobs:
         & build\tests\Release\UpdateSignatureTests.exe $signtool.FullName $exe
         if ($LASTEXITCODE -ne 0) { throw "The latest released EasyKey.exe does not pass the updater's signature check." }
 
-  #the same suite under ASan/UBSan (refactor plan step 3.4): an out-of-bounds
-  #read in the binary data parsers does not crash a normal build, so only a
-  #sanitizer run turns the malformed-data tests into real evidence
-  engine-tests-sanitize:
+  #Linux runs the suite under ASan/UBSan: an out-of-bounds read in the binary data
+  #parsers does not crash a normal build, so only a sanitizer run turns the
+  #malformed-data tests into real evidence
+  engine-tests-linux:
+    name: engine-tests (ubuntu-latest)
+    needs: changes
+    if: needs.changes.outputs.linux != ''
     runs-on: ubuntu-latest
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-
     - name: Configure engine tests with sanitizers
-      run: cmake -S Sources/EasyKey/tests -B build/tests-sanitize -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      run: cmake -S Sources/EasyKey/tests -B build/tests -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
 
-    - name: Build engine tests
-      run: cmake --build build/tests-sanitize --config Release --parallel
+    - name: Build and run the engine tests under sanitizers
+      env:
+        TESTS: ${{ needs.changes.outputs.linux }}
+      shell: bash
+      run: |
+        if [ "$TESTS" = all ]; then
+          cmake --build build/tests --parallel
+          ctest --test-dir build/tests --output-on-failure --no-tests=error
+        else
+          cmake --build build/tests --parallel --target $TESTS
+          ctest --test-dir build/tests --output-on-failure --no-tests=error -R "^(${TESTS// /|})$"
+        fi
 
-    - name: Run engine tests under sanitizers
-      run: ctest --test-dir build/tests-sanitize -C Release --output-on-failure
-
+  # required by the rules of master, so it always runs: a skipped job counts as passed, and
+  # this one has to fail when the job above it failed. A Windows machine only when needed
   build:
-    runs-on: windows-latest
+    needs: changes
+    if: "!cancelled()"
+    runs-on: ${{ (needs.changes.outputs.app == 'true' || needs.changes.outputs.tools == 'true') && 'windows-latest' || 'ubuntu-latest' }}
 
     steps:
+    - name: The guards passed and the plan is known
+      shell: bash
+      env:
+        RESULT: ${{ needs.changes.result }}
+      run: |
+        echo "changes: $RESULT"
+        [ "$RESULT" = success ]
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      if: needs.changes.outputs.app == 'true' || needs.changes.outputs.tools == 'true'
 
-
-    - name: Guard against committed private key material
+    - name: Release tool tests
+      if: needs.changes.outputs.tools == 'true'
       shell: pwsh
       run: |
-        $bad = git ls-files | Where-Object { $_ -match '\.(pfx|p12|pvk|key)$' -or $_ -match '^\.signing/' }
-        if ($bad) {
-          throw "Security violation: private key material tracked in git: $bad"
-        }
-        Write-Host "Key material check: PASS"
-
-    - name: Verify version.json matches EasyKey.rc
-      shell: pwsh
-      run: |
-        $ver = (Get-Content version.json | ConvertFrom-Json).latestWinVersion.versionName
-        $commaVer = ($ver -replace '\.', ',') + ',0'
-        $dotVer = "$ver.0"
-        $rc = Get-Content Sources/EasyKey/win32/EasyKey/EasyKey/EasyKey.rc -Raw
-        if ($rc -notmatch "FILEVERSION\s+$([regex]::Escape($commaVer))" -or $rc -notmatch "PRODUCTVERSION\s+$([regex]::Escape($commaVer))" -or $rc -notmatch "`"FileVersion`",\s*`"$([regex]::Escape($dotVer))`"" -or $rc -notmatch "`"ProductVersion`",\s*`"$([regex]::Escape($dotVer))`"") {
-          throw "EasyKey.rc version does not match version.json ($ver)"
-        }
-        Write-Host "Version consistency check ($ver): PASS"
-
-    - name: Version consistency (7 files)
-      shell: pwsh
-      run: |
-        python -B -m unittest discover -s tools/release -p test_release_tool.py
+        python -m pip install -r tools/release/requirements.txt
         if ($LASTEXITCODE -ne 0) { exit 1 }
-        python tools/check-version-consistency.py
+        python -m unittest discover -s tools/release -p "test_*.py" -v
         if ($LASTEXITCODE -ne 0) { exit 1 }
 
     #the checker must FAIL on every planted fixture; consume the exit codes afterwards
     - name: Version checker negative fixtures
+      if: needs.changes.outputs.tools == 'true'
       shell: pwsh
       run: |
         foreach ($fx in 'version-check-fixture','version-check-fixture-todo','version-check-fixture-unknown-token') {
@@ -147,30 +211,19 @@ jobs:
         }
         $global:LASTEXITCODE = 0
 
-    - name: Elevation invariant guard
-      shell: pwsh
-      run: |
-        python tools/check-elevation-invariant.py -Root Sources
-        if ($LASTEXITCODE -ne 0) { exit 1 }
-
     #the guard must FAIL on the planted fixture; reset LASTEXITCODE afterwards because
     #the pwsh shell wrapper exits with it, which would fail the step on the expected 1
     - name: Elevation guard negative test
+      if: needs.changes.outputs.tools == 'true'
       shell: pwsh
       run: |
-        python tools/check-elevation-invariant.py -Root tools\elevation-guard-fixture
+        python tools/check-elevation-invariant.py -Root tools/elevation-guard-fixture
         if ($LASTEXITCODE -eq 0) { Write-Host 'elevation guard failed to catch the planted callsite'; exit 1 }
         $global:LASTEXITCODE = 0
 
-    - name: Release-notes gate
-      shell: pwsh
-      run: |
-        $version = (Get-Content version.json | ConvertFrom-Json).latestWinVersion.versionName
-        python tools/release/verify_notes.py $version
-        if ($LASTEXITCODE -ne 0) { exit 1 }
-
     #the gate must FAIL on the planted fixture; consume the exit code afterwards
     - name: Release notes gate negative test
+      if: needs.changes.outputs.tools == 'true'
       shell: pwsh
       run: |
         python tools/release/verify_notes.py 9.9.9 --root tools/release/notes-fixture
@@ -178,12 +231,15 @@ jobs:
         $global:LASTEXITCODE = 0
 
     - name: Add MSBuild to PATH
+      if: needs.changes.outputs.app == 'true'
       uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
 
     - name: Build x64
+      if: needs.changes.outputs.app == 'true'
       run: msbuild -m -target:Rebuild -p:Configuration=Release -p:Platform=x64 ${{env.SOLUTION_FILE_PATH}}
 
     - name: Report the exe size
+      if: needs.changes.outputs.app == 'true'
       shell: pwsh
       run: |
         $size = (Get-Item "${{env.SOLUTION_FILE_PATH}}\x64\Release\EasyKey.exe").Length
@@ -193,12 +249,14 @@ jobs:
     #fails the build job when the unsigned exe exceeds pre_sign_bytes in tools/size-budget.json;
     #check-size-budget.py prints the exe bytes, the budget and the delta
     - name: Pre-sign size gate
+      if: needs.changes.outputs.app == 'true'
       shell: pwsh
       run: |
         python tools/check-size-budget.py "${{env.SOLUTION_FILE_PATH}}\x64\Release\EasyKey.exe"
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     - name: Release dry-run (GitHub leg)
+      if: needs.changes.outputs.app == 'true'
       shell: pwsh
       run: |
         python -c "import py_compile, os; py_compile.compile('tools/release-gitlab.py', cfile=os.path.join(os.environ['RUNNER_TEMP'], 'release-gitlab.pyc'), doraise=True)"
@@ -206,6 +264,7 @@ jobs:
         python tools/release-gitlab.py -Ref HEAD -DryRun -UnsignedExe "${{env.SOLUTION_FILE_PATH}}/x64/Release/EasyKey.exe"
 
     - name: Upload a Build Artifact
+      if: needs.changes.outputs.app == 'true'
       id: upload
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
@@ -218,6 +277,7 @@ jobs:
       subject-digest: ${{steps.upload.outputs.artifact-digest}}
 
   attest:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: build
 
@@ -234,9 +294,13 @@ jobs:
         subject-digest: sha256:${{needs.build.outputs.subject-digest}}
 
   release:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    # engine tests are skipped when nothing they cover changed since the last release; a
+    # failed job, or no exe, stops the release
+    if: >-
+      !cancelled() && !failure() && needs.changes.result == 'success' && needs.build.result == 'success'
+      && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     runs-on: windows-latest
-    needs: [engine-tests, engine-tests-sanitize, build]
+    needs: [changes, engine-tests-windows, engine-tests-linux, build]
     environment: release
 
     permissions:

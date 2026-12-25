@@ -5,7 +5,7 @@ Configure Sources/EasyKey/tests with CMake and build Release. Run
 Run `python tools/check-bench.py linked.json included.json` from the repo root.
 The baseline is Windows/MSVC-specific. CI runs this check in the Windows
 `engine-tests` job of `.github/workflows/msbuild.yml`, step "Gate engine
-allocations".
+allocations", when a change touches the engine, its tests or this gate.
 
 The harness includes the unchanged GoldenCorpusTests.cpp with its main renamed.
 After cold initialization and one warmup, each repetition replays corpus() 100

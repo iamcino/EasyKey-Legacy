@@ -1,5 +1,3 @@
-import ast
-import fnmatch
 import tempfile
 import unittest
 from pathlib import Path
@@ -154,14 +152,23 @@ class ReleaseTests(unittest.TestCase):
     def test_docs(self):
         workflows = t.ROOT / ".github/workflows"
         yml = (workflows / "msbuild.yml").read_text()
-        for event in ["push", "pull_request"]:
-            block = yml.split("\n  " + event + ":\n")[1].splitlines()
-            patterns = ast.literal_eval(block[1].split("paths-ignore: ")[1])
-            def triggers(files):
-                return any(not any(fnmatch.fnmatch(f, p) for p in patterns) for f in files)
-            docs = ["README.md", "docs/BUILD.md", "docs/screenshots/a.png"]
-            self.assertFalse(triggers(docs))
-            self.assertTrue(triggers(docs + ["version.json"]))
+        # a skipped workflow never reports the checks master requires, skipped jobs do
+        self.assertNotIn("paths-ignore:", yml)
+        self.assertNotIn("\n  push:", yml)
+        for name in ("engine-tests (windows-latest)", "engine-tests (ubuntu-latest)"):
+            self.assertIn("\n    name: " + name + "\n", yml)
+        build = yml.split("\n  build:\n")[1]
+        self.assertTrue(build.startswith('    needs: changes\n    if: "!cancelled()"\n'))
+
+    def test_push_to_master_needs_the_author_guard_only(self):
+        for event, count in (("push", 1), ("pull_request", 2)):
+            row = {"head_sha": "a", "conclusion": "success"}
+            with patch.object(t, "gh", return_value={"workflow_runs": [row]}) as api:
+                t.Candidate.green(None, "a", event)
+            self.assertEqual(api.call_count, count)
+
+    def test_author_guard_is_unfiltered(self):
+        workflows = t.ROOT / ".github/workflows"
         guard = (workflows / "author-guard.yml").read_text()
         self.assertNotIn("paths-ignore", guard)
         self.assertIn("assert_main_authors.py", guard)

@@ -30,5 +30,6 @@ by the coordinator before continuing.
 - Old runs and abandoned branches accumulate. Preview release-tool.cmd
   cleanup, check unique counts, then use cleanup --execute only when ordered.
   Refresh the inventory after deletion. Preserve master and open work.
-- Documentation changes used to schedule two builds. Keep paths-ignore on
-  push and pull_request, with author checks in their own unfiltered workflow.
+- CI runs only what a change needs. Add new files to tools/ci_changes.py; a
+  file it does not know runs everything. Never put paths-ignore on MSBuild:
+  the required checks would not report. Author checks stay unfiltered.

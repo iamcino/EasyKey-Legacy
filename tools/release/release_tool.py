@@ -93,7 +93,7 @@ def release(io, execute, resume):
     done = state["done"]
     require(io.plan == PLAN, "unsafe dispatch or VirusTotal order")
     print("plan", " -> ".join(PLAN[len(done):]))
-    print("quota (fresh bump): PR and master each Author guard + MSBuild, "
+    print("quota (fresh bump): PR and master each Author guard, PR MSBuild for the changed parts, "
           "two skipped VT references, one manual MSBuild incl. signing and inline VT gate, "
           "post-publish VirusTotal reference, GitLab branch/mirror pipelines. Dry-run costs zero.")
     recovered_merge = False
@@ -463,7 +463,8 @@ class Candidate(Hosts):
             raise ValueError(name)
 
     def green(self, sha, event):
-        for workflow in ("msbuild", "author-guard"):
+        # MSBuild runs on the pull request and again for the release, not on the push to master
+        for workflow in ("author-guard",) if event == "push" else ("msbuild", "author-guard"):
             rows = gh(f"actions/workflows/{workflow}.yml/runs?event={event}&head_sha={sha}")["workflow_runs"]
             require(rows and rows[0]["head_sha"] == sha and rows[0]["conclusion"] == "success",
                     workflow+" CI not green at "+sha)

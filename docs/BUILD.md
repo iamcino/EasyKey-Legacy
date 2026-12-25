@@ -19,7 +19,7 @@ msbuild Sources\EasyKey\win32\EasyKey\EasyKey.sln -p:Configuration=Release -p:Pl
 
 **Build trên GitHub, không cần cài Visual Studio**
 
-Fork repo. Mỗi lần push hoặc mở pull request vào nhánh `master`, workflow MSBuild chạy test engine (Windows, Linux, và một lượt ASan/UBSan trên Linux) rồi build `EasyKey.exe`. Vào tab Actions, mở lần chạy, tải artifact tên `EasyKey`.
+Fork repo. Mở pull request vào nhánh `master` của fork, workflow MSBuild sẽ chỉ chạy những gì liên quan tới phần vừa đổi: sửa engine thì chạy test engine (Windows, và Linux với ASan/UBSan), sửa ứng dụng thì build `EasyKey.exe`, sửa tài liệu thì không build. Bảng phân chia nằm trong `tools/ci_changes.py`. Vào tab Actions, mở lần chạy, tải artifact tên `EasyKey`.
 
 Push tag không tạo bản phát hành. Bản phát hành chỉ được tạo khi chạy tay workflow trên `master`: Actions › MSBuild › Run workflow. Lần chạy đó tự tạo tag theo `versionName` trong `version.json` (hiện là `1.5.1`) rồi đăng bản phát hành. Bản phát hành được ký. Artifact của một lần build thường thì không ký.
 
