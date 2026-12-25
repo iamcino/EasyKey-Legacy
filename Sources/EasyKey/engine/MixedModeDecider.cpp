@@ -168,8 +168,10 @@ MixedDecision MixedModeDecider::decide(const MixedWordInput& in) {
         bool lastEnglish = pairEnglish || _last.score + mixedBias((_last.contextBefore + 100) / 2) > 0;
         lastText = _last.keys;
         size_t shown = _last.vietnamese.size();
+        //what comes off the screen, then what goes back on: a tone key mid-word ("test") puts
+        //the typed keys back without "restore", so it is vietnameseCount, not shownLength
         if (lastEnglish && shown + 1 + in.shownLength < MAX_BUFF &&
-            lastText.size() + 1 + (restore ? in.rawCount : in.shownLength) <= MAX_BUFF) {
+            lastText.size() + 1 + (restore ? in.rawCount : in.vietnameseCount) <= MAX_BUFF) {
             fixLast = true;
             lastShown = shown;
             contextBefore = (_last.contextBefore + 100) / 2;
