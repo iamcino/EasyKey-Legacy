@@ -2,6 +2,19 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## 1.6.9 - 2026-12-25
+
+### Cải tiến
+
+- Biểu tượng khay của chế độ Anh-Việt nay là chữ EV trên nền màu, thay cho chữ V trên khối rỗng dễ nhầm với tiếng Việt.
+- Trong Cài đặt, chế độ đang dùng nổi rõ hơn: ô được chọn có khối, và chỉ tên chế độ đó in đậm. Chữ EV trong ô chế độ và trong thông báo chuyển chế độ nay nằm đúng giữa.
+- Gõ d ở cuối từ nay ra đ cho cả "đìu", "đoái", "điếng" và "đuềnh".
+
+### Sửa lỗi
+
+- Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Ví dụ gõ "row", xoá một chữ rồi gõ "order", trước đây ra "roorder". Xoá phần cuối của "toàn" rồi gõ lại "anf" nay vẫn ra "toàn".
+- Chế độ Anh-Việt giữ đủ chữ của "loss", "less" và "mass" khi gõ sau tiếng Việt, không còn thành "los", "les", "mas".
+
 ## 1.6.8 - 2026-12-25
 
 ### Sửa lỗi

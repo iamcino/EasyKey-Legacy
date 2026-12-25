@@ -2,6 +2,19 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## 1.6.9 - 2026-12-25
+
+### Changed
+
+- The tray icon of Mixed mode is now EV on a colored tile. It replaces the V on a hollow tile, which was easy to mistake for Vietnamese.
+- Settings shows the mode in use more clearly: its button has some depth, and only its name is bold. The letters EV now sit in the exact middle of their button and of the switch notice.
+- A d typed at the end of a word now gives đ in "đìu", "đoái", "điếng" and "đuềnh" too.
+
+### Fixed
+
+- Letters you deleted no longer come back when you type on. For example "row", Backspace, then "order" gave "roorder". Deleting the end of "toàn" and typing "anf" again now gives "toàn".
+- Mixed mode keeps every letter of "loss", "less" and "mass" after Vietnamese text. They came out as "los", "les" and "mas".
+
 ## 1.6.8 - 2026-12-25
 
 ### Fixed

@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `version.json`: versionName 1.6.8, versionCode 70. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.9, versionCode 71. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 This document says how EasyKey runs and where the code lives. How to use it is in the [README](../README.en.md). How to build it is in [BUILD](BUILD.en.md). How to contribute is in [CONTRIBUTING](../CONTRIBUTING.md#english).
 
@@ -181,7 +181,7 @@ The interface is owner-drawn. The two languages are chosen with `TR("tiếng Vi�
 | `SettingsWindow` | The Settings window. The row list is declared at the top of the file. |
 | `FlyoutWindow` | The popup shown when the mode changes. `isFullScreenBusy` skips drawing when `SHQueryUserNotificationState` returns `QUNS_BUSY`, `QUNS_RUNNING_D3D_FULL_SCREEN`, or `QUNS_PRESENTATION_MODE`. |
 | `MessageWindow` | Question and notice dialogs. |
-| `SystemTrayHelper`, `TrayGlyph` | The tray icon (a `V` on a filled tile, a `V` on a hollow tile for Mixed, an `E`) and the right-click menu. A newer version adds a green arrow. With Glass (not a contrast theme), `shadeTrayGlass` draws an 86% frosted tile with a light edge; the letters stay solid. Mixed is a V on a hollow tile: only the outer band (at least 2 pixels) takes the accent, the inside is white or near black to suit the taskbar. |
+| `SystemTrayHelper`, `TrayGlyph` | The tray icon (a `V` on a filled tile, an `EV` on the same tile for Mixed, an `E`) and the right-click menu. A newer version adds a green arrow. With Glass (not a contrast theme), `shadeTrayGlass` draws an 86% frosted tile with a light edge; the letters stay solid. |
 | `AboutWindow`, `MacroWindow`, `ConvertToolWindow` | About, **Shortcut list**, **Convert text**. |
 
 **CP 1258** is always in **Typing encoding**. The tray menu's **Character encoding** submenu adds **CP 1258** only while that encoding is the one in use.
