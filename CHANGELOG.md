@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
-## Unreleased
+## 1.6.8 - 2026-12-25
 
 ### Sửa lỗi
 
