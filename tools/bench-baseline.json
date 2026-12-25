@@ -7,7 +7,7 @@
   "modes": {
     "linked": {
       "allocations": {
-        "pre_main": 1268,
+        "pre_main": 1278,
         "per_key": 1800,
         "per_word": 11700
       },
@@ -32,7 +32,7 @@
     },
     "included": {
       "allocations": {
-        "pre_main": 1268,
+        "pre_main": 1278,
         "per_key": 1800,
         "per_word": 11700
       },
