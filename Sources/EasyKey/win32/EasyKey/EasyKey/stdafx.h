@@ -63,6 +63,7 @@ extern wchar_t _logBuffer[1024];
 //text in the display language the user picked, Vietnamese or English
 #define TR(VI, EN) (EasyKeyHelper::isEnglishUi() ? _T(EN) : _T(VI))
 
+extern void loadSettings();
 extern void saveSmartSwitchKeyData();
 extern void writeDebugProfileSave(const string& exe, int8_t packed);
 extern void saveProfileForApp(const string& targetApp = "");

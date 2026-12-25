@@ -108,6 +108,7 @@
     <ClInclude Include="..\..\..\app-core\UiTextScale.h" />
     <ClInclude Include="..\..\..\app-core\UpdateNoticePolicy.h" />
     <ClInclude Include="..\..\..\app-core\MoveOffer.h" />
+    <ClInclude Include="..\..\..\app-core\SettingsExport.h" />
     <ClInclude Include="..\..\..\app-core\LegacyIdentity.h" />
     <ClInclude Include="..\..\..\app-core\PasswordState.h" />
     <ClInclude Include="..\..\..\app-core\AutostartPlan.h" />
@@ -157,6 +158,7 @@
     <ClInclude Include="ThemeHelper.h" />
     <ClInclude Include="Updater.h" />
     <ClInclude Include="HttpBody.h" />
+    <ClInclude Include="SettingsExporter.h" />
     <ClInclude Include="UpdateCleanup.h" />
     <ClInclude Include="UpdateSignature.h" />
     <ClInclude Include="targetver.h" />
@@ -192,6 +194,7 @@
     <ClCompile Include="FlyoutWindow.cpp" />
     <ClCompile Include="Updater.cpp" />
     <ClCompile Include="HttpBody.cpp" />
+    <ClCompile Include="SettingsExporter.cpp" />
     <ClCompile Include="UpdateCleanup.cpp" />
     <ClCompile Include="UpdateSignature.cpp" />
     <ClCompile Include="EasyKeyManager.cpp" />

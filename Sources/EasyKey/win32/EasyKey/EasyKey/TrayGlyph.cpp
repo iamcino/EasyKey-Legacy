@@ -52,12 +52,9 @@ static bool insideE(const float& x, const float& y, const int& left, const int& 
 
 void drawTrayGlyph(const int& size, const int& letters,
 				   std::vector<unsigned char>& tile, std::vector<unsigned char>& letter,
-				   std::vector<unsigned char>& english, std::vector<unsigned char>& englishLetter,
 				   int& tileTop, int& tileBottom) {
 	tile.assign((size_t)size * size, 0);
 	letter.assign((size_t)size * size, 0);
-	english.assign((size_t)size * size, 0);
-	englishLetter.assign((size_t)size * size, 0);
 	tileTop = tileBottom = 0;
 	if (size <= 0)
 		return;
@@ -69,13 +66,6 @@ void drawTrayGlyph(const int& size, const int& letters,
 	int capHeight = side;
 	tileTop = inset;
 	tileBottom = inset + side;
-	//mixed mode: the same V, on a hollow tile. Only a band of whole pixels round the edge (the ring) is
-	//filled, two pixels wide at the smallest sizes so it still reads apart from the filled V tile at 16 px
-	bool mixed = letters == TRAY_GLYPH_EV;
-	int ring = (int)floorf(side * 0.1f + 0.5f);
-	if (ring < 2)
-		ring = 2;
-
 	//E: three bars on whole pixels, as heavy as the V beside it: a stroke of about the V's, and gaps of at
 	//least half a stroke, the E growing a little taller where that needs it. Bars a fifth of its height,
 	//as before, read thin next to the V from 24 px up
@@ -107,12 +97,43 @@ void drawTrayGlyph(const int& size, const int& letters,
 	Point vLeft = { vCenter - vWidth / 2 + vStroke / 2, vTop + vStroke / 2 };
 	Point vRight = { vCenter + vWidth / 2 - vStroke / 2, vTop + vStroke / 2 };
 	Point vFoot = { vCenter, vTop + vHeight - vStroke / 2 };
+	bool drawE = letters != TRAY_GLYPH_V, drawV = letters != TRAY_GLYPH_E;
+
+	//EV: both letters small on the same filled tile. The bars of E and the gaps between them are whole pixels,
+	//never under two, so the pair still reads at 16 px. Both sides keep the same room: the pair is as wide as
+	//its margins allow and of the same parity as the tile, so no half pixel pushes it to one side
+	if (letters == TRAY_GLYPH_EV) {
+		stroke = (int)floorf(side * 0.1f + 0.5f);
+		if (stroke < 2)
+			stroke = 2;
+		height = (int)floorf(side * 0.5f + 0.5f);
+		if ((height - stroke) % 2)
+			height++;
+		while (height - 3 * stroke < 4)
+			height += 2;
+		eWidth = (int)floorf(height * 0.58f + 0.5f);
+		int between = height < 14 ? 1 : (int)floorf(height * 0.1f + 0.5f);
+		int width = (int)floorf(height * 0.85f + 0.5f); //of the V
+		while (eWidth + between + width > side - 2 && eWidth > 3) {
+			eWidth--;
+			if (eWidth + between + width > side - 2)
+				width--;
+		}
+		if ((side - eWidth - between - width) % 2)
+			width++;
+		eLeft = inset + (side - eWidth - between - width) / 2;
+		top = tileTop + (side - height) / 2;
+		vStroke = (float)stroke;
+		float left = (float)(eLeft + eWidth + between), foot = left + width / 2.0f;
+		vLeft = { left + vStroke / 2, top + vStroke / 2 };
+		vRight = { left + width - vStroke / 2, top + vStroke / 2 };
+		vFoot = { foot, top + height - vStroke / 2 };
+	}
 	float reach = vStroke * vStroke / 4;
-	bool drawE = letters == TRAY_GLYPH_E, drawV = letters != TRAY_GLYPH_E;
 
 	for (int py = 0; py < size; py++) {
 		for (int px = 0; px < size; px++) {
-			int inTile = 0, inLetter = 0, inEnglish = 0, inEnglishLetter = 0;
+			int inTile = 0, inLetter = 0;
 			for (int sy = 0; sy < SAMPLES; sy++) {
 				for (int sx = 0; sx < SAMPLES; sx++) {
 					float x = px + (sx + 0.5f) / SAMPLES, y = py + (sy + 0.5f) / SAMPLES;
@@ -121,20 +142,11 @@ void drawTrayGlyph(const int& size, const int& letters,
 					inTile++;
 					bool onV = drawV && (distanceToSegment2(x, y, vLeft, vFoot) <= reach || distanceToSegment2(x, y, vRight, vFoot) <= reach);
 					bool onE = drawE && insideE(x, y, eLeft, top, height, eWidth, stroke);
-					if (mixed) { //the ring stays the tile; inside it the hollow and its V
-						if (onV)
-							inEnglishLetter++;
-						else if (insideSquircle(x, y, (float)(inset + ring), (float)(tileTop + ring), (float)(side - 2 * ring)))
-							inEnglish++;
-					} else {
-						inLetter += onV || onE ? 1 : 0;
-					}
+					inLetter += onV || onE ? 1 : 0;
 				}
 			}
 			tile[py * size + px] = (unsigned char)(inTile * 255 / (SAMPLES * SAMPLES));
 			letter[py * size + px] = (unsigned char)(inLetter * 255 / (SAMPLES * SAMPLES));
-			english[py * size + px] = (unsigned char)(inEnglish * 255 / (SAMPLES * SAMPLES));
-			englishLetter[py * size + px] = (unsigned char)(inEnglishLetter * 255 / (SAMPLES * SAMPLES));
 		}
 	}
 }
@@ -152,9 +164,9 @@ static Rgb mixRgb(const Rgb& a, const Rgb& b, const float& t) {
 
 void shadeTrayGlass(const int& size, const int& letters, const TrayGlyphColors& colors, const bool& darkTaskbar,
 					std::vector<uint32_t>& pixels) {
-	std::vector<unsigned char> tile, letter, english, englishLetter;
+	std::vector<unsigned char> tile, letter;
 	int tileTop, tileBottom;
-	drawTrayGlyph(size, letters, tile, letter, english, englishLetter, tileTop, tileBottom);
+	drawTrayGlyph(size, letters, tile, letter, tileTop, tileBottom);
 	pixels.assign((size_t)size * size, 0);
 	if (size <= 0)
 		return;
@@ -162,11 +174,8 @@ void shadeTrayGlass(const int& size, const int& letters, const TrayGlyphColors& 
 	//how see-through the tile is: 86%, the cards of the Glass windows. Thinner, the taskbar washes
 	//a deep tile out under its white letter on a light taskbar and greys a white one on a dark taskbar
 	const float body = 0.86f;
-	//the light edge stays softer on a light taskbar, where a bright rim melts into it. On the hollow tile
-	//of mixed mode the edge and the light at the top (below) are much fainter: they would pale its thin
-	//ring until it no longer stood out from a light taskbar
-	const float glow = letters == TRAY_GLYPH_EV ? 0.25f : 1.0f;
-	const float rimStart = (darkTaskbar ? 0.62f : 0.48f) * glow, rimEnd = (darkTaskbar ? 0.14f : 0.08f) * glow;
+	//the light edge stays softer on a light taskbar, where a bright rim melts into it
+	const float rimStart = darkTaskbar ? 0.62f : 0.48f, rimEnd = darkTaskbar ? 0.14f : 0.08f;
 	const Rgb white = { 1, 1, 1 }, black = { 0, 0, 0 };
 	//the pane is mixed so that over a plain taskbar of Windows 11 (about #F3F3F3 light, #202020 dark) it
 	//comes out in the very color of the solid tile, the accent of the windows, and its letter keeps the
@@ -180,12 +189,11 @@ void shadeTrayGlass(const int& size, const int& letters, const TrayGlyphColors& 
 		return Rgb{ one(c.r, taskbar.r), one(c.g, taskbar.g), one(c.b, taskbar.b) };
 	};
 	const Rgb tileColor = behind(toRgb(colors.tile)), letterColor = toRgb(colors.letter);
-	const Rgb englishColor = behind(toRgb(colors.english)), englishLetterColor = toRgb(colors.englishLetter);
 	float span = tileBottom > tileTop + 1 ? (float)(tileBottom - tileTop - 1) : 1.0f;
 
 	//the pane: lighter and shining only above the letters, from the top to lightEnd of the tile,
 	//so a white letter keeps the contrast it has on the solid tile; a shade deeper toward the foot
-	const float lightTop = 0.22f * glow, lightEnd = 0.16f, shineStrength = 0.24f * glow, shineEnd = 0.16f, deepFoot = 0.14f;
+	const float lightTop = 0.22f, lightEnd = 0.16f, shineStrength = 0.24f, shineEnd = 0.16f, deepFoot = 0.14f;
 
 	auto at = [&](const std::vector<unsigned char>& v, const int& x, const int& y) {
 		return x < 0 || y < 0 || x >= size || y >= size ? 0 : (int)v[y * size + x];
@@ -196,11 +204,11 @@ void shadeTrayGlass(const int& size, const int& letters, const TrayGlyphColors& 
 			int t = tile[i];
 			if (t == 0)
 				continue;
-			int l = letter[i], en = english[i], el = englishLetter[i];
-			int plain = t - l - en - el;
+			int l = letter[i];
+			int plain = t - l;
 			if (plain < 0)
 				plain = 0;
-			int parts = plain + l + en + el;
+			int parts = plain + l;
 			if (parts == 0)
 				continue;
 
@@ -231,15 +239,15 @@ void shadeTrayGlass(const int& size, const int& letters, const TrayGlyphColors& 
 				}
 				return c;
 			};
-			Rgb plainColor = pane(tileColor), englishPane = pane(englishColor);
+			Rgb plainColor = pane(tileColor);
 
 			//the parts by how much of the pixel each covers; the letters are solid, the panes see-through
-			float wPlain = plain * body, wEnglish = en * body, wLetter = (float)l, wEnglishLetter = (float)el;
-			float weight = wPlain + wEnglish + wLetter + wEnglishLetter;
+			float wPlain = plain * body, wLetter = (float)l;
+			float weight = wPlain + wLetter;
 			Rgb c = {
-				(plainColor.r * wPlain + englishPane.r * wEnglish + letterColor.r * wLetter + englishLetterColor.r * wEnglishLetter) / weight,
-				(plainColor.g * wPlain + englishPane.g * wEnglish + letterColor.g * wLetter + englishLetterColor.g * wEnglishLetter) / weight,
-				(plainColor.b * wPlain + englishPane.b * wEnglish + letterColor.b * wLetter + englishLetterColor.b * wEnglishLetter) / weight };
+				(plainColor.r * wPlain + letterColor.r * wLetter) / weight,
+				(plainColor.g * wPlain + letterColor.g * wLetter) / weight,
+				(plainColor.b * wPlain + letterColor.b * wLetter) / weight };
 			float alpha = t / 255.0f * weight / parts;
 			auto byte = [](const float& v) { return (uint32_t)(v < 0 ? 0 : v > 1 ? 255 : v * 255 + 0.5f); };
 			pixels[i] = (byte(alpha) << 24) | (byte(c.r) << 16) | (byte(c.g) << 8) | byte(c.b);

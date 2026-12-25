@@ -68,6 +68,10 @@ void getSmartSwitchKeySaveData(vector<Byte>& outData) {
     outData.insert(outData.end(), body.begin(), body.end());
 }
 
+void getAllAppProfiles(vector<pair<string, Int8>>& apps) {
+    apps.assign(_smartSwitchKeyData.begin(), _smartSwitchKeyData.end());
+}
+
 int peekAppInputMethodStatus(const string& bundleId) {
     if (_cacheKey.compare(bundleId) == 0) {
         return _cacheData;

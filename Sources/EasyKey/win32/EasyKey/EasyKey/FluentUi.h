@@ -57,6 +57,9 @@ void drawGlassEdge(Gdiplus::Graphics& g, const FluentPalette& pal, const RECT& r
 				   const bool& roundTop = true, const bool& roundBottom = true);
 void drawLine(Gdiplus::Graphics& g, const DWORD& color, const int& left, const int& right, const int& y);
 //the chosen segment of a segmented control: a raised pill with a soft shadow below it
+//the chosen or main thing of a window in the accent color: light from above, so it reads as a solid
+//piece and not as a flat slab. The shade only moves away from the text color, never toward it
+void fillAccent(Gdiplus::Graphics& g, const FluentPalette& pal, const RECT& rc, const float& radius, const DWORD& accent);
 void fillRaised(Gdiplus::Graphics& g, const FluentPalette& pal, const RECT& rc, const float& radius);
 //an on/off switch like the one on a Mac: a filled track and a white knob with a soft shadow
 void paintToggle(Gdiplus::Graphics& g, const FluentPalette& pal, const RECT& rc, const bool& on, const bool& hot, const bool& enabled);

@@ -420,6 +420,14 @@ add_executable(MoveOfferTests MoveOfferTests.cpp ${APP_CORE_DIR}/VersionInfo.cpp
 target_include_directories(MoveOfferTests PRIVATE ${APP_CORE_DIR})
 add_test(NAME MoveOfferTests COMMAND MoveOfferTests)
 
+#The settings file the new EasyKey can import
+add_executable(SettingsExportTests SettingsExportTests.cpp)
+target_include_directories(SettingsExportTests PRIVATE ${APP_CORE_DIR})
+if(MSVC)
+    target_compile_options(SettingsExportTests PRIVATE /utf-8)
+endif()
+add_test(NAME SettingsExportTests COMMAND SettingsExportTests)
+
 #Legacy 1.6.0: Legacy's names move off "EasyKey" without touching the new EasyKey's
 add_executable(LegacyIdentityTests LegacyIdentityTests.cpp)
 target_include_directories(LegacyIdentityTests PRIVATE ${APP_CORE_DIR})

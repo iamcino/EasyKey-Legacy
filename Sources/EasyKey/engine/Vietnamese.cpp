@@ -196,6 +196,7 @@ vector<vector<Uint16>> _consonantD = {
     {KEY_D, KEY_U, KEY_P},
     {KEY_D, KEY_U, KEY_T},
     {KEY_D, KEY_U, KEY_I},
+    {KEY_D, KEY_U, KEY_E}, {KEY_D, KEY_U, KEY_E, KEY_N, KEY_H}, //đuề huề, đuềnh đoàng
     
     {KEY_D, KEY_I, KEY_C, KEY_H}, {KEY_D, KEY_I, KEY_K | END_CONSONANT_MASK},
     {KEY_D, KEY_I, KEY_C},
@@ -207,9 +208,11 @@ vector<vector<Uint16>> _consonantD = {
     {KEY_D, KEY_I, KEY_E, KEY_C},
     {KEY_D, KEY_I, KEY_E, KEY_U},
     {KEY_D, KEY_I, KEY_E, KEY_N},
+    {KEY_D, KEY_I, KEY_E, KEY_N, KEY_G}, //điếng
     {KEY_D, KEY_I, KEY_E, KEY_M},
     {KEY_D, KEY_I, KEY_E, KEY_P},
     {KEY_D, KEY_I, KEY_T},
+    {KEY_D, KEY_I, KEY_U}, //đìu hiu
     
     {KEY_D, KEY_O},
     {KEY_D, KEY_O, KEY_A},
@@ -217,6 +220,7 @@ vector<vector<Uint16>> _consonantD = {
     {KEY_D, KEY_O, KEY_A, KEY_N, KEY_G}, {KEY_D, KEY_O, KEY_A, KEY_G | END_CONSONANT_MASK},
     {KEY_D, KEY_O, KEY_A, KEY_N, KEY_H}, {KEY_D, KEY_O, KEY_A, KEY_H | END_CONSONANT_MASK},
     {KEY_D, KEY_O, KEY_A, KEY_M},
+    {KEY_D, KEY_O, KEY_A, KEY_I}, //đoái hoài
     {KEY_D, KEY_O, KEY_E},
     {KEY_D, KEY_O, KEY_I},
     {KEY_D, KEY_O, KEY_P},

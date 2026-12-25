@@ -309,7 +309,7 @@ void SettingsWindow::createFonts() {
 	fontStrong = createFluentFont(true, (float)s(14));
 	fontTitle = createFluentFont(true, (float)s(14));
 	fontBadge = createFluentFont(false, (float)s(14), true);
-	fontBadgeEV = createFluentFontFit(false, (float)s(13), (float)s(10), L"EV", s(18), true);
+	fontBadgeEV = createFluentFontFit(false, (float)s(12), (float)s(10), L"EV", s(17), true);
 }
 
 void SettingsWindow::freeFonts() {
@@ -876,7 +876,7 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 	case K_LANG: {
 		bool on = TYPING_MODE == item.id;
 		if (on)
-			fillRound(g, rc, (float)s(8), pal.accent);
+			fillAccent(g, pal, rc, (float)s(8), pal.accent);
 		else if (hot)
 			fillRound(g, rc, (float)s(8), pressed ? pal.cardPressed : pal.cardHover);
 		int groupW = s(26) + s(7) + textWidth(fontTitle, item.label);
@@ -887,13 +887,11 @@ void SettingsWindow::paintItem(Gdiplus::Graphics& g, const Item& item, const int
 		else
 			fillRound(g, badge, (float)s(7), pal.field, pal.stroke);
 		DWORD color = on ? pal.onAccent : pal.text;
-		//EV: auto-fitted via IDWriteTextLayout::GetMetrics() with floor; shifted slightly right for optical balance
-		RECT letters = badge;
-		if (item.id == 2)
-			OffsetRect(&letters, s(1), 0);
-		drawText(g, item.id == 2 ? _T("EV") : item.id ? _T("V") : _T("E"), letters, item.id == 2 ? fontBadgeEV : fontBadge, color, 1, 3);
+		//the ink of the letters sits in the exact middle, EV too: the same room on both sides
+		drawText(g, item.id == 2 ? _T("EV") : item.id ? _T("V") : _T("E"), badge, item.id == 2 ? fontBadgeEV : fontBadge, color, 1, 3);
 		RECT title = { badge.right + s(7), rc.top, rc.right - s(4), rc.bottom };
-		drawText(g, item.label, title, fontTitle, color, 0, 1);
+		//only the chosen one is bold. The place comes from the bold width, so nothing shifts
+		drawText(g, item.label, title, on ? fontTitle : fontBody, color, 0, 1);
 		break;
 	}
 	case K_HOTKEY: {

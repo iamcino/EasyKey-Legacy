@@ -132,6 +132,8 @@ static bool tempDisableKey = false;
 static bool _englishRestoreLatch = false; //tone key followed by a letter (freeMark off): the word stays raw
 static bool _englishUndoPending = false; //doubled tone key undid the mark; a vowel next means English ("message")
 static bool _toneMidWord = false; //tone key followed by a letter (freeMark off): decided at the word break
+static bool _toneKeptByDelete = false; //Backspace took letters of a word whose tone stayed: typing them again may bring the tone key again
+static bool _toneWasLast = false; //that tone key came after the letters now gone ("chám", Backspace, "m"): no English mid-word key ("chasm")
 //Vietnamese mode: the word before, for the mid-word tone key. Kept as
 //plain data and read only when needed, so typing allocates nothing more
 static struct LastWord {
@@ -758,6 +760,7 @@ void saveWord() {
     _englishRestoreLatch = false;
     _englishUndoPending = false;
     _toneMidWord = false;
+    _toneKeptByDelete = _toneWasLast = false;
     //save word history
     if (hCode != vReplaceMaro) {
         if (_index > 0) {
@@ -848,6 +851,117 @@ void restoreLastTypingState() {
     }
 }
 
+//the tone a key gives, 0 for any other key
+static Uint32 toneMaskOf(const Uint32& rawKey) {
+    const Uint16 pressed = (Uint16)(rawKey & CHAR_MASK);
+    if (!IS_MARK_KEY(pressed))
+        return 0;
+    if (IS_KEY_S(pressed)) return MARK1_MASK;
+    if (IS_KEY_F(pressed)) return MARK2_MASK;
+    if (IS_KEY_R(pressed)) return MARK3_MASK;
+    if (IS_KEY_X(pressed)) return MARK4_MASK;
+    return MARK5_MASK;
+}
+
+//Backspace takes a letter off the screen, but a letter can stand for several keys ("ế" is e, e, s) and the
+//key taken off the end of the history can belong to a letter that stays. Without this the keys of deleted
+//letters came back when the word was restored as typed: "row", Backspace, "order" gave "roorder".
+//Called with the last letter still in the word (_index not lowered yet): keeps the keys of the letters
+//before it, with the marks they still carry
+static void dropKeysOfLastLetter() {
+    const int left = _index - 1;
+    bool marked = false, tone = false, shaped = false;
+    for (int n = 0; n < left; n++) {
+        if (TypingWord[n] & (TONE_MASK | TONEW_MASK))
+            shaped = true;
+        if (TypingWord[n] & MARK_MASK)
+            tone = true;
+    }
+    marked = tone || shaped;
+    _englishUndoPending = false;
+    if (!marked) {
+        //plain letters: the word goes on as if just these had been typed
+        bool literal = false; //letters that only stand here because marks were undone or turned off
+        for (int n = 0; n < left; n++) {
+            const Uint16 c = CHR(n);
+            if (n > 0 && (IS_MARK_KEY(c) || c == KEY_W || c == CHR(n - 1)))
+                literal = true;
+            KeyStates[n] = TypingWord[n] & (CHAR_MASK | CAPS_MASK);
+        }
+        _rawKeys.assign(KeyStates, KeyStates + left);
+        _stateIndex = (Byte)left;
+        _toneMidWord = false;
+        _toneKeptByDelete = _toneWasLast = false;
+        if (!literal) {
+            _englishRestoreLatch = false;
+            tempDisableKey = false;
+        }
+        return;
+    }
+
+    //walk the keys along the letters: a key is the next letter, or a mark on the letters before it
+    size_t kept = 0;
+    int letter = 0;
+    bool toneInside = false, toneSeen = false;
+    for (size_t n = 0; n < _rawKeys.size(); n++) {
+        const Uint32 raw = _rawKeys[n];
+        const Uint16 pressed = (Uint16)(raw & CHAR_MASK);
+        const bool isLetter = letter < _index && (CHR(letter) == pressed ||
+            ((TypingWord[letter] & STANDALONE_MASK) && (pressed == KEY_W || IS_BRACKET_KEY(pressed))));
+        bool keep;
+        if (isLetter) {
+            keep = letter++ < left;
+            toneInside = toneInside || (keep && toneSeen);
+        } else if (IS_MARK_KEY(pressed) || IS_KEY_Z(pressed)) {
+            keep = tone;
+            toneSeen = toneSeen || tone;
+            _toneWasLast = tone && (_toneWasLast || letter > left);
+        } else {
+            //a mark on a letter: it stays while a letter that carries it does
+            keep = false;
+            for (int m = 0; m < left && m < letter; m++) {
+                const Uint16 c = CHR(m);
+                if (IS_KEY_D(pressed))
+                    keep = keep || (c == KEY_D && (TypingWord[m] & TONE_MASK));
+                else if (IS_KEY_W(pressed))
+                    keep = keep || (TypingWord[m] & TONEW_MASK) || (c != KEY_D && (TypingWord[m] & TONE_MASK)); //auw is âu
+                else
+                    keep = keep || (c != KEY_D && (TypingWord[m] & TONE_MASK) && (c == pressed || pressed == KEY_6));
+            }
+        }
+        if (keep)
+            _rawKeys[kept++] = raw;
+    }
+    _rawKeys.resize(kept);
+    _stateIndex = 0;
+    for (size_t n = 0; n < kept && n < MAX_BUFF; n++)
+        KeyStates[_stateIndex++] = _rawKeys[n];
+    _toneMidWord = _toneMidWord && tone && !shaped && toneInside;
+    _toneKeptByDelete = tone;
+    _toneWasLast = _toneWasLast && tone;
+}
+
+//After Backspace took letters of a word that kept its tone ("toàn", twice Backspace: "tò"), people type the
+//rest again with its tone key ("anf"). The tone is there already: that key is not the doubled key that
+//undoes it. Holds for one key, and not when the keys spell an English word ("resets")
+static bool isToneTypedAgain(const Uint16& data) {
+    if (!_toneKeptByDelete || !IS_MARK_KEY(data) || tempDisableKey || _englishRestoreLatch || _index == 0)
+        return false;
+    bool same = false;
+    for (int n = 0; n < _index; n++)
+        same = same || (TypingWord[n] & MARK_MASK) == toneMaskOf(data);
+    _toneKeptByDelete = false;
+    if (!same || vKeyActiveConfig().inputType == vVNI) //VNI keeps the tone by itself (insertMark)
+        return false;
+    string keys;
+    for (Uint32 raw : _rawKeys) { //data is its last key
+        Uint16 c = keyCodeToCharacter(raw & CHAR_MASK);
+        keys += (char)(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
+    }
+    int english = 0, vietnamese = 0;
+    return !findMixedWord(keys, english, vietnamese) || english <= vietnamese;
+}
+
 void startNewSession() {
     _index = 0;
     hBPC = 0;
@@ -856,6 +970,7 @@ void startNewSession() {
     _englishRestoreLatch = false;
     _englishUndoPending = false;
     _toneMidWord = false;
+    _toneKeptByDelete = _toneWasLast = false;
     _stateIndex = 0;
     _rawKeys.clear();
     _hasHandledMacro = false;
@@ -1714,6 +1829,21 @@ static bool toneMidWordIsEnglish() {
     return invalid;
 }
 
+//plain letters with some dropped by a doubled-key undo, over a listed English
+//word this common ("los" over "loss"). "off" is how "of" is typed on purpose,
+//"ass" is "as", "carr" is "car": the undone word stays when it is the more
+//common one
+static bool undoneWordIsRarer(const int& english) {
+    std::string shown;
+    for (int n = 0; n < _index; n++) {
+        if (TypingWord[n] & (MARK_MASK | TONE_MASK | TONEW_MASK))
+            return false;
+        shown += (char)keyCodeToCharacter(CHR(n));
+    }
+    int shownEnglish = 0, vietnamese = 0;
+    return !findMixedWord(shown, shownEnglish, vietnamese) || shownEnglish < english;
+}
+
 //Vietnamese mode: a listed English word whose Telex result is no Vietnamese
 //word comes back as typed ("keep" is not kêp, "looks" not lốk, "miss" not
 //mis). No Vietnamese word: a shape or tone on an invalid syllable, a stop
@@ -1745,15 +1875,8 @@ static bool englishWordNotVietnamese() {
     int english = 0, vietnamese = 0;
     if (!findMixedWord(keys, english, vietnamese) || english == 0)
         return false;
-    if (!marked) {
-        //"off" is how "of" is typed on purpose, "ass" is "as", "carr" is "car":
-        //the undone word stays when it is the more common one
-        std::string shown;
-        for (int n = 0; n < _index; n++)
-            shown += (char)keyCodeToCharacter(CHR(n));
-        int shownEnglish = 0;
-        return !findMixedWord(shown, shownEnglish, vietnamese) || shownEnglish < english;
-    }
+    if (!marked)
+        return undoneWordIsRarer(english);
     const Uint16 last = CHR(_index - 1);
     const bool stop = last == KEY_C || last == KEY_P || last == KEY_T || last == KEY_K ||
         (last == KEY_H && _index > 1 && CHR(_index - 2) == KEY_C);
@@ -1901,8 +2024,12 @@ bool checkMixedEnglish(const int& handleCode, const bool& spaceFollows) {
         //English: the decider reads it as typed, and it is shown as typed. Any
         //other word with the tone mid-word ("mosm" is móm) is read as usual
         int english = 0, vietnamese = 0;
-        toneMidEnglish = _toneMidWord && !in.keys.empty() &&
-            findMixedWord(in.keys, english, vietnamese) && english > 0;
+        //A doubled key that undid its mark counts too when the word on screen is the
+        //rarer one: "loss" after Vietnamese stays "loss", not "los"
+        const bool undone = in.changed && _index < (Byte)_rawKeys.size() && vKeyActiveConfig().inputType != vVNI;
+        toneMidEnglish = (_toneMidWord || undone) && !in.keys.empty() &&
+            findMixedWord(in.keys, english, vietnamese) && english > 0 &&
+            (_toneMidWord || undoneWordIsRarer(english));
         if (toneMidEnglish) {
             toneMidShown = in.changed; //still shown converted: put the keys back
             in.changed = false;
@@ -2270,11 +2397,15 @@ void vKeyHandleEvent(const vKeyEvent& event,
                 restoreLastTypingState();
             }
         } else {
-            if (_stateIndex > 0) {
-                _stateIndex--;
-            }
-            if (_rawKeys.size() > 0) {
-                _rawKeys.pop_back();
+            if (_index > 0 && _rawKeys.size() > 0 && _rawKeys.size() <= MAX_BUFF && _longWordHelper.size() == 0) {
+                dropKeysOfLastLetter();
+            } else {
+                if (_stateIndex > 0) {
+                    _stateIndex--;
+                }
+                if (_rawKeys.size() > 0) {
+                    _rawKeys.pop_back();
+                }
             }
             if (_index > 0){
                 _index--;
@@ -2363,7 +2494,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
                        !IS_KEY_Z(data) && data != KEY_K) {
                 if (data == prevKey)
                     _englishUndoPending = true; //doubled tone key: idiom undoes first
-                else
+                else if (!_toneWasLast)
                     _toneMidWord = true; //"test" or "casch": settled at the word break
 
             }
@@ -2388,6 +2519,14 @@ void vKeyHandleEvent(const vKeyEvent& event,
         const Byte screenBefore = _index;
         if (englishRestored) {
             //the packet above already carries the whole raw word
+        } else if (isToneTypedAgain(data)) {
+            hCode = vWillProcess; //the key is taken, the word on screen stays
+            hBPC = 0;
+            hNCC = 0;
+            hExt = 3;
+            _rawKeys.pop_back();
+            _stateIndex--;
+            return;
         } else if (!IS_SPECIALKEY(data) || tempDisableKey || _englishRestoreLatch) { //do nothing
             if (vKeyActiveConfig().quickTelex && _index >= 2 && _rawKeys.size() >= 3 &&
                 (_rawKeys[_rawKeys.size() - 2] & CHAR_MASK) == data &&

@@ -4,10 +4,20 @@
 
 ## 1.6.8 - 2026-12-25
 
+### Cải tiến
+
+- Biểu tượng khay của chế độ Anh-Việt nay là chữ EV trên nền màu, thay cho chữ V trên khối rỗng dễ nhầm với tiếng Việt.
+- Trong Cài đặt, chế độ đang dùng nổi rõ hơn: ô được chọn có khối, và chỉ tên chế độ đó in đậm. Chữ EV trong ô chế độ và trong thông báo chuyển chế độ nay nằm đúng giữa.
+- EasyKey Legacy lưu thêm một bản sao cài đặt và bảng gõ tắt trên máy bạn, để bản EasyKey mới sắp tới có thể mang sang. File này không được gửi đi đâu.
+- Gõ d ở cuối từ nay ra đ cho cả "đìu", "đoái", "điếng" và "đuềnh".
+
 ### Sửa lỗi
 
+- Năm từ gõ tắt có sẵn trên máy mới cài (ko, dc, vs, mn, ntn) không còn ra chữ hỏng. Máy đang có năm từ bị hỏng thì được sửa lại khi mở bản này; từ bạn đã tự sửa thì giữ nguyên.
 - Từ gõ ngay sau một phím F không còn mất dấu. Ví dụ bấm F2 để đổi tên file hoặc sửa ô trong Excel rồi gõ "vieetj" nay ra "việt"; trước đây từ đầu tiên giữ nguyên như lúc gõ phím.
 - Phím chỉnh âm lượng và phím phát nhạc không còn làm hỏng từ đang gõ. Từ gõ liền sau phím ở bàn phím số cũng lên dấu bình thường.
+- Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Ví dụ gõ "row", xoá một chữ rồi gõ "order", trước đây ra "roorder". Xoá phần cuối của "toàn" rồi gõ lại "anf" nay vẫn ra "toàn".
+- Chế độ Anh-Việt giữ đủ chữ của "loss", "less" và "mass" khi gõ sau tiếng Việt, không còn thành "los", "les", "mas".
 
 ## 1.6.7 - 2026-12-24
 

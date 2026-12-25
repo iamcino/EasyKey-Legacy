@@ -418,7 +418,7 @@ static void testBugC2() {
     static const BugC2Row residues[] = {
         {"Kroong<", L"Kr\u00f4n", nullptr, kC2T | kC2EV, kC2Screen, 0},
         {"Kroong< ", L"Kroon ", nullptr, kC2T | kC2EV, kC2Screen, 0},
-        {"Kroongs< ", L"Kroong ", nullptr, kC2T | kC2EV, kC2Screen, 0},
+        {"Kroongs< ", L"Kroons ", nullptr, kC2T | kC2EV, kC2Screen, 0},
         {"Blowh< ", L"Blow ", nullptr, kC2T | kC2EV, kC2Screen, 0},
         {"Addrowng< ", L"Addrown ", nullptr, kC2T | kC2EV, kC2Screen, 0},
         {"Ad9ro7ng< ", L"Ad9ro7n ", nullptr, kC2N, kC2Screen, 0},

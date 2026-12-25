@@ -241,6 +241,45 @@ void drawLine(Gdiplus::Graphics& g, const DWORD& color, const int& left, const i
 	fillRect(g, color, line);
 }
 
+void fillAccent(Gdiplus::Graphics& g, const FluentPalette& pal, const RECT& rc, const float& radius, const DWORD& accent) {
+	if (ThemeHelper::isHighContrast() || rc.bottom - rc.top < 4) {
+		fillRound(g, rc, radius, accent);
+		return;
+	}
+	auto toward = [&](const DWORD& level, const DWORD& percent) { //0 black, 255 white
+		DWORD mixed = 0xFF000000;
+		for (int shift = 0; shift <= 16; shift += 8)
+			mixed |= ((((accent >> shift) & 0xFF) * (100 - percent) + level * percent) / 100) << shift;
+		return mixed;
+	};
+	bool whiteText = pal.onAccent == 0xFFFFFFFF;
+	//a short shadow in the hue of the piece itself, outside it: nothing shows through
+	RECT shadow = rc;
+	OffsetRect(&shadow, 0, 1);
+	fillRound(g, shadow, radius, (toward(0, 40) & 0x00FFFFFF) | 0x50000000);
+	Gdiplus::GraphicsPath path;
+	addRoundRect(path, rc, radius);
+	Gdiplus::RectF box((float)rc.left - 1, (float)rc.top - 1, (float)(rc.right - rc.left) + 2, (float)(rc.bottom - rc.top) + 2);
+	{
+		Gdiplus::LinearGradientBrush body(box, Gdiplus::Color((Gdiplus::ARGB)(whiteText ? accent : toward(255, 22))),
+			Gdiplus::Color((Gdiplus::ARGB)(whiteText ? toward(0, 16) : accent)), Gdiplus::LinearGradientModeVertical);
+		g.FillPath(&body, &path);
+	}
+	//the light on the top edge, gone at half height
+	{
+		RECT inner = rc;
+		InflateRect(&inner, -1, -1);
+		Gdiplus::GraphicsPath edge;
+		addRoundRect(edge, inner, radius - 1);
+		Gdiplus::LinearGradientBrush light(box, Gdiplus::Color(0), Gdiplus::Color(0), Gdiplus::LinearGradientModeVertical);
+		Gdiplus::Color colors[3] = { Gdiplus::Color(whiteText ? 0x66 : 0x99, 255, 255, 255), Gdiplus::Color(0, 255, 255, 255), Gdiplus::Color(0, 255, 255, 255) };
+		Gdiplus::REAL stops[3] = { 0.0f, 0.5f, 1.0f };
+		light.SetInterpolationColors(colors, stops, 3);
+		Gdiplus::Pen pen(&light, 1.0f);
+		g.DrawPath(&pen, &edge);
+	}
+}
+
 void fillRaised(Gdiplus::Graphics& g, const FluentPalette& pal, const RECT& rc, const float& radius) {
 	if (!ThemeHelper::isHighContrast() && !pal.glass) { //a shadow would show through a see-through pill
 		RECT shadow = rc;

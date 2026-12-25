@@ -20,6 +20,7 @@ See LICENSE and NOTICE.
 #include "ThemeHelper.h"
 #include "Updater.h"
 #include "MessageWindow.h"
+#include "SettingsExporter.h"
 #include "AboutWindow.h"
 #include "ConvertToolWindow.h"
 #include "MacroWindow.h"
@@ -33,8 +34,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"Sửa lỗi từ đầu tiên không lên dấu khi gõ ngay sau một phím F, ví dụ bấm F2 để đổi tên file hoặc sửa ô trong Excel."
-#define WHATS_NEW_EN L"Fixed: the first word typed right after an F key, such as F2 to rename a file or edit an Excel cell, had no marks."
+#define WHATS_NEW_VI L"Gõ tắt có sẵn như \"ko\" không còn ra chữ hỏng. Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Từ gõ ngay sau phím F không còn mất dấu. Chế độ Anh-Việt có biểu tượng khay EV."
+#define WHATS_NEW_EN L"Built-in shortcuts such as \"ko\" no longer give broken text. Deleted letters no longer come back when you type on after Backspace. A word typed right after an F key keeps its marks. Mixed mode has its own EV tray icon."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)
@@ -133,7 +134,7 @@ int AppDelegate::run(HINSTANCE instance) {
 	flyout = new FlyoutWindow(instance);
 
 	//put the keyboard hooks back if Windows drops them
-	SetTimer(NULL, 0, 2000, [](HWND, UINT, UINT_PTR, DWORD) { checkHooks(); checkDebugLogTtl(); });
+	SetTimer(NULL, 0, 2000, [](HWND, UINT, UINT_PTR, DWORD) { checkHooks(); checkDebugLogTtl(); SettingsExporter::tick(); });
 
 	//create system tray
 	SystemTrayHelper::createSystemTrayIcon(instance);
@@ -402,8 +403,12 @@ bool AppDelegate::retireForSuccessor() {
 		"EasyKey Legacy has closed and no longer starts with Windows, so the two do not type over each other. Its settings are kept as they were.");
 	options.buttons.push_back(TR("Đóng", "Close"));
 	options.buttons.push_back(TR("Dùng lại EasyKey Legacy", "Use EasyKey Legacy again"));
-	if (MessageWindow::show(NULL, options) != 1)
+	if (MessageWindow::show(NULL, options) != 1) {
+		//Legacy never got as far as reading its settings, and the new EasyKey may want them
+		loadSettings();
+		SettingsExporter::flush();
 		return false;
+	}
 	//the user's own choice: Legacy runs again, beside the new EasyKey, and asks no more
 	EasyKeyHelper::setRegInt(MOVE_STATE_VALUE, MOVE_LEGACY);
 	return true;
@@ -687,6 +692,7 @@ void AppDelegate::onEasyKeyAbout() {
 void AppDelegate::onEasyKeyExit() {
 	closeDebugLog();
 	EasyKeyManager::freeEngine();
+	SettingsExporter::flush();
 	SystemTrayHelper::removeSystemTray();
 	PostQuitMessage(0);
 }

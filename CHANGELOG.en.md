@@ -4,10 +4,20 @@
 
 ## 1.6.8 - 2026-12-25
 
+### Changed
+
+- The tray icon of Mixed mode is now EV on a colored tile. It replaces the V on a hollow tile, which was easy to mistake for Vietnamese.
+- Settings shows the mode in use more clearly: its button has some depth, and only its name is bold. The letters EV now sit in the exact middle of their button and of the switch notice.
+- EasyKey Legacy also keeps a copy of your settings and shortcuts on your PC, so an upcoming version of the new EasyKey can bring them over. The file is not sent anywhere.
+- A d typed at the end of a word now gives đ in "đìu", "đoái", "điếng" and "đuềnh" too.
+
 ### Fixed
 
+- The five shortcuts a new install starts with (ko, dc, vs, mn, ntn) no longer give broken text. If yours are broken, this version puts them right when it starts; the ones you changed stay as they are.
 - A word typed right after an F key keeps its marks. For example, press F2 to rename a file or edit an Excel cell, then type "vieetj": you now get "việt". Before, that first word stayed as typed.
 - The volume and media keys no longer spoil the word you are typing. A word typed right after a key on the number pad gets its marks too.
+- Letters you deleted no longer come back when you type on. For example "row", Backspace, then "order" gave "roorder". Deleting the end of "toàn" and typing "anf" again now gives "toàn".
+- Mixed mode keeps every letter of "loss", "less" and "mass" after Vietnamese text. They came out as "los", "les" and "mas".
 
 ## 1.6.7 - 2026-12-24
 

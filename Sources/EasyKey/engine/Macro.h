@@ -57,6 +57,17 @@ void getAllMacro(vector<vector<Uint32>>& keys, vector<string>& macroTexts, vecto
 bool addMacro(const string& macroText, const string& macroContent);
 
 /**
+ * The five shortcuts a new install starts with
+ */
+void addStarterMacros();
+
+/**
+ * Versions 1.3.6 to 1.6.7 stored those five with broken letters ("khÃ´ng" for
+ * "không"). Puts them right where the user has not changed them; true if any was.
+ */
+bool repairStarterMacros();
+
+/**
  * delete macro from memory
  */
 bool deleteMacro(const string& macroText);

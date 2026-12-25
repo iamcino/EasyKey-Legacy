@@ -1,4 +1,5 @@
 """Which CI work each kind of change starts (tools/ci_changes.py)."""
+import re
 import subprocess
 import sys
 import unittest
@@ -43,6 +44,27 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(run(WIN32 + "UpdateSignature.h", WIN32 + "HttpBody.cpp"),
                          "linux=\nwindows=HttpBodyTests UpdateSignatureTests\n"
                          "signature=true\napp=true\ntools=false\n")
+
+    def test_small_core_file_runs_its_own_test(self):
+        self.assertEqual(run("Sources/EasyKey/app-core/UiTextScale.h"),
+                         "linux=UiTextScaleTests\nwindows=UiTextScaleTests\n"
+                         "signature=false\napp=true\ntools=false\n")
+
+    def test_core_table_names_every_test_with_the_file(self):
+        tests = ROOT / c.TESTS
+        cmake = (tests / "CMakeLists.txt").read_text(encoding="utf-8")
+        sources = {p: p.read_text(encoding="utf-8", errors="replace")
+                   for p in (*tests.glob("*.cpp"), *tests.glob("*.h"), *tests.glob("*.inc"))}
+        core = {p: p.read_text(encoding="utf-8") for p in (ROOT / c.CORE).iterdir()}
+        for pattern, needs in c.CORE_TESTS.items():
+            header = pattern.rsplit("/", 1)[1].replace(".*", ".h")
+            include = re.compile(r'#include "(?:[^"]*/)?' + re.escape(header) + '"')
+            users = {p.stem for p, text in sources.items() if include.search(text)}
+            self.assertEqual(users, needs["linux"], header)
+            others = {p.name for p, text in core.items() if include.search(text)}
+            self.assertLessEqual(others, {header.replace(".h", ".cpp")}, header)
+            for name in needs["linux"]:
+                self.assertRegex(cmake, r"add_executable\(" + name + r"\b")
 
     def test_all_wins_over_single_tests_in_any_order(self):
         files = [WIN32 + "EasyKey.cpp", "Sources/EasyKey/engine/Engine.cpp"]
