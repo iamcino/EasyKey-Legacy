@@ -33,8 +33,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Chế độ Anh-Việt có biểu tượng khay EV."
-#define WHATS_NEW_EN L"Deleted letters no longer come back when you type on after Backspace. Mixed mode has its own EV tray icon."
+#define WHATS_NEW_VI L"Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Từ gõ ngay sau phím F không còn mất dấu. Chế độ Anh-Việt có biểu tượng khay EV."
+#define WHATS_NEW_EN L"Deleted letters no longer come back when you type on after Backspace. A word typed right after an F key keeps its marks. Mixed mode has its own EV tray icon."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)

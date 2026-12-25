@@ -2,7 +2,7 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
-## 1.6.9 - 2026-12-25
+## 1.6.8 - 2026-12-25
 
 ### Changed
 
@@ -12,15 +12,10 @@
 
 ### Fixed
 
-- Letters you deleted no longer come back when you type on. For example "row", Backspace, then "order" gave "roorder". Deleting the end of "toàn" and typing "anf" again now gives "toàn".
-- Mixed mode keeps every letter of "loss", "less" and "mass" after Vietnamese text. They came out as "los", "les" and "mas".
-
-## 1.6.8 - 2026-12-25
-
-### Fixed
-
 - A word typed right after an F key keeps its marks. For example, press F2 to rename a file or edit an Excel cell, then type "vieetj": you now get "việt". Before, that first word stayed as typed.
 - The volume and media keys no longer spoil the word you are typing. A word typed right after a key on the number pad gets its marks too.
+- Letters you deleted no longer come back when you type on. For example "row", Backspace, then "order" gave "roorder". Deleting the end of "toàn" and typing "anf" again now gives "toàn".
+- Mixed mode keeps every letter of "loss", "less" and "mass" after Vietnamese text. They came out as "los", "les" and "mas".
 
 ## 1.6.7 - 2026-12-24
 

@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
-## 1.6.9 - 2026-12-25
+## 1.6.8 - 2026-12-25
 
 ### Cải tiến
 
@@ -12,15 +12,10 @@
 
 ### Sửa lỗi
 
-- Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Ví dụ gõ "row", xoá một chữ rồi gõ "order", trước đây ra "roorder". Xoá phần cuối của "toàn" rồi gõ lại "anf" nay vẫn ra "toàn".
-- Chế độ Anh-Việt giữ đủ chữ của "loss", "less" và "mass" khi gõ sau tiếng Việt, không còn thành "los", "les", "mas".
-
-## 1.6.8 - 2026-12-25
-
-### Sửa lỗi
-
 - Từ gõ ngay sau một phím F không còn mất dấu. Ví dụ bấm F2 để đổi tên file hoặc sửa ô trong Excel rồi gõ "vieetj" nay ra "việt"; trước đây từ đầu tiên giữ nguyên như lúc gõ phím.
 - Phím chỉnh âm lượng và phím phát nhạc không còn làm hỏng từ đang gõ. Từ gõ liền sau phím ở bàn phím số cũng lên dấu bình thường.
+- Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Ví dụ gõ "row", xoá một chữ rồi gõ "order", trước đây ra "roorder". Xoá phần cuối của "toàn" rồi gõ lại "anf" nay vẫn ra "toàn".
+- Chế độ Anh-Việt giữ đủ chữ của "loss", "less" và "mass" khi gõ sau tiếng Việt, không còn thành "los", "les", "mas".
 
 ## 1.6.7 - 2026-12-24
 
