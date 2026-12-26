@@ -317,3 +317,4 @@ void testCapsLock();
 void runBugC2Tests();
 void testFreeMarkEquivalence();
 void testVniRepeatedTone();
+void testToneCorrection();

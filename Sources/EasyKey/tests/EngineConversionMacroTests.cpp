@@ -519,6 +519,31 @@ void testMacroBoundary() {
     expectMacroTyping("english [ko]", "[ko]", L"[kh\u00f4ng]", true);
     expectMacroTyping("english mid-word", "xko ", L"xko ", true);
 
+    //beside brackets and underscores (field report on EasyKey 2.1.0). Telex types the
+    //opening bracket as \u01a1 or \u01b0: it comes back when the word is no word but a macro
+    addMacro("k/c", "kho\xe1\xba\xa3ng c\xc3\xa1" "ch"); //kho\u1ea3ng c\u00e1ch
+    testCfg().useMacro = 1;
+    for (int mixed = 0; mixed < 2; mixed++) {
+        testCfg().mixedEnglish = mixed;
+        for (int type : {vTelex, vVNI, vSimpleTelex1, vSimpleTelex2}) {
+            testCfg().inputType = type;
+            expectMacroTyping("{ko}", "{ko}", L"{kh\u00f4ng}");
+            expectMacroTyping("[ko]", "[ko]", L"[kh\u00f4ng]");
+            expectMacroTyping("{ko} in a sentence", "xa {ko} xa", L"xa {kh\u00f4ng} xa");
+            expectMacroTyping("{ko space", "{ko ", L"{kh\u00f4ng ");
+            expectMacroTyping("_ko_", "_ko_", L"_kh\u00f4ng_");
+            expectMacroTyping("__ko__", "__ko__", L"__kh\u00f4ng__");
+            expectMacroTyping("_ko_ in a sentence", "xa _ko_ xa", L"xa _kh\u00f4ng_ xa");
+            expectMacroTyping("k/c", "k/c ", L"kho\u1ea3ng c\u00e1ch ");
+            expectMacroTyping("{k/c", "{k/c ", L"{kho\u1ea3ng c\u00e1ch ");
+            expectMacroTyping("(k/c)", "(k/c)", L"(kho\u1ea3ng c\u00e1ch)");
+        }
+    }
+    expectMacroTyping("names in code stay", "a_ko_", L"a_ko_"); //mixed mode
+    testCfg().mixedEnglish = 0;
+    testCfg().inputType = vTelex;
+    expectMacroTyping("[n is a word", "[n ", L"\u01a1n ");
+
     testCfg().inputType = savedInputType;
     testCfg().useMacro = 0;
     initMacroMap(nullptr, 0);

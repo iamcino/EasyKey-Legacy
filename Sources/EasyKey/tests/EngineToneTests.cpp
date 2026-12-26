@@ -209,3 +209,57 @@ void testVniRepeatedTone() {
     vKeySetConfig(testCfg());
 }
 
+
+//A wrong tone put right (field reports on EasyKey 2.1.0): the later tone key wins,
+//wherever it stands in the word and also once the word is finished. '<' is Backspace
+void testToneCorrection() {
+    struct Row { const char* keys; const wchar_t* output; };
+    static const Row telex[] = {
+        //in the word, letters in between or not
+        {"caafns ", L"c\u1ea5n "}, {"vieejts ", L"vi\u1ebft "}, {"vieejst ", L"vi\u1ebft "},
+        {"tieesngf ", L"ti\u1ec1ng "}, {"tieesnfg ", L"ti\u1ec1ng "}, {"khoosngr ", L"kh\u1ed5ng "},
+        {"hojcs ", L"h\u00f3c "}, {"toasnf ", L"to\u00e0n "}, {"toasfn ", L"to\u00e0n "}, {"toansfr ", L"to\u1ea3n "},
+        //the same tone once more, letters in between: it is there already
+        {"tieesngs ", L"ti\u1ebfng "}, {"vieejtj ", L"vi\u1ec7t "}, {"caafnf ", L"c\u1ea7n "}, {"toasns ", L"to\u00e1n "},
+        //twice in a row still takes it off
+        {"tieengss", L"ti\u00eangs"}, {"tieesngss", L"ti\u00eangs"}, {"toanss", L"toans"},
+        //English stays
+        {"cars ", L"cars "}, {"tests ", L"tests "}, {"horses ", L"horses "}, {"users ", L"users "},
+        {"offers ", L"offers "}, {"laser ", L"laser "}, {"roasts ", L"roasts "}, {"dests ", L"dests "},
+        {"lists ", L"lists "}, {"gasps ", L"gasps "}, {"masts ", L"masts "},
+        //a finished word, after Backspace over the space or the punctuation
+        {"tieengs <f ", L"ti\u1ec1ng "}, {"tieengs <f <r ", L"ti\u1ec3ng "}, {"tieengs.<f ", L"ti\u1ec1ng "},
+        {"muons <o ", L"mu\u1ed1n "}, {"muons <w ", L"m\u01b0\u1edbn "},
+        //its own tone again: off, and the word stays as shown
+        {"tieengs <s ", L"ti\u00eangs "}, {"tieengs.<s ", L"ti\u00eangs "}, {"tieengs <s.", L"ti\u00eangs."},
+        //z takes the tone off, the next one counts
+        {"toanszf ", L"to\u00e0n "}, {"vieetjzs ", L"vi\u1ebft "},
+    };
+    static const Row vni[] = {
+        {"toa1n2 ", L"to\u00e0n "}, {"tie61n2g ", L"ti\u1ec1ng "}, {"tie61ng <2 ", L"ti\u1ec1ng "},
+        {"ca6n2 <1", L"c\u1ea5n"}, {"muon1 <6 ", L"mu\u1ed1n "}, {"toan102 ", L"to\u00e0n "},
+        {"tie61ng <1 ", L"ti\u1ebfng "}, //VNI keeps the tone it has
+    };
+    static const Row simpleTelex[] = {
+        {"w ", L"w "}, {"tw ", L"tw "}, {"win ", L"win "}, {"www ", L"www "}, {"tuwowng ", L"t\u01b0\u01a1ng "},
+    };
+    vKeyConfig saved = testCfg();
+    testCfg().freeMark = 0;
+    testCfg().checkSpelling = 1;
+    testCfg().restoreIfWrongSpelling = 1;
+    for (int mixed = 0; mixed < 2; mixed++) {
+        testCfg().mixedEnglish = mixed;
+        const char* mode = mixed ? "tone correction, mixed" : "tone correction";
+        testCfg().inputType = vTelex;
+        vKeySetConfig(testCfg());
+        for (auto& row : telex) expectTyping(mode, row.keys, row.output);
+        testCfg().inputType = vVNI;
+        vKeySetConfig(testCfg());
+        for (auto& row : vni) expectTyping(mode, row.keys, row.output);
+        testCfg().inputType = vSimpleTelex1; //the one the app offers
+        vKeySetConfig(testCfg());
+        for (auto& row : simpleTelex) expectTyping(mode, row.keys, row.output);
+    }
+    testCfg() = saved;
+    vKeySetConfig(testCfg());
+}
