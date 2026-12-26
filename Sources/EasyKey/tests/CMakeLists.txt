@@ -348,6 +348,14 @@ if(WIN32)
     endif()
     add_test(NAME UpdateCleanupTests COMMAND UpdateCleanupTests)
 
+    #settings-export.json and update.log: replaced whole, never through a planted junction
+    add_executable(OwnFolderFileTests OwnFolderFileTests.cpp
+        ../win32/EasyKey/EasyKey/OwnFolderFile.cpp)
+    if(MSVC)
+        target_compile_options(OwnFolderFileTests PRIVATE /utf-8)
+    endif()
+    add_test(NAME OwnFolderFileTests COMMAND OwnFolderFileTests)
+
     add_executable(HttpBodyTests HttpBodyTests.cpp
         ../win32/EasyKey/EasyKey/HttpBody.cpp)
     if(MSVC)

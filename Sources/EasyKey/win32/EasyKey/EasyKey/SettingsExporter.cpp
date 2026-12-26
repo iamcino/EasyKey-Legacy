@@ -11,6 +11,7 @@ the MIT license, see LICENSES/MIT.txt.
 -----------------------------------------------------------*/
 #include "stdafx.h"
 #include "SettingsExporter.h"
+#include "OwnFolderFile.h"
 #include "../../../app-core/SettingsExport.h"
 #include "../../../engine/Macro.h"
 #include "../../../engine/SmartSwitchKey.h"
@@ -33,60 +34,17 @@ void SettingsExporter::markChanged() {
 	changed = true;
 }
 
-//Elevated, a write below the user's own folder could be led elsewhere by a planted
-//junction, so it is done with the rights of the desktop's own user
-class DesktopRights {
-	HANDLE token = NULL;
-	bool impersonating = false;
-	bool allowed = false;
-public:
-	DesktopRights() {
-		if (!IsUserAnAdmin()) {
-			allowed = true;
-			return;
-		}
-		DWORD processId = 0;
-		GetWindowThreadProcessId(GetShellWindow(), &processId);
-		HANDLE process = processId ? OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId) : NULL;
-		HANDLE shellToken = NULL;
-		if (process && OpenProcessToken(process, TOKEN_QUERY | TOKEN_DUPLICATE, &shellToken) &&
-			DuplicateTokenEx(shellToken, TOKEN_QUERY | TOKEN_IMPERSONATE | TOKEN_DUPLICATE, NULL, SecurityImpersonation, TokenImpersonation, &token))
-			allowed = impersonating = ImpersonateLoggedOnUser(token) != FALSE;
-		if (shellToken)
-			CloseHandle(shellToken);
-		if (process)
-			CloseHandle(process);
-	}
-	~DesktopRights() {
-		if (impersonating)
-			RevertToSelf();
-		if (token)
-			CloseHandle(token);
-	}
-	bool ok() const { return allowed; }
-	HANDLE user() const { return token; }
-};
+#define OWN_FOLDER L"EasyKey Legacy"
+#define EXPORT_FILE L"settings-export.json"
+#define UPDATE_LOG_FILE L"update.log"
 
-static wstring exportFolder(const DesktopRights& rights) {
+static wstring localAppData() {
 	PWSTR local = NULL;
 	wstring folder;
-	if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, rights.user(), &local)))
-		folder = wstring(local) + L"\\EasyKey Legacy";
+	if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, NULL, &local)))
+		folder = local;
 	CoTaskMemFree(local);
 	return folder;
-}
-
-static string readFile(const wstring& path) {
-	string data;
-	HANDLE file = CreateFile(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
-	if (file == INVALID_HANDLE_VALUE)
-		return data;
-	char part[16384];
-	DWORD size = 0;
-	while (ReadFile(file, part, sizeof(part), &size, NULL) && size > 0)
-		data.append(part, size);
-	CloseHandle(file);
-	return data;
 }
 
 //precomposed letters, and no byte that is not UTF-8
@@ -118,22 +76,11 @@ static void writeSnapshot(SettingsSnapshot& snapshot) {
 	}
 	const string json = settingsToJson(snapshot);
 
-	DesktopRights rights;
-	wstring folder = rights.ok() ? exportFolder(rights) : L"";
-	if (folder.empty() || stopped)
+	const wstring base = localAppData();
+	string old;
+	if (base.empty() || stopped || (readOwnFile(base, OWN_FOLDER, EXPORT_FILE, old) && old == json))
 		return;
-	const wstring path = folder + L"\\settings-export.json", part = path + L".tmp";
-	if (readFile(path) == json)
-		return;
-	CreateDirectory(folder.c_str(), NULL);
-	HANDLE file = CreateFile(part.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (file == INVALID_HANDLE_VALUE)
-		return;
-	DWORD written = 0;
-	bool whole = WriteFile(file, json.data(), (DWORD)json.size(), &written, NULL) && written == json.size() && FlushFileBuffers(file);
-	CloseHandle(file);
-	if (!whole || !MoveFileEx(part.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
-		DeleteFile(part.c_str());
+	writeOwnFile(base, OWN_FOLDER, EXPORT_FILE, json);
 }
 
 static std::unique_ptr<SettingsSnapshot> takeSnapshot() {
@@ -197,40 +144,29 @@ void SettingsExporter::flush() {
 //one line at a time; past the limit the older half goes
 void SettingsExporter::logUpdate(const wstring& line) {
 	std::lock_guard<std::mutex> lock(fileLock);
-	DesktopRights rights;
-	const wstring folder = rights.ok() ? exportFolder(rights) : L"";
-	if (folder.empty() || stopped)
+	const wstring base = localAppData();
+	if (base.empty() || stopped)
 		return;
-	CreateDirectory(folder.c_str(), NULL);
-	const wstring path = folder + L"\\update.log";
 	SYSTEMTIME now = {};
 	GetLocalTime(&now);
 	wchar_t time[32];
 	swprintf_s(time, L"%04d-%02d-%02d %02d:%02d:%02d ", now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond);
-	string text = readFile(path);
-	const bool full = text.size() > MAX_UPDATE_LOG;
-	if (full)
-		text = text.substr(text.find('\n', text.size() / 2) + 1);
-	else
-		text.clear();
+	string text;
+	readOwnFile(base, OWN_FOLDER, UPDATE_LOG_FILE, text);
+	if (text.size() > MAX_UPDATE_LOG)
+		text.erase(0, text.find('\n', text.size() / 2) + 1);
 	text += wideStringToUtf8(time + line) + "\r\n";
-	HANDLE file = CreateFile(path.c_str(), full ? GENERIC_WRITE : FILE_APPEND_DATA, FILE_SHARE_READ, NULL,
-		full ? CREATE_ALWAYS : OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (file == INVALID_HANDLE_VALUE)
-		return;
-	DWORD written = 0;
-	WriteFile(file, text.data(), (DWORD)text.size(), &written, NULL);
-	CloseHandle(file);
+	writeOwnFile(base, OWN_FOLDER, UPDATE_LOG_FILE, text);
 }
 
 void SettingsExporter::remove() {
 	stopped = true;
 	std::lock_guard<std::mutex> lock(fileLock);
-	DesktopRights rights;
-	const wstring folder = rights.ok() ? exportFolder(rights) : L"";
-	if (folder.empty())
+	const wstring base = localAppData(), folder = base + L"\\" OWN_FOLDER;
+	const DWORD attributes = GetFileAttributes(folder.c_str());
+	if (base.empty() || attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT))
 		return;
-	DeleteFile((folder + L"\\settings-export.json").c_str());
-	DeleteFile((folder + L"\\update.log").c_str());
+	DeleteFile((folder + L"\\" EXPORT_FILE).c_str());
+	DeleteFile((folder + L"\\" UPDATE_LOG_FILE).c_str());
 	RemoveDirectory(folder.c_str()); //only when nothing else is in it
 }

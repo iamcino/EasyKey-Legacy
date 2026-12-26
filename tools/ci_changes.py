@@ -33,6 +33,7 @@ APP_TESTS = {
     WIN32 + "EasyKey.cpp": HOOK,
     WIN32 + "UpdateSignature.*": {**SIGNATURE, "app": True},
     WIN32 + "UpdateCleanup.*": {"windows": {"UpdateCleanupTests"}, "app": True},
+    WIN32 + "OwnFolderFile.*": {"windows": {"OwnFolderFileTests"}, "app": True},
     WIN32 + "HttpBody.*": {"windows": {"HttpBodyTests"}, "app": True},
 }
 
