@@ -2,6 +2,15 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## 1.6.9 - 2026-12-26
+
+### Fixed
+
+- Typing the tone a word already has, with letters in between, no longer turns the word back into its keys. For example "tieesngs" now gives "tiếng" and "vieejtj" gives "việt"; they gave "tieesng" and "vieejt". English words such as "tests" stay as they are.
+- Going back to a finished word and typing its own tone again only takes the tone off: "tiếng" becomes "tiêngs", no longer "tieengs".
+- Shortcuts expand between curly and square brackets in Telex, for example "{ko}" gives "{không}". In Mixed mode "_ko_" now gives "_không_".
+- Shortcuts with a symbol inside, such as "k/c", also expand after an opening bracket.
+
 ## 1.6.8 - 2026-12-25
 
 ### Changed

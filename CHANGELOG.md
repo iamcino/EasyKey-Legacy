@@ -2,6 +2,15 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## 1.6.9 - 2026-12-26
+
+### Sửa lỗi
+
+- Gõ lại đúng dấu đã có khi còn chữ ở giữa không còn trả từ về phím gõ. Ví dụ "tieesngs" nay ra "tiếng", "vieejtj" ra "việt"; trước đây ra "tieesng" và "vieejt". Từ tiếng Anh như "tests" vẫn giữ nguyên.
+- Quay lại từ vừa gõ xong rồi gõ lại chính dấu của nó thì từ chỉ mất dấu, ví dụ "tiếng" thành "tiêngs", không còn thành "tieengs".
+- Gõ tắt bung được khi đứng giữa ngoặc nhọn và ngoặc vuông trong kiểu Telex, ví dụ "{ko}" ra "{không}". Trong chế độ Anh-Việt, "_ko_" nay ra "_không_".
+- Từ gõ tắt có dấu ở giữa như "k/c" bung được cả khi đứng sau dấu mở ngoặc.
+
 ## 1.6.8 - 2026-12-25
 
 ### Cải tiến
