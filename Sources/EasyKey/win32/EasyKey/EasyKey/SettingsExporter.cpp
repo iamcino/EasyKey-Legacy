@@ -22,6 +22,7 @@ the MIT license, see LICENSES/MIT.txt.
 
 //going back and forth between apps with different modes counts as a change each time
 #define MIN_WRITE_INTERVAL 30000
+#define MAX_UPDATE_LOG (256 * 1024)
 
 static std::atomic<bool> changed(true); //the start writes once
 static ULONGLONG lastWrite = 0;
@@ -193,6 +194,35 @@ void SettingsExporter::flush() {
 	writeSnapshot(*takeSnapshot());
 }
 
+//one line at a time; past the limit the older half goes
+void SettingsExporter::logUpdate(const wstring& line) {
+	std::lock_guard<std::mutex> lock(fileLock);
+	DesktopRights rights;
+	const wstring folder = rights.ok() ? exportFolder(rights) : L"";
+	if (folder.empty() || stopped)
+		return;
+	CreateDirectory(folder.c_str(), NULL);
+	const wstring path = folder + L"\\update.log";
+	SYSTEMTIME now = {};
+	GetLocalTime(&now);
+	wchar_t time[32];
+	swprintf_s(time, L"%04d-%02d-%02d %02d:%02d:%02d ", now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond);
+	string text = readFile(path);
+	const bool full = text.size() > MAX_UPDATE_LOG;
+	if (full)
+		text = text.substr(text.find('\n', text.size() / 2) + 1);
+	else
+		text.clear();
+	text += wideStringToUtf8(time + line) + "\r\n";
+	HANDLE file = CreateFile(path.c_str(), full ? GENERIC_WRITE : FILE_APPEND_DATA, FILE_SHARE_READ, NULL,
+		full ? CREATE_ALWAYS : OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (file == INVALID_HANDLE_VALUE)
+		return;
+	DWORD written = 0;
+	WriteFile(file, text.data(), (DWORD)text.size(), &written, NULL);
+	CloseHandle(file);
+}
+
 void SettingsExporter::remove() {
 	stopped = true;
 	std::lock_guard<std::mutex> lock(fileLock);
@@ -201,5 +231,6 @@ void SettingsExporter::remove() {
 	if (folder.empty())
 		return;
 	DeleteFile((folder + L"\\settings-export.json").c_str());
+	DeleteFile((folder + L"\\update.log").c_str());
 	RemoveDirectory(folder.c_str()); //only when nothing else is in it
 }

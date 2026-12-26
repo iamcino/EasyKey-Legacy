@@ -60,6 +60,7 @@ CORE_TESTS = {
     CORE + "SettingsExport.h": only("SettingsExportTests"),
     CORE + "TrayMenuModel.*": only("TrayMenuModelTests"),
     CORE + "UiTextScale.h": only("UiTextScaleTests"),
+    CORE + "UpdateAttempts.h": only("UpdateAttemptsTests"),
     CORE + "UpdateNoticePolicy.h": only("UpdateNoticePolicyTests"),
     CORE + "VersionToken.h": only("VersionTokenTests"),
 }

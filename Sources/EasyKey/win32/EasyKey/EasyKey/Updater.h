@@ -16,7 +16,7 @@ the MIT license, see LICENSES/MIT.txt.
  * Updates the exe in place, whatever its name (the release file is EasyKey-Legacy.exe, see LegacyIdentity.h), from the GitHub or GitLab release (whichever answers). The new exe is downloaded
  * over HTTPS, checked against the SHA-256 published next to it and against the
  * pinned EasyKey Authenticode certificate (UpdateSignature.h). The running
- * exe is renamed to EasyKey.old.exe, the new one takes its name and starts, and
+ * exe is renamed to EasyKey.old.exe (or EasyKey.old.<n>.exe while that one is locked), the new one takes its name and starts, and
  * the old file is deleted in the background once the next start is up. Nothing is installed without asking.
  */
 //result of an Updater::checkInline, delivered to the About window
@@ -55,7 +55,7 @@ public:
 	static wstring releaseNotesUrl(const wstring& version);
 	//on start, after an update: wait for the previous EasyKey to exit
 	static void finishPreviousUpdate();
-	//once the engine and tray are up: delete EasyKey.old.exe in the background
+	//once the engine and tray are up: delete the old exes in the background
 	static void cleanupPreviousUpdate();
 	//start the EasyKey at path, which waits for this one, and exit.
 	//heldFile is the verified install handle, kept open across

@@ -2,6 +2,23 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## 1.6.9 - 2026-12-26
+
+### Changed
+
+- When an update does not finish, EasyKey Legacy says why and offers **Try again**. The reason also goes to `update.log` in `%LOCALAPPDATA%\EasyKey Legacy`, which stays on your PC.
+
+### Fixed
+
+- An update no longer stops when the old version's file is still locked, or when the old version does not exit.
+- A damaged download is fetched again, also from the other server, instead of ending in an error.
+- When an antivirus removes the new file during an update, the version you were using goes back in its place.
+- A check for updates that fails is repeated after 1, 5 and 30 minutes instead of 6 hours later.
+- Typing the tone a word already has, with letters in between, no longer turns the word back into its keys. For example "tieesngs" now gives "tiếng" and "vieejtj" gives "việt"; they gave "tieesng" and "vieejt". English words such as "tests" stay as they are.
+- Going back to a finished word and typing its own tone again only takes the tone off: "tiếng" becomes "tiêngs", no longer "tieengs".
+- Shortcuts expand between curly and square brackets in Telex, for example "{ko}" gives "{không}". In Mixed mode "_ko_" now gives "_không_".
+- Shortcuts with a symbol inside, such as "k/c", also expand after an opening bracket.
+
 ## 1.6.8 - 2026-12-25
 
 ### Changed

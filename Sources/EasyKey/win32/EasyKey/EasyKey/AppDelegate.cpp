@@ -34,8 +34,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"Gõ tắt có sẵn như \"ko\" không còn ra chữ hỏng. Xoá bớt chữ rồi gõ tiếp không còn làm chữ đã xoá hiện lại. Từ gõ ngay sau phím F không còn mất dấu. Chế độ Anh-Việt có biểu tượng khay EV."
-#define WHATS_NEW_EN L"Built-in shortcuts such as \"ko\" no longer give broken text. Deleted letters no longer come back when you type on after Backspace. A word typed right after an F key keeps its marks. Mixed mode has its own EV tray icon."
+#define WHATS_NEW_VI L"Gõ sai dấu rồi gõ lại đúng dấu nay chắc hơn, cả khi phím dấu nằm giữa từ. Gõ tắt bung được cả khi đứng giữa ngoặc nhọn, ngoặc vuông hay dấu gạch dưới."
+#define WHATS_NEW_EN L"Typing the right tone after a wrong one is more reliable, also when the tone key sits mid-word. Shortcuts now expand inside curly and square brackets and between underscores."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)

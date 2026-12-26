@@ -316,6 +316,10 @@ elseif(UNIX AND NOT APPLE)
 endif()
 add_test(NAME PendingStallTests COMMAND PendingStallTests)
 
+#update: which host and how often a download is tried, when a failed check is repeated
+add_executable(UpdateAttemptsTests UpdateAttemptsTests.cpp)
+add_test(NAME UpdateAttemptsTests COMMAND UpdateAttemptsTests)
+
 #Windows-only: deleting EasyKey.old.exe after an update (locked, read-only, directory),
 #and the updater's Authenticode check against the pinned EasyKey certificate
 if(WIN32)

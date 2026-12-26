@@ -57,6 +57,9 @@
     <ClInclude Include="..\..\..\app-core\SettingsExport.h">
       <Filter>app-core</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\app-core\UpdateAttempts.h">
+      <Filter>app-core</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\app-core\MoveOffer.h">
       <Filter>app-core</Filter>
     </ClInclude>

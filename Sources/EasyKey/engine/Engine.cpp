@@ -133,6 +133,9 @@ static bool _englishRestoreLatch = false; //tone key followed by a letter (freeM
 static bool _englishUndoPending = false; //doubled tone key undid the mark; a vowel next means English ("message")
 static bool _toneMidWord = false; //tone key followed by a letter (freeMark off): decided at the word break
 static bool _toneKeptByDelete = false; //Backspace took letters of a word whose tone stayed: typing them again may bring the tone key again
+static bool _toneJustKept = false; //the last key was a tone the word had already: once more is the doubled key
+static bool _wordReopened = false; //Backspace went over the space or punctuation after a word: its last tone key is old news
+static bool _toneTakenOff = false; //in such a word the tone key again took the tone off: the word stays as shown at its break
 static bool _toneWasLast = false; //that tone key came after the letters now gone ("chám", Backspace, "m"): no English mid-word key ("chasm")
 //Vietnamese mode: the word before, for the mid-word tone key. Kept as
 //plain data and read only when needed, so typing allocates nothing more
@@ -252,6 +255,8 @@ bool isQuickConsonantBreakCode(const int& data) {
     return false;
 }
 
+void checkSpelling(const bool& forceCheckVowel);
+
 //A macro name is the word right before a boundary. Every character that is not
 //part of a word is a boundary: Enter and each printable punctuation key - the
 //character keys except a digit typed without Shift ("(" is Shift+9, so it is
@@ -283,9 +288,40 @@ static bool isInternalApostrophe(size_t index) {
            !isMacroBoundaryKey(hMacroKey[index + 1]);
 }
 
+//Telex turns an opening bracket into ơ or ư, so "{ko" is shown as "Ơko". When that
+//is no Vietnamese word and the rest is a macro name, the bracket was meant as one:
+//it comes back in front of the expansion
+static bool findMacroAfterBracketLetter(vector<Uint32>& key) {
+    if (_rawKeys.size() < 2 || !IS_BRACKET_KEY((_rawKeys[0] & CHAR_MASK)))
+        return false;
+    //a closing bracket is in the raw keys already, not in the macro key yet
+    size_t length = _rawKeys.size();
+    if (IS_BRACKET_KEY((_rawKeys[length - 1] & CHAR_MASK)))
+        length--;
+    if (length < 2 || hMacroKey.size() < length)
+        return false;
+    const size_t start = hMacroKey.size() - length;
+    if (!(hMacroKey[start] & (CHAR_CODE_MASK | TONEW_MASK)) ||
+        !std::equal(hMacroKey.begin() + start + 1, hMacroKey.end(), _rawKeys.begin() + 1))
+        return false;
+    const bool savedDisable = tempDisableKey;
+    checkSpelling(true);
+    const bool invalid = tempDisableKey;
+    tempDisableKey = savedDisable;
+    if (!invalid)
+        return false;
+    key.assign(hMacroKey.begin() + start + 1, hMacroKey.end());
+    if (!findMacro(key, hMacroData))
+        return false;
+    hMacroData.insert(hMacroData.begin(), _rawKeys[0]);
+    hBPC = (Byte)length;
+    return true;
+}
+
 //Look the macro up for the keys typed so far: the whole run first, so a name
-//with punctuation in it ("dc.") still matches, then the word after the last
-//boundary, so "(ko" finds "ko". hBPC is set to the length that gets replaced.
+//with punctuation in it ("dc.") still matches, then without the punctuation it
+//opens with ("{k/c"), then the word after the last boundary, so "(ko" finds
+//"ko". hBPC is set to the length that gets replaced.
 static vector<Uint32> _macroLookupKey; //reused: assign keeps its capacity, so a lookup allocates nothing per word
 static bool findMacroAtWordEnd() {
     vector<Uint32>& key = _macroLookupKey; //findMacro rewrites the key it is given, so it gets a copy
@@ -294,11 +330,23 @@ static bool findMacroAtWordEnd() {
         hBPC = (Byte)hMacroKey.size();
         return true;
     }
+    if (findMacroAfterBracketLetter(key))
+        return true;
+    size_t opened = 0;
+    while (opened < hMacroKey.size() && isMacroBoundaryKey(hMacroKey[opened]))
+        opened++;
     size_t start = hMacroKey.size();
     while (start > 0 && (!isMacroBoundaryKey(hMacroKey[start - 1]) || isInternalApostrophe(start - 1)))
         start--;
     if (start == 0 || start == hMacroKey.size())
         return false;
+    if (opened > 0 && opened < start) {
+        key.assign(hMacroKey.begin() + opened, hMacroKey.end());
+        if (findMacro(key, hMacroData)) {
+            hBPC = (Byte)key.size();
+            return true;
+        }
+    }
     key.assign(hMacroKey.begin() + start, hMacroKey.end());
     if (findMacro(key, hMacroData)) {
         hBPC = (Byte)key.size();
@@ -761,6 +809,7 @@ void saveWord() {
     _englishUndoPending = false;
     _toneMidWord = false;
     _toneKeptByDelete = _toneWasLast = false;
+    _toneJustKept = _wordReopened = _toneTakenOff = false;
     //save word history
     if (hCode != vReplaceMaro) {
         if (_index > 0) {
@@ -844,6 +893,8 @@ void restoreLastTypingState() {
                 }
                 _stateIndex = (Byte)state.keyStates.size();
                 _rawKeys = state.rawKeys;
+                _wordReopened = true;
+                _toneTakenOff = false;
                 if (vKeyActiveConfig().checkSpelling)
                     checkSpelling();
             }
@@ -938,18 +989,25 @@ static void dropKeysOfLastLetter() {
         KeyStates[_stateIndex++] = _rawKeys[n];
     _toneMidWord = _toneMidWord && tone && !shaped && toneInside;
     _toneKeptByDelete = tone;
+    _toneJustKept = false;
     _toneWasLast = _toneWasLast && tone;
 }
 
-//After Backspace took letters of a word that kept its tone ("toàn", twice Backspace: "tò"), people type the
-//rest again with its tone key ("anf"). The tone is there already: that key is not the doubled key that
-//undoes it. Holds for one key, and not when the keys spell an English word ("resets")
+//The tone key once more with letters in between ("tieesngs"): the tone is there already, that key is not
+//the doubled key that undoes it. So too after Backspace took letters of a word that kept its tone ("toàn",
+//twice Backspace: "tò") and people type the rest again with its tone key ("anf"), where it holds for one
+//key. Not when the keys spell an English word ("tests", "resets")
 static bool isToneTypedAgain(const Uint16& data) {
-    if (!_toneKeptByDelete || !IS_MARK_KEY(data) || tempDisableKey || _englishRestoreLatch || _index == 0)
+    const bool doubled = _toneJustKept;
+    _toneJustKept = false;
+    const bool apart = !doubled && _rawKeys.size() >= 2 && IS_MARK_KEY(data) &&
+        (_rawKeys[_rawKeys.size() - 2] & CHAR_MASK) != data;
+    if ((!_toneKeptByDelete && !apart) || !IS_MARK_KEY(data) || tempDisableKey || _englishRestoreLatch || _index == 0)
         return false;
     bool same = false;
     for (int n = 0; n < _index; n++)
         same = same || (TypingWord[n] & MARK_MASK) == toneMaskOf(data);
+    const bool keptByDelete = _toneKeptByDelete;
     _toneKeptByDelete = false;
     if (!same || vKeyActiveConfig().inputType == vVNI) //VNI keeps the tone by itself (insertMark)
         return false;
@@ -959,7 +1017,18 @@ static bool isToneTypedAgain(const Uint16& data) {
         keys += (char)(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
     }
     int english = 0, vietnamese = 0;
-    return !findMixedWord(keys, english, vietnamese) || english <= vietnamese;
+    if (findMixedWord(keys, english, vietnamese) && english > vietnamese)
+        return false;
+    if (keptByDelete)
+        return true;
+    //"roasts", "dests": a plural the list lacks. No Vietnamese word needs its tone key twice there
+    keys.pop_back();
+    if (findMixedWord(keys, english, vietnamese) && english > vietnamese)
+        return false;
+    bool shaped = false;
+    for (int n = 0; n < _index; n++)
+        shaped = shaped || (TypingWord[n] & (TONE_MASK | TONEW_MASK));
+    return shaped || !(IS_KEY_S(data) && (CHR(_index - 1) == KEY_T || CHR(_index - 1) == KEY_P));
 }
 
 void startNewSession() {
@@ -971,6 +1040,7 @@ void startNewSession() {
     _englishUndoPending = false;
     _toneMidWord = false;
     _toneKeptByDelete = _toneWasLast = false;
+    _toneJustKept = _wordReopened = _toneTakenOff = false;
     _stateIndex = 0;
     _rawKeys.clear();
     _hasHandledMacro = false;
@@ -1302,8 +1372,11 @@ void insertMark(const Uint32& markMask, const bool& canModifyFlag) {
         }
         
         TypingWord[VWSM] &= ~MARK_MASK;
-        if (canModifyFlag)
+        if (canModifyFlag) {
             hCode = vRestore;
+            for (ii = 0; _wordReopened && ii < _index; ii++) //"tieengs", back to it, "s": tiêngs, not its keys
+                _toneTakenOff = _toneTakenOff || (TypingWord[ii] & (TONE_MASK | TONEW_MASK));
+        }
         for (ii = VSI; ii < _index; ii++) {
             TypingWord[ii] &= ~MARK_MASK;
             hData[kk--] = GET(TypingWord[ii]);
@@ -1947,7 +2020,7 @@ bool syllableGateInvalid() {
 }
 
 bool checkSyllableGate(const int& handleCode) {
-    if (!syllableGateInvalid())
+    if (_toneTakenOff || !syllableGateInvalid())
         return false;
     hCode = static_cast<Byte>(handleCode);
     hBPC = _index;
@@ -1962,7 +2035,7 @@ bool checkSyllableGate(const int& handleCode) {
 }
 
 bool checkRestoreIfWrongSpelling(const int& handleCode) {
-    if (_stateIndex == 0) return false;
+    if (_stateIndex == 0 || _toneTakenOff) return false;
     bool undone = hasTripleW();
     for (ii = 0; ii < _index; ii++) {
         if (undone || (!IS_CONSONANT(CHR(ii)) &&
@@ -1988,6 +2061,8 @@ bool checkRestoreIfWrongSpelling(const int& handleCode) {
 //The decision itself lives in MixedModeDecider; this adapter gathers the
 //engine-side inputs in the original order and executes the decision.
 bool checkMixedEnglish(const int& handleCode, const bool& spaceFollows) {
+    if (_toneTakenOff)
+        return false;
     MixedWordInput in{};
     bool toneMidEnglish = false, toneMidShown = false;
     in.valid = !(_index == 0 || _rawKeys.size() == 0 || _rawKeys.size() > MAX_BUFF || _longWordHelper.size() > 0);
@@ -2249,7 +2324,10 @@ void vKeyHandleEvent(const vKeyEvent& event,
     bool numBreak = IS_NUMBER_KEY(data) && capsStatus == 1;
     if (vKeyActiveConfig().mixedEnglish && _index > 0) {
         if ((data == KEY_MINUS && capsStatus == 1) || (data == KEY_2 && capsStatus == 1)) {
-            wordBreak = false;
+            //"_ko_": the underscore closes a shortcut that another one opened
+            const bool closesMacro = data == KEY_MINUS && vKeyActiveConfig().useMacro && !_hasHandledMacro &&
+                hMacroKey.size() > 1 && hMacroKey[0] == (KEY_MINUS | CAPS_MASK) && findMacroAtWordEnd();
+            wordBreak = closesMacro;
             numBreak = false;
         }
     }
@@ -2322,6 +2400,11 @@ void vKeyHandleEvent(const vKeyEvent& event,
         //insert key for macro function
         if (vKeyActiveConfig().useMacro) {
             if (_isCharKeyCode) {
+                if (hCode == vRestoreAndStartNewSession && hBPC <= hMacroKey.size()) { //the keys that came back are what is shown now
+                    hMacroKey.resize(hMacroKey.size() - hBPC);
+                    for (i = hNCC; i > 0; i--)
+                        hMacroKey.push_back(hData[i - 1]);
+                }
                 hMacroKey.push_back(data | (_isCaps ? CAPS_MASK : 0));
             } else {
                 hMacroKey.clear();
@@ -2520,6 +2603,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
         if (englishRestored) {
             //the packet above already carries the whole raw word
         } else if (isToneTypedAgain(data)) {
+            _toneJustKept = true;
             hCode = vWillProcess; //the key is taken, the word on screen stays
             hBPC = 0;
             hNCC = 0;
@@ -2616,24 +2700,12 @@ void vKeyHandleEvent(const vKeyEvent& event,
             } else if (hCode == vDoNothing) {
                 hMacroKey.push_back(data | (_isCaps ? CAPS_MASK : 0));
             } else if (hCode == vWillProcess || hCode == vRestore) {
-                for (i = 0; i < hBPC; i++) {
-                    if (hMacroKey.size() > 0) {
-                        hMacroKey.pop_back();
-                    }
-                }
-                // A whole-token rewrite that shortens the word (Ađrơng, 7 backspaces
-                // and 6 cells) would start this copy at -1. Read the displayed
-                // word from the front instead, and leave every non-negative
-                // start on the original loop.
-                int start = (int)_index - (int)hBPC;
-                if (start < 0) {
-                    for (i = 0; i < _index; i++) {
-                        hMacroKey.push_back(TypingWord[i]);
-                    }
-                } else {
-                    for (i = _index - hBPC; i < hNCC + (_index - hBPC); i++) {
-                        hMacroKey.push_back(TypingWord[i]);
-                    }
+                //the word on screen is TypingWord now: take the old one out and copy it whole.
+                //A lone w or bracket that became ư or ơ replaces nothing, a doubled key
+                //leaves its letter behind, so the packet's counts do not say what to copy
+                hMacroKey.resize(hMacroKey.size() - std::min<size_t>(screenBefore, hMacroKey.size()));
+                for (i = 0; i < _index; i++) {
+                    hMacroKey.push_back(TypingWord[i]);
                 }
             }
         }

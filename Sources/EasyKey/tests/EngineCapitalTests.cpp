@@ -176,6 +176,14 @@ int main() {
     type("chao");
     expect("e enter capitalizes", L"xin\nChao");
 
+    //e2) Enter, then a click back into the sentence above: the Enter is old news
+    fresh();
+    type("xin");
+    key(KEY_ENTER);
+    click();
+    type("chao");
+    expect("e2 click-after-enter lowercase", L"xin\nchao");
+
     //f) Mouse after dot (status 1): click disarms, no capital after space
     fresh();
     type("xin.");

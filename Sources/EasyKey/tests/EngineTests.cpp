@@ -44,6 +44,7 @@ int main(int argc, char** argv) {
     testDefaultGames();
     testFreeMarkEquivalence();
     testVniRepeatedTone();
+    testToneCorrection();
     printf("%d/%d engine tests passed\n", total - failures, total);
     return failures == 0 ? 0 : 1;
 }
