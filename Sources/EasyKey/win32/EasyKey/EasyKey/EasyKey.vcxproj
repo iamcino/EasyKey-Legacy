@@ -159,6 +159,7 @@
     <ClInclude Include="ThemeHelper.h" />
     <ClInclude Include="Updater.h" />
     <ClInclude Include="HttpBody.h" />
+    <ClInclude Include="OwnFolderFile.h" />
     <ClInclude Include="SettingsExporter.h" />
     <ClInclude Include="UpdateCleanup.h" />
     <ClInclude Include="UpdateSignature.h" />
@@ -195,6 +196,7 @@
     <ClCompile Include="FlyoutWindow.cpp" />
     <ClCompile Include="Updater.cpp" />
     <ClCompile Include="HttpBody.cpp" />
+    <ClCompile Include="OwnFolderFile.cpp" />
     <ClCompile Include="SettingsExporter.cpp" />
     <ClCompile Include="UpdateCleanup.cpp" />
     <ClCompile Include="UpdateSignature.cpp" />
