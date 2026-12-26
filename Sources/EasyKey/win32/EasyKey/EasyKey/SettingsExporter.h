@@ -22,6 +22,9 @@ public:
 	static void tick();
 	//writes now if something changed, before the program exits
 	static void flush();
-	//deletes the file and writes no more: Legacy is being removed
+	//adds a line to update.log beside that file: how an update went, never sent anywhere.
+	//It is here because writing below the user's folder needs the same care when elevated
+	static void logUpdate(const wstring& line);
+	//deletes both files and writes no more: Legacy is being removed
 	static void remove();
 };

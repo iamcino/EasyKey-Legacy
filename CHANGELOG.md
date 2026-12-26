@@ -4,8 +4,16 @@
 
 ## 1.6.9 - 2026-12-26
 
+### Cải tiến
+
+- Cập nhật không thành công thì EasyKey Legacy nói rõ lý do và có nút **Thử lại**. Lý do cũng được ghi vào `update.log` trong `%LOCALAPPDATA%\EasyKey Legacy`, chỉ nằm trên máy bạn.
+
 ### Sửa lỗi
 
+- Cập nhật không còn dừng khi file của bản cũ còn bị khoá, hoặc khi bản cũ không chịu thoát.
+- File tải về bị hỏng thì EasyKey Legacy tự tải lại, kể cả từ máy chủ còn lại, thay vì báo lỗi ngay.
+- Phần mềm diệt virus xoá mất file mới giữa lúc cập nhật thì bản đang dùng được trả lại chỗ cũ.
+- Lần kiểm tra bản mới không thành công được thử lại sau 1, 5 và 30 phút, không phải đợi 6 giờ.
 - Gõ lại đúng dấu đã có khi còn chữ ở giữa không còn trả từ về phím gõ. Ví dụ "tieesngs" nay ra "tiếng", "vieejtj" ra "việt"; trước đây ra "tieesng" và "vieejt". Từ tiếng Anh như "tests" vẫn giữ nguyên.
 - Quay lại từ vừa gõ xong rồi gõ lại chính dấu của nó thì từ chỉ mất dấu, ví dụ "tiếng" thành "tiêngs", không còn thành "tieengs".
 - Gõ tắt bung được khi đứng giữa ngoặc nhọn và ngoặc vuông trong kiểu Telex, ví dụ "{ko}" ra "{không}". Trong chế độ Anh-Việt, "_ko_" nay ra "_không_".

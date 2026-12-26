@@ -84,6 +84,44 @@ int main() {
     check(directory && !cleanupOldUpdateFile(path, 1, 0), "directory is never recursively removed");
     if (directory) RemoveDirectoryW(path.c_str());
 
+    // an update while the backup of the one before is still held
+    const std::wstring folder = path + L".d\\";
+    check(CreateDirectoryW(folder.c_str(), nullptr) != FALSE, "update folder created");
+    auto make = [&](const wchar_t* leaf, DWORD share) {
+        return CreateFileW((folder + leaf).c_str(), GENERIC_WRITE, share, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    };
+    auto exists = [&](const wchar_t* leaf) {
+        return GetFileAttributesW((folder + leaf).c_str()) != INVALID_FILE_ATTRIBUTES;
+    };
+    const std::wstring exe = folder + L"EasyKey Legacy.exe";
+    std::wstring backup;
+    DWORD error = 0;
+    CloseHandle(make(L"EasyKey Legacy.exe", 0));
+    CloseHandle(make(L"EasyKey.old.exe", 0));
+    check(moveRunningExeAside(exe, folder, backup, error) && backup == folder + L"EasyKey.old.exe", "a free backup name is reused");
+    HANDLE held = make(L"EasyKey.old.exe", FILE_SHARE_READ), held1 = make(L"EasyKey.old.1.exe", FILE_SHARE_READ);
+    CloseHandle(make(L"EasyKey Legacy.exe", 0));
+    check(moveRunningExeAside(exe, folder, backup, error) && backup == folder + L"EasyKey.old.2.exe" &&
+        !exists(L"EasyKey Legacy.exe"), "held backups do not stop the update");
+    HANDLE running = make(L"EasyKey Legacy.exe", 0);
+    check(!moveRunningExeAside(exe, folder, backup, error) && error == ERROR_SHARING_VIOLATION && exists(L"EasyKey Legacy.exe"),
+        "an exe that cannot be renamed stays, with its error");
+    CloseHandle(running);
+    CloseHandle(make(L"EasyKey.new.0123456789abcdef0123456789abcdef.exe", 0));
+    CloseHandle(make(L"EasyKey.new.mine.exe", 0));
+    CloseHandle(make(L"EasyKey.old.copy.exe", 0));
+    CloseHandle(held1);
+    cleanupUpdateFiles(folder, 2, 1);
+    check(exists(L"EasyKey.old.exe") && !exists(L"EasyKey.old.1.exe") && !exists(L"EasyKey.old.2.exe") &&
+        !exists(L"EasyKey.new.0123456789abcdef0123456789abcdef.exe"), "every free leftover goes, a held one waits");
+    check(exists(L"EasyKey Legacy.exe") && exists(L"EasyKey.new.mine.exe") && exists(L"EasyKey.old.copy.exe"), "other files stay");
+    CloseHandle(held);
+    cleanupUpdateFiles(folder, 2, 1);
+    check(!exists(L"EasyKey.old.exe"), "the held backup goes later");
+    for (const wchar_t* leaf : {L"EasyKey Legacy.exe", L"EasyKey.new.mine.exe", L"EasyKey.old.copy.exe"})
+        DeleteFileW((folder + leaf).c_str());
+    RemoveDirectoryW(folder.c_str());
+
     std::printf("%d/%d updater cleanup tests passed\n", total - failures, total);
     return failures ? 1 : 0;
 }

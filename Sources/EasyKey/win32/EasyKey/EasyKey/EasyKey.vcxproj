@@ -108,6 +108,7 @@
     <ClInclude Include="..\..\..\app-core\UiTextScale.h" />
     <ClInclude Include="..\..\..\app-core\UpdateNoticePolicy.h" />
     <ClInclude Include="..\..\..\app-core\MoveOffer.h" />
+    <ClInclude Include="..\..\..\app-core\UpdateAttempts.h" />
     <ClInclude Include="..\..\..\app-core\SettingsExport.h" />
     <ClInclude Include="..\..\..\app-core\LegacyIdentity.h" />
     <ClInclude Include="..\..\..\app-core\PasswordState.h" />
