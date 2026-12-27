@@ -134,14 +134,19 @@ static bool _englishUndoPending = false; //doubled tone key undid the mark; a vo
 static bool _toneMidWord = false; //tone key followed by a letter (freeMark off): decided at the word break
 static bool _toneKeptByDelete = false; //Backspace took letters of a word whose tone stayed: typing them again may bring the tone key again
 static bool _toneJustKept = false; //the last key was a tone the word had already: once more is the doubled key
+//the keys isToneTypedAgain took without showing them, with their place in _rawKeys:
+//they come back when the word turns out to be English ("disaster", "surprise")
+static vector<std::pair<size_t, Uint32>> _keptToneKeys;
 static bool _wordReopened = false; //Backspace went over the space or punctuation after a word: its last tone key is old news
 static bool _toneTakenOff = false; //in such a word the tone key again took the tone off: the word stays as shown at its break
 static bool _toneWasLast = false; //that tone key came after the letters now gone ("chám", Backspace, "m"): no English mid-word key ("chasm")
+static bool _apostropheBreak = false; //the key ending the word is an apostrophe: "won't", "week's"
 //Vietnamese mode: the word before, for the mid-word tone key. Kept as
 //plain data and read only when needed, so typing allocates nothing more
 static struct LastWord {
     bool known = false;     //a word was typed before, in this field
     int language = 0;       //-1 Vietnamese (marked), 1 English (keys came back), 0 read keys
+    bool allCaps = false;   //typed in capitals, two letters or more
     char keys[MAX_BUFF + 1] = {};
 } _lastWord;
 static int capsElem;
@@ -768,10 +773,14 @@ void insertState(const Uint16& keyCode, const bool& isCaps) {
 static void noteLastWord() {
     _lastWord.known = false;
     _lastWord.language = 0;
+    _lastWord.allCaps = _index > 1;
     _lastWord.keys[0] = 0;
     if (_index == 0 || _index > MAX_BUFF)
         return;
     _lastWord.known = true;
+    for (int n = 0; n < _index; n++)
+        if (!(TypingWord[n] & CAPS_MASK))
+            _lastWord.allCaps = false;
     for (int n = 0; n < _index; n++) {
         if (TypingWord[n] & (MARK_MASK | TONE_MASK | TONEW_MASK)) {
             _lastWord.language = -1;
@@ -810,6 +819,7 @@ void saveWord() {
     _toneMidWord = false;
     _toneKeptByDelete = _toneWasLast = false;
     _toneJustKept = _wordReopened = _toneTakenOff = false;
+    _keptToneKeys.clear();
     //save word history
     if (hCode != vReplaceMaro) {
         if (_index > 0) {
@@ -997,6 +1007,16 @@ static void dropKeysOfLastLetter() {
 //the doubled key that undoes it. So too after Backspace took letters of a word that kept its tone ("toàn",
 //twice Backspace: "tò") and people type the rest again with its tone key ("anf"), where it holds for one
 //key. Not when the keys spell an English word ("tests", "resets")
+static void putKeptToneKeysBack() {
+    for (size_t n = 0; n < _keptToneKeys.size(); n++) {
+        const size_t at = _keptToneKeys[n].first + n; //the ones before it are back already
+        if (at > _rawKeys.size() || _rawKeys.size() >= MAX_BUFF)
+            break;
+        _rawKeys.insert(_rawKeys.begin() + at, _keptToneKeys[n].second);
+    }
+    _keptToneKeys.clear();
+}
+
 static bool isToneTypedAgain(const Uint16& data) {
     const bool doubled = _toneJustKept;
     _toneJustKept = false;
@@ -1025,6 +1045,10 @@ static bool isToneTypedAgain(const Uint16& data) {
     keys.pop_back();
     if (findMixedWord(keys, english, vietnamese) && english > vietnamese)
         return false;
+    //"surp" with hỏi: a word that ends in c, k, p or t takes only sắc and nặng
+    const Uint16 last = CHR(_index - 1);
+    if ((last == KEY_C || last == KEY_K || last == KEY_P || last == KEY_T) && !IS_KEY_S(data) && !IS_KEY_J(data))
+        return false;
     bool shaped = false;
     for (int n = 0; n < _index; n++)
         shaped = shaped || (TypingWord[n] & (TONE_MASK | TONEW_MASK));
@@ -1041,6 +1065,7 @@ void startNewSession() {
     _toneMidWord = false;
     _toneKeptByDelete = _toneWasLast = false;
     _toneJustKept = _wordReopened = _toneTakenOff = false;
+    _keptToneKeys.clear();
     _stateIndex = 0;
     _rawKeys.clear();
     _hasHandledMacro = false;
@@ -1876,6 +1901,13 @@ static bool plainToneTyping(const std::string& keys) {
     return false;
 }
 
+static bool rawKeysAllCaps() {
+    for (const Uint32& rawKey : _rawKeys)
+        if (!(rawKey & CAPS_MASK))
+            return false;
+    return !_rawKeys.empty();
+}
+
 static const int TONE_MID_ENGLISH_COMMON = 50; //Zipf x10: "there" 63, "test" 52, "cast" 48
 static bool toneMidWordIsEnglish() {
     std::string keys;
@@ -1890,6 +1922,10 @@ static bool toneMidWordIsEnglish() {
     int english = 0, vietnamese = 0;
     if (findMixedWord(keys, english, vietnamese)) {
         const int before = lastWordLanguage();
+        //"ở USA": capitals in a line that is not all capitals. "asap" puts the tone key
+        //between the two letters of â, which is no way to type "ấp"
+        if (keys == "asap" || (keys == "usa" && !_lastWord.allCaps && rawKeysAllCaps()))
+            return true;
         if (!plainToneTyping(keys) || before == 1)
             return true;
         if (before == 0 && (english > vietnamese || english >= TONE_MID_ENGLISH_COMMON))
@@ -1964,10 +2000,88 @@ static bool englishWordNotVietnamese() {
     return invalid;
 }
 
+static bool isSpecialState(const TypingState& state) {
+    if (state.typingWord.empty() || (state.typingWord[0] & CHAR_CODE_MASK))
+        return false;
+    return std::find(_charKeyCode.begin(), _charKeyCode.end(), (Uint16)state.typingWord[0]) != _charKeyCode.end();
+}
+
+static bool isSpaceState(const TypingState& state) {
+    return !state.typingWord.empty() && state.typingWord[0] == KEY_SPACE;
+}
+
+//the word follows a slash that opens a chat command: "/theme", not "và/hoặc" or "//"
+static bool followsCommandSlash() {
+    auto state = _typingStates.rbegin();
+    if (state == _typingStates.rend() || state->typingWord.size() != 1 || state->typingWord[0] != KEY_SLASH)
+        return false;
+    return ++state == _typingStates.rend() || isSpaceState(*state);
+}
+
+//the word is inside single quotes opened earlier in the line. An apostrophe between
+//two words ("can't") neither opens nor closes them
+static bool insideSingleQuotes() {
+    const TypingState* after = nullptr;
+    for (auto state = _typingStates.rbegin(); state != _typingStates.rend(); after = &*state, ++state) {
+        if (!isSpecialState(*state) ||
+            std::find(state->typingWord.begin(), state->typingWord.end(), (Uint32)KEY_QUOTE) == state->typingWord.end())
+            continue;
+        const auto before = std::next(state);
+        if (before == _typingStates.rend() || isSpaceState(*before))
+            return true;
+        if (after && isSpaceState(*after))
+            return false;
+    }
+    return false;
+}
+
+//commands the word list does not have
+static bool isCommandName(const std::string& keys) {
+    return keys == "gif" || keys == "docs" || keys == "hooks" || keys == "usr";
+}
+
+static const int COMMAND_ENGLISH_COMMON = 40; //Zipf x10: "theme" 46; "mas" 35 stays "má"
+
+//Two places where a word is English even though Telex made a Vietnamese one of it:
+//a chat command after its slash, and the part before an apostrophe
+static bool englishByPunctuation() {
+    const bool command = followsCommandSlash();
+    if (!command && !_apostropheBreak)
+        return false;
+    bool changed = _index != (Byte)_rawKeys.size();
+    for (int n = 0; !changed && n < _index; n++)
+        changed = (TypingWord[n] & ~CAPS_MASK) != (_rawKeys[n] & ~CAPS_MASK); //an automatic capital is no change
+    if (!changed)
+        return false;
+    std::string keys;
+    for (const Uint32& rawKey : _rawKeys) {
+        const Uint16 c = keyCodeToCharacter(rawKey & CHAR_MASK);
+        if (c < 'a' || c > 'z')
+            return false;
+        keys += (char)c;
+    }
+    int english = 0, vietnamese = 0;
+    findMixedWord(keys, english, vietnamese);
+    if (command && (english >= COMMAND_ENGLISH_COMMON || isCommandName(keys)))
+        return true;
+    if (!_apostropheBreak || english == 0)
+        return false;
+    //a closing quote looks the same: 'có thể' after Vietnamese keeps its marks
+    if (vietnamese > 0 && insideSingleQuotes()) {
+        const int before = lastWordLanguage();
+        return before == 1 || (before == 0 && english > vietnamese);
+    }
+    return true;
+}
+
 bool syllableGateInvalid() {
     if (vKeyActiveConfig().restoreIfWrongSpelling && vKeyActiveConfig().inputType != vVNI && !vKeyActiveConfig().mixedEnglish &&
         _index > 0 && _rawKeys.size() > 0 && _rawKeys.size() <= MAX_BUFF &&
         _longWordHelper.size() == 0 && englishWordNotVietnamese())
+        return true;
+    if (vKeyActiveConfig().restoreIfWrongSpelling && vKeyActiveConfig().inputType != vVNI &&
+        _index > 0 && _rawKeys.size() > 0 && _rawKeys.size() <= MAX_BUFF &&
+        _longWordHelper.size() == 0 && englishByPunctuation())
         return true;
     if (vKeyActiveConfig().freeMark || vKeyActiveConfig().inputType == vVNI)
         return false;
@@ -2022,6 +2136,7 @@ bool syllableGateInvalid() {
 bool checkSyllableGate(const int& handleCode) {
     if (_toneTakenOff || !syllableGateInvalid())
         return false;
+    putKeptToneKeysBack();
     hCode = static_cast<Byte>(handleCode);
     hBPC = _index;
     hNCC = (Byte)_rawKeys.size();
@@ -2041,6 +2156,11 @@ bool checkRestoreIfWrongSpelling(const int& handleCode) {
         if (undone || (!IS_CONSONANT(CHR(ii)) &&
             (TypingWord[ii] & MARK_MASK || TypingWord[ii] & TONE_MASK || TypingWord[ii] & TONEW_MASK))) {
             
+            if (!_keptToneKeys.empty() && _rawKeys.size() == _stateIndex) {
+                putKeptToneKeysBack();
+                _stateIndex = (Byte)_rawKeys.size();
+                std::copy(_rawKeys.begin(), _rawKeys.end(), KeyStates);
+            }
             hCode = static_cast<Byte>(handleCode);
             hBPC = _index;
             hNCC = _stateIndex;
@@ -2119,6 +2239,7 @@ bool checkMixedEnglish(const int& handleCode, const bool& spaceFollows) {
         hCode = static_cast<Byte>(handleCode);
         hBPC = _index;
         if (restore) {
+            putKeptToneKeysBack();
             _stateIndex = 0;
             for (i = 0; i < _rawKeys.size(); i++)
                 TypingWord[i] = KeyStates[_stateIndex++] = _rawKeys[i];
@@ -2322,6 +2443,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
 #endif
     bool wordBreak = isWordBreak(event, state, data);
     bool numBreak = IS_NUMBER_KEY(data) && capsStatus == 1;
+    _apostropheBreak = event == vKeyEvent::Keyboard && data == KEY_QUOTE && capsStatus != 1;
     if (vKeyActiveConfig().mixedEnglish && _index > 0) {
         if ((data == KEY_MINUS && capsStatus == 1) || (data == KEY_2 && capsStatus == 1)) {
             //"_ko_": the underscore closes a shortcut that another one opened
@@ -2587,6 +2709,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
                 //KeyStates, and both letters must come back
                 _englishRestoreLatch = true;
                 englishRestored = true;
+                putKeptToneKeysBack();
                 hCode = vWillProcess;
                 hBPC = _index;
                 hNCC = (Byte)_rawKeys.size();
@@ -2600,6 +2723,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
         }
 
         const Byte screenBefore = _index;
+        const bool toneStoodInForDeleted = _toneKeptByDelete; //then the key replaces one Backspace dropped
         if (englishRestored) {
             //the packet above already carries the whole raw word
         } else if (isToneTypedAgain(data)) {
@@ -2610,6 +2734,10 @@ void vKeyHandleEvent(const vKeyEvent& event,
             hExt = 3;
             _rawKeys.pop_back();
             _stateIndex--;
+            while (!_keptToneKeys.empty() && _keptToneKeys.back().first > _rawKeys.size())
+                _keptToneKeys.pop_back(); //Backspace took the letters around it
+            if (!toneStoodInForDeleted)
+                _keptToneKeys.emplace_back(_rawKeys.size(), data | (_isCaps ? CAPS_MASK : 0));
             return;
         } else if (!IS_SPECIALKEY(data) || tempDisableKey || _englishRestoreLatch) { //do nothing
             if (vKeyActiveConfig().quickTelex && _index >= 2 && _rawKeys.size() >= 3 &&
@@ -2668,6 +2796,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
             tempDisableKey = savedDisable;
             if (invalid) {
                 _englishRestoreLatch = true;
+                putKeptToneKeysBack();
                 hCode = vWillProcess;
                 hBPC = screenBefore;
                 hNCC = (Byte)_rawKeys.size();

@@ -100,6 +100,8 @@ inline Uint16 charToKeyCode(char c) {
         case ';': return KEY_SEMICOLON;
         case '/': return KEY_SLASH;
         case ',': return KEY_COMMA;
+        case '\'': return KEY_QUOTE;
+        case '"': return KEY_QUOTE; //with Shift
     }
     return 0;
 }
@@ -136,7 +138,7 @@ inline wstring typeKeysWith(const string& keys, const vKeyConfig& config) {
     for (char c : keys) {
         Uint16 keyCode = charToKeyCode(c);
         bool isPunctuation = c == '.' || c == '?' || c == '!' || c == '@';
-        bool isCaps = (c >= 'A' && c <= 'Z') || c == '?' || c == '!' || c == '@' || c == '_' || c == ':';
+        bool isCaps = (c >= 'A' && c <= 'Z') || c == '?' || c == '!' || c == '@' || c == '_' || c == ':' || c == '"';
         vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, keyCode, config, isCaps ? 1 : 0, false);
         if (pData->code == vDoNothing) {
             //the key is passed through to the application
@@ -209,7 +211,7 @@ inline wstring driveCapture(const string& keys, const vKeyConfig& config, int ca
     for (char c : keys) {
         Uint16 keyCode = charToKeyCode(c);
         bool isPunctuation = c == '.' || c == '?' || c == '!' || c == '@';
-        bool isCaps = (c >= 'A' && c <= 'Z') || c == '?' || c == '!' || c == '@' || c == '_' || c == ':';
+        bool isCaps = (c >= 'A' && c <= 'Z') || c == '?' || c == '!' || c == '@' || c == '_' || c == ':' || c == '"';
         vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, keyCode, config, isCaps ? 1 : 0, false);
         if (eventIndex == captureIndex) {
             g_pktTuple[0] = pData->code;
@@ -318,3 +320,4 @@ void runBugC2Tests();
 void testFreeMarkEquivalence();
 void testVniRepeatedTone();
 void testToneCorrection();
+void testEnglishByPunctuation();

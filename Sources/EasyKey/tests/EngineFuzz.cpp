@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
     uint64_t executions = 0;
     const auto start = std::chrono::steady_clock::now();
     for (auto& seed : seeds) { exercise(seed, rng()); ++executions; }
-    const std::string alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 <>~.,/;:_!?@";
+    const std::string alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 <>~.,/;:_!?@'\"";
     do {
         std::string data = seeds[rng() % seeds.size()];
         for (unsigned n = 0, count = 1 + static_cast<unsigned>(rng() % 12); n < count; ++n) {
