@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](DESIGN.en.md)
 
-> `version.json`: versionName 1.6.9, versionCode 71. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.10, versionCode 72. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 Tài liệu này nói EasyKey chạy thế nào và mã nằm ở đâu. Cách dùng ở [README](../README.md), cách build ở [BUILD](BUILD.md), cách đóng góp ở [CONTRIBUTING](../CONTRIBUTING.md).
 
@@ -125,6 +125,8 @@ EasyKey chỉ trả lại phím tiếng Anh khi có căn cứ, và quyết đị
 6. Từ đã đổi thành chữ có dấu, đúng chính tả, mà không có trong danh sách: giữ tiếng Việt.
 
 Danh sách từ sinh ngoại tuyến từ wordfreq bằng `tools/make_mixed_words.py`. URL, tên miền và kebab-case được xét theo từng đoạn. Esc trả lại phím của từ hiện tại.
+
+Hai chỗ khác giữ phím gốc cho từ tiếng Anh, cả trong chế độ tiếng Việt (`englishByPunctuation`): từ đứng trước dấu nháy đơn (`won't`), trừ khi nằm trong ngoặc nháy đơn sau từ tiếng Việt, và lệnh ngay sau dấu `/` ở đầu dòng hoặc sau dấu cách (`/theme`). Phím dấu gõ lại mà không hiện ra được nhớ trong `_keptToneKeys`, để từ trả về đủ chữ (`disaster`).
 
 ### Chế độ game
 

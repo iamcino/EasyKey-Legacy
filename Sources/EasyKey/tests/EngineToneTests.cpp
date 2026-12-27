@@ -212,6 +212,41 @@ void testVniRepeatedTone() {
 
 //A wrong tone put right (field reports on EasyKey 2.1.0): the later tone key wins,
 //wherever it stands in the word and also once the word is finished. '<' is Backspace
+//English around an apostrophe and after a command slash, and the tone key that comes
+//again in an English word: it must not lose a letter
+void testEnglishByPunctuation() {
+    struct Row { const char* keys; const wchar_t* output; int mode; }; //mode: 0 Vietnamese, 1 mixed, 2 both
+    static const Row rows[] = {
+        {"won't ", L"won't ", 2}, {"wasn't ", L"wasn't ", 2}, {"we're ", L"we're ", 2}, {"what's ", L"what's ", 2},
+        {"who's ", L"who's ", 2}, {"didn't ", L"didn't ", 2}, {"week's ", L"week's ", 2}, {"market's ", L"market's ", 2},
+        {"women's ", L"women's ", 2}, {"toois won't ", L"t\u1ed1i won't ", 2}, {"toois there's ", L"t\u1ed1i there's ", 2},
+        {"toois 'cos there' ", L"t\u1ed1i 'c\u00f3 th\u1ec3' ", 0}, {"'tooi' ", L"'t\u00f4i' ", 2},
+        {"/theme ", L"/theme ", 2}, {"/gif ", L"/gif ", 2}, {"xem /theme ", L"xem /theme ", 2}, {"xem /gif ", L"xem /gif ", 2},
+        {"vaf/hoawcj ", L"v\u00e0/ho\u1eb7c ", 2}, {"/hoir ", L"/h\u1ecfi ", 2}, {"xem/theme ", L"xem/th\u00eam ", 0},
+        {"Haskell ", L"Haskell ", 2}, {"Yorkers ", L"Yorkers ", 2}, {"Markus ", L"Markus ", 2},
+        {"tetss ", L"tets ", 2}, {"banff ", L"banf ", 2},
+        {"owr USA ", L"\u1edf USA ", 2}, {"caanf asap ", L"c\u1ea7n asap ", 2}, {"luas usa ", L"l\u00faa \u00faa ", 0},
+        {"LUAS USA ", L"L\u00daA \u00daA ", 0},
+        {"surprise ", L"surprise ", 2}, {"corporate ", L"corporate ", 2}, {"disaster ", L"disaster ", 2},
+        {"misuse ", L"misuse ", 2}, {"warcraft ", L"warcraft ", 2}, {"wristbands ", L"wristbands ", 2},
+        {"surprise's ", L"surprise's ", 2}, {"tieesngs ", L"ti\u1ebfng ", 2},
+    };
+    vKeyConfig saved = testCfg();
+    testCfg().freeMark = 0;
+    testCfg().checkSpelling = 1;
+    testCfg().restoreIfWrongSpelling = 1;
+    testCfg().inputType = vTelex;
+    for (int mixed = 0; mixed < 2; mixed++) {
+        testCfg().mixedEnglish = mixed;
+        vKeySetConfig(testCfg());
+        for (auto& row : rows)
+            if (row.mode == 2 || row.mode == mixed)
+                expectTyping(mixed ? "punctuation, mixed" : "punctuation", row.keys, row.output);
+    }
+    testCfg() = saved;
+    vKeySetConfig(testCfg());
+}
+
 void testToneCorrection() {
     struct Row { const char* keys; const wchar_t* output; };
     static const Row telex[] = {

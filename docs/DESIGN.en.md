@@ -2,7 +2,7 @@
 
 [Tiếng Việt](DESIGN.md) · **English**
 
-> `version.json`: versionName 1.6.9, versionCode 71. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
+> `version.json`: versionName 1.6.10, versionCode 72. Windows 11 x64. C++ / Win32, Direct2D, DirectWrite.
 
 This document says how EasyKey runs and where the code lives. How to use it is in the [README](../README.en.md). How to build it is in [BUILD](BUILD.en.md). How to contribute is in [CONTRIBUTING](../CONTRIBUTING.md#english).
 
@@ -125,6 +125,8 @@ EasyKey restores English keys only when it has a reason, and it decides when the
 6. A word that changed into marked text, spells a real Vietnamese word, and is not in the list: keep Vietnamese.
 
 The word list is built offline from wordfreq by `tools/make_mixed_words.py`. URLs, domain names, and kebab-case are judged one segment at a time. Esc restores the keys of the current word.
+
+Two more places keep an English word as typed, in Vietnamese mode too (`englishByPunctuation`): a word before an apostrophe (`won't`), unless it sits inside single quotes after a Vietnamese word, and a command right after a `/` at the start of a line or after a space (`/theme`). A repeated tone key that is not shown is remembered in `_keptToneKeys`, so a word that comes back has all its letters (`disaster`).
 
 ### Game mode
 
