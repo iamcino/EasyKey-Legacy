@@ -2,6 +2,15 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## 1.6.10 - 2026-12-27
+
+### Fixed
+
+- English words such as "surprise", "corporate" and "disaster" no longer lose a letter. This fault came with 1.6.9.
+- English words with an apostrophe stay as typed, for example "won't", "didn't" and "there's". They used to give "ươn't", "đin't", and "thể's" after a Vietnamese word.
+- Commands after a slash in chat apps, such as "/theme" and "/gif", stay as typed once the word ends, and no longer become "/thêm" and "/gì". "và/hoặc" is typed as before.
+- In Vietnamese mode, "USA" in capitals and "asap" stay as typed, also after a Vietnamese word.
+
 ## 1.6.9 - 2026-12-26
 
 ### Changed

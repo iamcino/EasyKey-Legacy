@@ -2,6 +2,15 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## 1.6.10 - 2026-12-27
+
+### Sửa lỗi
+
+- Từ tiếng Anh như "surprise", "corporate", "disaster" không còn bị mất một chữ. Lỗi này có từ bản 1.6.9.
+- Từ tiếng Anh có dấu nháy giữ nguyên, ví dụ "won't", "didn't", "there's". Trước đây ra "ươn't", "đin't", và "thể's" khi đứng sau từ tiếng Việt.
+- Lệnh sau dấu / trong ứng dụng chat như "/theme", "/gif" giữ nguyên khi từ kết thúc, không còn thành "/thêm", "/gì". "và/hoặc" vẫn gõ như cũ.
+- Trong chế độ tiếng Việt, "USA" viết hoa và "asap" giữ nguyên cả khi đứng sau từ tiếng Việt.
+
 ## 1.6.9 - 2026-12-26
 
 ### Cải tiến

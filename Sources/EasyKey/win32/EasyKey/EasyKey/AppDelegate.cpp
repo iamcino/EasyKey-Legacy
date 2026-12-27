@@ -34,8 +34,8 @@ See LICENSE and NOTICE.
 #pragma comment(lib, "comctl32.lib")
 
 //shown once after updating to this version; change it with each release
-#define WHATS_NEW_VI L"Gõ sai dấu rồi gõ lại đúng dấu nay chắc hơn, cả khi phím dấu nằm giữa từ. Gõ tắt bung được cả khi đứng giữa ngoặc nhọn, ngoặc vuông hay dấu gạch dưới."
-#define WHATS_NEW_EN L"Typing the right tone after a wrong one is more reliable, also when the tone key sits mid-word. Shortcuts now expand inside curly and square brackets and between underscores."
+#define WHATS_NEW_VI L"Từ tiếng Anh như \"surprise\" không còn bị mất một chữ. \"won't\", \"didn't\" và lệnh chat như \"/theme\" giữ nguyên như lúc gõ."
+#define WHATS_NEW_EN L"English words such as \"surprise\" no longer lose a letter. \"won't\", \"didn't\" and chat commands such as \"/theme\" stay as typed."
 
 //6 hours
 #define UPDATE_CHECK_INTERVAL (6 * 60 * 60 * 1000)
