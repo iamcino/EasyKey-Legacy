@@ -229,6 +229,26 @@ void testMixed() {
     expectTyping("Mixed tét đít", "tets ddits ", L"t\u00e9t \u0111\u00edt ");
     // Protected short Vietnamese "er" -> "ẻ" (colloquial euphemism)
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
+    //English after a Vietnamese word, unless the two make a set phrase
+    static const char* const english[] = {
+        "bias", "boast", "boats", "bore", "bury", "busy", "buys", "cheer", "coast", "coats", "darn", "dawn",
+        "days", "deer", "does", "doom", "downs", "dust", "ex", "goats", "goes", "gore", "gown", "guns", "harm",
+        "keen", "keeps", "lets", "lisa", "loans", "lois", "lore", "nora", "ore", "pair", "par", "pawn", "pays",
+        "peer", "pens", "per", "pest", "poems", "poets", "poor", "pops", "pots", "puts", "queens", "reps",
+        "roast", "rooms", "rosa", "rows", "says", "seem", "seems", "seen", "sees", "sons", "sore", "sums",
+        "tens", "thats", "tons", "tore", "torn", "trees", "troops"
+    };
+    for (const char* word : english) {
+        const string keys = string(word) + " ";
+        expectTyping("Mixed English after Vietnamese", "nguwowif cux laf " + keys,
+            L"ng\u01b0\u1eddi c\u0169 l\u00e0 " + wstring(keys.begin(), keys.end()));
+    }
+    expectTyping("Mixed set phrase", "oosc seen ", L"\u1ed1c s\u00ean ");
+    expectTyping("Mixed set phrase", "con seen ", L"con s\u00ean ");
+    expectTyping("Mixed set phrase", "dow days ", L"d\u01a1 d\u00e1y ");
+    expectTyping("Mixed set phrase", "cuf lets ", L"c\u00f9 l\u00e9t ");
+    expectTyping("Mixed set phrase", "xanh lets ", L"xanh l\u00e9t ");
+    expectTyping("Mixed set phrase", "ddais sons ", L"\u0111\u00e1i s\u00f3n ");
     expectTyping("Mixed er standalone -> ẻ", "er ", L"\u1ebb ");
     vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, testCfg());
     expectTyping("Mixed đi ẻ", "ddi er ", L"\u0111i \u1ebb ");

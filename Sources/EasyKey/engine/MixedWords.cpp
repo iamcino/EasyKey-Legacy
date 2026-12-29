@@ -498,6 +498,28 @@ int checkMixedPhrase(const char* prevRaw, uint8_t prevLen, const string& current
             return -1;
     }
 
+    // 6. English words whose Vietnamese reading lives in one or two set phrases only
+    //    ("ốc sên", "dơ dáy", "cù lét", "đái són"), or is hardly a word ("dể", "lói"):
+    //    Vietnamese right after those words -> -1, English after any other word -> +1
+    static const struct { const char* keys; const char* vietnamesePrev[10]; } kSetPhrases[] = {
+        {"days", {"dow", "ays", "asy"}},
+        {"deer", {}},
+        {"lets", {"cuf", "leo", "tais", "tasi", "xanh"}},
+        {"lois", {}},
+        {"rows", {}},
+        {"seen", {"oocs", "oosc", "con", "loaif", "loafi", "nhoong"}},
+        {"sons", {"ddais", "ddasi"}},
+        {"thats", {}},
+    };
+    for (const auto& phrase : kSetPhrases) {
+        if (currentRaw != phrase.keys)
+            continue;
+        for (const char* prev : phrase.vietnamesePrev)
+            if (prev && std::strlen(prev) == prevLen && std::memcmp(prevRaw, prev, prevLen) == 0)
+                return -1;
+        return 1;
+    }
+
     return 0;
 }
 
