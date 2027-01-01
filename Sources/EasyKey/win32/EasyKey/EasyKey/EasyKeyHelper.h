@@ -53,7 +53,8 @@ public:
 	static wstring takeLegacyFileName();
 
 	static wstring getClipboardText(const int& type);
-	static void setClipboardText(LPCTSTR data, const int& len, const int& type);
+	//false: nothing was put there, the clipboard is busy
+	static bool setClipboardText(LPCTSTR data, const int& len, const int& type);
 	//put text on the clipboard for one paste; what was there comes back a second later. Hook thread only.
 	//false: nothing changed, the clipboard is busy or holds something that could not be put back
 	static bool borrowClipboard(const wstring& text);

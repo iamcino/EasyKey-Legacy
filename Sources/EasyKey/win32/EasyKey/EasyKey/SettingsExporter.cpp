@@ -23,6 +23,7 @@ the MIT license, see LICENSES/MIT.txt.
 
 //going back and forth between apps with different modes counts as a change each time
 #define MIN_WRITE_INTERVAL 30000
+#define FLUSH_WAIT 3000
 #define MAX_UPDATE_LOG (256 * 1024)
 
 static std::atomic<bool> changed(true); //the start writes once
@@ -62,7 +63,8 @@ static string cleanText(const string& text) {
 	return wideStringToUtf8(wide);
 }
 
-static void writeSnapshot(SettingsSnapshot& snapshot) {
+//false when the file should hold this and does not
+static bool writeSnapshot(SettingsSnapshot& snapshot) {
 	std::lock_guard<std::mutex> lock(fileLock);
 	for (auto& shortcut : snapshot.shortcuts) {
 		shortcut.first = cleanText(shortcut.first);
@@ -79,8 +81,8 @@ static void writeSnapshot(SettingsSnapshot& snapshot) {
 	const wstring base = localAppData();
 	string old;
 	if (base.empty() || stopped || (readOwnFile(base, OWN_FOLDER, EXPORT_FILE, old) && old == json))
-		return;
-	writeOwnFile(base, OWN_FOLDER, EXPORT_FILE, json);
+		return true;
+	return writeOwnFile(base, OWN_FOLDER, EXPORT_FILE, json);
 }
 
 static std::unique_ptr<SettingsSnapshot> takeSnapshot() {
@@ -116,26 +118,46 @@ static std::unique_ptr<SettingsSnapshot> takeSnapshot() {
 
 static DWORD WINAPI writeJob(LPVOID data) {
 	std::unique_ptr<SettingsSnapshot> snapshot((SettingsSnapshot*)data);
-	writeSnapshot(*snapshot);
+	if (!writeSnapshot(*snapshot))
+		changed = true; //tried again at the next interval
 	return 0;
+}
+
+//one job at a time: two could reach the file in the wrong order and leave the older settings
+static HANDLE job = NULL;
+
+static bool jobFinished(const DWORD& wait) {
+	if (!job)
+		return true;
+	if (WaitForSingleObject(job, wait) == WAIT_TIMEOUT)
+		return false;
+	CloseHandle(job);
+	job = NULL;
+	return true;
 }
 
 void SettingsExporter::tick() {
 	const ULONGLONG now = GetTickCount64();
-	if (!changed || stopped || (lastWrite != 0 && now - lastWrite < MIN_WRITE_INTERVAL))
+	if (!changed || stopped || (lastWrite != 0 && now - lastWrite < MIN_WRITE_INTERVAL) || !jobFinished(0))
 		return;
-	std::unique_ptr<SettingsSnapshot> snapshot = takeSnapshot();
-	HANDLE thread = CreateThread(NULL, 0, writeJob, snapshot.get(), 0, NULL);
-	if (!thread)
-		return;
-	snapshot.release();
-	CloseHandle(thread);
+	//before the snapshot and the job: a later change, or a failed write, sets it again
 	changed = false;
+	std::unique_ptr<SettingsSnapshot> snapshot = takeSnapshot();
+	job = CreateThread(NULL, 0, writeJob, snapshot.get(), 0, NULL);
+	if (!job) {
+		changed = true;
+		return;
+	}
+	snapshot.release();
 	lastWrite = now;
 }
 
 void SettingsExporter::flush() {
-	if (!changed || stopped)
+	if (stopped)
+		return;
+	//the process ends after this, and a job still writing with it
+	jobFinished(FLUSH_WAIT);
+	if (!changed)
 		return;
 	changed = false;
 	writeSnapshot(*takeSnapshot());

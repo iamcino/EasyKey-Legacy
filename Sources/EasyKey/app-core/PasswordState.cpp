@@ -10,8 +10,13 @@
 //the kState*/kSource* values live in PasswordState.h; EasyKey.cpp
 //static_asserts them against the real enums
 
-uint32_t makePasswordStateWord(int state, int source) {
-    return (static_cast<uint32_t>(state) & 0xFF) | ((static_cast<uint32_t>(source) & 0xFF) << 8);
+uint32_t makePasswordStateWord(int state, int source, uint64_t generation) {
+    return (static_cast<uint32_t>(state) & 0xFF) | ((static_cast<uint32_t>(source) & 0xFF) << 8) |
+           (static_cast<uint32_t>(generation & 0xFFFF) << 16);
+}
+
+bool passwordWordAcceptsAnswer(uint32_t word, uint64_t resultGeneration) {
+    return (word >> 16) == static_cast<uint32_t>(resultGeneration & 0xFFFF);
 }
 
 int getPasswordState(uint32_t word) {

@@ -41,6 +41,9 @@ static LPCTSTR sk = LEGACY_SETTINGS_KEY;
 static LPCTSTR _openKeyRegPath = TEXT("SOFTWARE\\TuyenMai\\OpenKey"); //settings of OpenKey, copied once on first run
 static HKEY hKey;
 static bool _firstRun = false;
+//EasyKey was removed from Windows and is about to exit: nothing may put its
+//settings key or startup entry back
+static bool _removed = false;
 static LPCTSTR _runOnStartupKeyPath = _T("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 
 static const char* _noAppYet = "TheEasyKeyProject"; //until the user switches to an app
@@ -88,6 +91,8 @@ void EasyKeyHelper::openRegKey() {
 }
 
 void EasyKeyHelper::setRegInt(LPCTSTR key, const int & val) {
+	if (_removed)
+		return;
 	openRegKey();
 	RegSetValueEx(hKey, key, 0, REG_DWORD, (LPBYTE)&val, sizeof(val));
 	RegCloseKey(hKey);
@@ -95,10 +100,12 @@ void EasyKeyHelper::setRegInt(LPCTSTR key, const int & val) {
 }
 
 int EasyKeyHelper::getRegInt(LPCTSTR key, const int & defaultValue) {
+	if (_removed)
+		return defaultValue;
 	openRegKey();
 	int val = defaultValue;
-	DWORD size = sizeof(val);
-	if (ERROR_SUCCESS != RegQueryValueEx(hKey, key, 0, 0, (LPBYTE)&val, &size)) {
+	DWORD size = sizeof(val), type = 0;
+	if (ERROR_SUCCESS != RegQueryValueEx(hKey, key, 0, &type, (LPBYTE)&val, &size) || type != REG_DWORD || size != sizeof(val)) {
 		val = defaultValue;
 	}
 	RegCloseKey(hKey);
@@ -106,6 +113,8 @@ int EasyKeyHelper::getRegInt(LPCTSTR key, const int & defaultValue) {
 }
 
 void EasyKeyHelper::setRegBinary(LPCTSTR key, const BYTE * pData, const int & size) {
+	if (_removed)
+		return;
 	openRegKey();
 	RegSetValueEx(hKey, key, 0, REG_BINARY, pData, size);
 	RegCloseKey(hKey);
@@ -113,6 +122,9 @@ void EasyKeyHelper::setRegBinary(LPCTSTR key, const BYTE * pData, const int & si
 }
 
 BYTE * EasyKeyHelper::getRegBinary(LPCTSTR key, DWORD& outSize) {
+	outSize = 0;
+	if (_removed)
+		return NULL;
 	openRegKey();
 	if (_regData) {
 		delete[] _regData;
@@ -181,6 +193,8 @@ static void setRunValue(const bool& on) {
 }
 
 void EasyKeyHelper::registerRunOnStartup(const int& val, bool duringInit) {
+	if (_removed)
+		return;
 	//autostart is always the unelevated Run value; the elevated logon task an
 	//older version may have registered is deleted here, on the first run of
 	//this build. Admin mode still starts: the unelevated instance relaunches
@@ -377,23 +391,14 @@ wstring EasyKeyHelper::getClipboardText(const int& type) {
 		return _T("");
 	}
 
-	// Get handle of clipboard object for ANSI text
+	// Every way out below closes the clipboard: no other program can use it while it is open
+	wstring text;
 	HANDLE hData = GetClipboardData(type);
-	if (hData == nullptr) {
-		return _T("");
+	wchar_t * pszText = hData ? static_cast<wchar_t*>(GlobalLock(hData)) : nullptr;
+	if (pszText != nullptr) {
+		text = pszText;
+		GlobalUnlock(hData);
 	}
-
-	// Lock the handle to get the actual text pointer
-	wchar_t * pszText = static_cast<wchar_t*>(GlobalLock(hData));
-	if (pszText == nullptr) {
-		return _T("");
-	}
-
-	// Save text in a string class instance
-	wstring text(pszText);
-	
-	// Release the lock
-	GlobalUnlock(hData);
 
 	// Release the clipboard
 	CloseClipboard();
@@ -415,11 +420,12 @@ static __declspec(noinline) bool copyToClipboard(UINT format, const void* data, 
 	return false;
 }
 
-void EasyKeyHelper::setClipboardText(LPCTSTR data, const int & len, const int& type) {
-	if (len <= 0 || data == nullptr || !OpenClipboard(0)) return;
+bool EasyKeyHelper::setClipboardText(LPCTSTR data, const int & len, const int& type) {
+	if (len <= 0 || data == nullptr || !OpenClipboard(0)) return false;
 	EmptyClipboard();
-	copyToClipboard(type, data, len * sizeof(WCHAR));
+	const bool copied = copyToClipboard(type, data, len * sizeof(WCHAR));
 	CloseClipboard();
+	return copied;
 }
 
 struct SavedClipboardData {
@@ -531,34 +537,36 @@ bool EasyKeyHelper::quickConvert() {
 	string dataHTML, dataRTF;
 	wstring dataUnicode;
 
-	char* pHTML = 0;
-	wchar_t* pUnicode = 0;
+	bool hasHTML = false, hasUnicode = false;
 
-	//HTML
+	//HTML: the size is the clipboard's word, a terminator is not promised
 	HANDLE hData = GetClipboardData(CF_HTML);
-	if (hData) {
-		pHTML = static_cast<char*>(GlobalLock(hData));
+	if (const char* pHTML = hData ? static_cast<const char*>(GlobalLock(hData)) : nullptr) {
+		dataHTML.assign(pHTML, strnlen(pHTML, GlobalSize(hData)));
 		GlobalUnlock(hData);
-	}
-	if (pHTML) {
-		dataHTML = pHTML;
 		dataHTML = convertUtil(dataHTML);
+		hasHTML = true;
 	}
 
 	//UNICODE
 	hData = GetClipboardData(CF_UNICODETEXT);
-	if (hData) {
-		pUnicode = static_cast<wchar_t*>(GlobalLock(hData));
+	if (const wchar_t* pUnicode = hData ? static_cast<const wchar_t*>(GlobalLock(hData)) : nullptr) {
+		dataUnicode.assign(pUnicode, wcsnlen(pUnicode, GlobalSize(hData) / sizeof(wchar_t)));
 		GlobalUnlock(hData);
-	}
-	if (pUnicode) {
-		dataUnicode = pUnicode;
 		dataUnicode = utf8ToWideString(convertUtil(wideStringToUtf8(dataUnicode)));
+		hasUnicode = true;
+	}
+
+	//a picture or files: nothing to convert, and the clipboard stays as it is
+	if (!hasHTML && !hasUnicode) {
+		CloseClipboard();
+		return false;
 	}
 
 	EmptyClipboard();
-	const bool copied = copyToClipboard(CF_HTML, dataHTML.c_str(), dataHTML.size() + 1) &&
-		copyToClipboard(CF_UNICODETEXT, dataUnicode.c_str(), (dataUnicode.size() + 1) * sizeof(wchar_t));
+	bool copied = !hasHTML || copyToClipboard(CF_HTML, dataHTML.c_str(), dataHTML.size() + 1);
+	if (hasUnicode)
+		copied = copyToClipboard(CF_UNICODETEXT, dataUnicode.c_str(), (dataUnicode.size() + 1) * sizeof(wchar_t)) && copied;
 	CloseClipboard();
 	return copied;
 }
@@ -689,6 +697,7 @@ bool EasyKeyHelper::isWindowElevated(const HWND& hWnd) {
 
 void EasyKeyHelper::removeFromSystem() {
 	registerRunOnStartup(false);
+	_removed = true;
 	TCHAR desktop[MAX_PATH], shortcut[MAX_PATH];
 	if (SUCCEEDED(SHGetFolderPath(NULL, CSIDL_DESKTOP, NULL, 0, desktop))) {
 		wsprintf(shortcut, _T("%s\\%s"), desktop, LEGACY_SHORTCUT_NAME);

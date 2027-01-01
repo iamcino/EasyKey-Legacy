@@ -88,6 +88,8 @@ extern void applyPasswordFeatureConfigChanges();
 //(engine/Engine.h); call before engine entry points that run outside a
 //key event: macro loading at startup, vEnglishMode, macro editing
 extern void syncEngineConfig();
+//after vCodeTable changed: convert the shortcut contents to it, see EasyKey.cpp
+extern void codeTableChanged();
 
 extern int vLanguage;
 extern int vMixedEnglish;

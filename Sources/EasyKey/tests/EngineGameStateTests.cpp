@@ -718,6 +718,20 @@ void testPasswordState() {
         }
     expectRobust("password: state word round-trips and stays in two bytes", roundtrip
         && makePasswordStateWord(0x100 + 1, 3) == makePasswordStateWord(1, 3));
+    {   //the word names the probe generation it was written for: an answer for the
+        //field just left must not settle the field focus moved to, although both
+        //words are "pending, no source"
+        uint32_t left = makePasswordStateWord(2, 0, 7), entered = makePasswordStateWord(2, 0, 8);
+        expectRobust("password: a pending word of another generation is another word", left != entered
+            && getPasswordState(entered) == 2 && getPasswordSource(entered) == 0);
+        expectRobust("password: only the word's own generation may answer", passwordWordAcceptsAnswer(left, 7)
+            && !passwordWordAcceptsAnswer(entered, 7) && passwordWordAcceptsAnswer(entered, 8));
+        //the tag holds 16 bits; the generation itself is checked separately
+        expectRobust("password: the generation tag wraps with the counter",
+            passwordWordAcceptsAnswer(makePasswordStateWord(1, 2, 0x10003), 0x10003)
+            && getPasswordState(makePasswordStateWord(1, 2, 0x10003)) == 1
+            && getPasswordSource(makePasswordStateWord(1, 2, 0x10003)) == 2);
+    }
     {   //a probe result settles a pending state; only the password outcome is dirty
         //(entering a password field), a not-password outcome keeps the session
         PasswordTransition pass = passwordAfterProbeResult(2, true, 2);
