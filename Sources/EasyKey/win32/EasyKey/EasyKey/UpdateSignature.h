@@ -28,5 +28,6 @@ bool openVerifiedImage(const std::wstring& path, const BYTE* pinnedDer,
 
 // Where the open file really is. The handle keeps the file from being moved, but a
 // junction on the way to it can still be pointed elsewhere, so a verified file is
-// started from here. path itself when there is no junction, or Windows cannot tell.
+// started from here. path itself when there is no junction; empty when Windows cannot
+// tell, and then nothing may be started.
 std::wstring verifiedImagePath(HANDLE heldFile, const std::wstring& path);

@@ -318,14 +318,20 @@ struct InstallLock {
 };
 
 void Updater::finishInstall() {
-	WaitForSingleObject(installLock, 20000);
+	//no time limit: every step of an install ends by itself, and one stuck in the file
+	//system would leave the program without its file
+	WaitForSingleObject(installLock, INFINITE);
 }
+
+//where the program is now when it could not get its name back, for failureText
+static wstring strandedExe;
 
 //the running exe gets its name back after a new one could not take its place
 static int undoInstall(const wstring& oldPath, const wstring& path, const int& result) {
 	if (putBackupBack(oldPath, path))
 		return result;
 	logStep(L"could not put back " + oldPath + L" error=" + to_wstring(GetLastError()));
+	strandedExe = oldPath;
 	return UPDATE_FILE_REMOVED; //not one to try again with another host
 }
 
@@ -374,6 +380,7 @@ static int install(const string& exe, wstring& path, HANDLE& heldFile, DWORD& er
 	//Windows lets a running exe be renamed but not overwritten, so the old one steps aside
 	//first, under a name nothing holds: a backup that is still locked must not stop the update
 	InstallLock lock;
+	strandedExe.clear();
 	bool swapped = moveRunningExeAside(path, folder, oldPath, error);
 	const DWORD nameBytes = static_cast<DWORD>(path.size() * sizeof(wchar_t));
 	std::vector<BYTE> renameBuffer(offsetof(FILE_RENAME_INFO, FileName) + nameBytes + sizeof(wchar_t));
@@ -484,6 +491,9 @@ static DWORD WINAPI runJob(LPVOID param) {
 }
 
 static wstring failureText(const Job* job) {
+	if (!strandedExe.empty())
+		return TR("Không đặt lại được file chương trình về chỗ cũ. Bản đang dùng giờ nằm ở:\n", "The program file could not be put back in its place. The version you have is now at:\n") +
+			strandedExe + TR("\nHãy đổi tên nó về: ", "\nRename it back to: ") + EasyKeyHelper::getFullPath();
 	switch (job->result) {
 	case UPDATE_NO_FILE:
 		return TR("Trang phát hành chưa có đủ file của bản này. Thử lại sau ít phút, hoặc mở trang tải về.",
@@ -520,7 +530,10 @@ void Updater::restartAs(const wstring& path, HANDLE heldFile) {
 	//install() hands over a verified read-only held handle; without one
 	//the exec below would be unverified, so keep the running app instead
 	//and let the new version apply at the next start
-	if (heldFile == INVALID_HANDLE_VALUE) {
+	const wstring image = heldFile != INVALID_HANDLE_VALUE ? verifiedImagePath(heldFile, path) : L"";
+	if (image.empty()) {
+		if (heldFile != INVALID_HANDLE_VALUE)
+			CloseHandle(heldFile);
 		AppDelegate::getInstance()->onUpdateStage(UPDATE_STAGE_RESTART_NEEDED, available);
 		AppDelegate::getInstance()->showNotice(TR("Bản cập nhật đã cài", "Update installed"),
 			TR("Hãy khởi động lại EasyKey Legacy để áp dụng bản mới.", "Restart EasyKey Legacy to apply the new version."));
@@ -529,7 +542,6 @@ void Updater::restartAs(const wstring& path, HANDLE heldFile) {
 	//the hooks go first: starting a new exe makes antivirus scan it while this thread waits,
 	//and input would wait with it. CreateProcess, unlike ShellExecute, does not run the shell
 	EasyKeyManager::freeEngine();
-	const wstring image = verifiedImagePath(heldFile, path);
 	wstring commandLine = L"\"" + image + L"\" " UPDATED_ARGUMENT;
 	STARTUPINFO startup = { sizeof(startup) };
 	PROCESS_INFORMATION process = {};
@@ -545,8 +557,10 @@ void Updater::restartAs(const wstring& path, HANDLE heldFile) {
 		if (!replacedExe.empty() && isGone(path)) {
 			if (putBackupBack(replacedExe, path, 4))
 				replacedExe.clear();
-			else
+			else {
 				logStep(L"could not put back " + replacedExe);
+				strandedExe = replacedExe;
+			}
 			EasyKeyManager::initEngine();
 			AppDelegate::getInstance()->onUpdateStage(UPDATE_STAGE_FAILED, available);
 			Job removed;
@@ -589,10 +603,14 @@ bool Updater::launchElevatedVerified() {
 	HANDLE heldFile = INVALID_HANDLE_VALUE;
 	if (!openVerifiedImage(path, pin, pinSize, heldFile))
 		return false;
+	const wstring image = verifiedImagePath(heldFile, path);
+	if (image.empty()) {
+		CloseHandle(heldFile);
+		return false;
+	}
 	SHELLEXECUTEINFO info = { sizeof(info) };
 	info.fMask = SEE_MASK_NOCLOSEPROCESS;
 	info.lpVerb = L"runas";
-	const wstring image = verifiedImagePath(heldFile, path);
 	info.lpFile = image.c_str();
 	info.nShow = SW_SHOWNORMAL;
 	//the verified handle stays open until ShellExecuteEx returns: the elevated
