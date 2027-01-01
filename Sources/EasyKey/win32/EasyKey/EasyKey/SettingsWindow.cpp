@@ -1583,7 +1583,6 @@ void SettingsWindow::showDropDown(const Item& item) {
 		return;
 
 	APP_SET_DATA(vCodeTable, command - 1);
-	codeTableChanged();
 	invalidatePasswordFieldCache();
 	updatePasswordFieldState(GetForegroundWindow());
 	if (vRememberCode) {

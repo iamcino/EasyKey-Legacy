@@ -407,23 +407,38 @@ wstring EasyKeyHelper::getClipboardText(const int& type) {
 }
 
 // The clipboard owns a handle only after SetClipboardData succeeds.
-static __declspec(noinline) bool copyToClipboard(UINT format, const void* data, SIZE_T bytes) {
+// Made before the clipboard is emptied, so running out of memory loses nothing in it.
+static HGLOBAL clipboardMemory(const void* data, SIZE_T bytes) {
 	HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, bytes);
-	if (!memory) return false;
-	void* locked = GlobalLock(memory);
+	void* locked = memory ? GlobalLock(memory) : nullptr;
 	if (locked) {
 		memcpy(locked, data, bytes);
 		GlobalUnlock(memory);
-		if (SetClipboardData(format, memory)) return true;
+		return memory;
 	}
-	GlobalFree(memory);
+	if (memory) GlobalFree(memory);
+	return NULL;
+}
+
+static bool giveToClipboard(UINT format, HGLOBAL memory) {
+	if (memory && SetClipboardData(format, memory)) return true;
+	if (memory) GlobalFree(memory);
 	return false;
 }
 
+static __declspec(noinline) bool copyToClipboard(UINT format, const void* data, SIZE_T bytes) {
+	return giveToClipboard(format, clipboardMemory(data, bytes));
+}
+
 bool EasyKeyHelper::setClipboardText(LPCTSTR data, const int & len, const int& type) {
-	if (len <= 0 || data == nullptr || !OpenClipboard(0)) return false;
+	HGLOBAL memory = len > 0 && data ? clipboardMemory(data, len * sizeof(WCHAR)) : NULL;
+	if (!memory) return false;
+	if (!OpenClipboard(0)) {
+		GlobalFree(memory);
+		return false;
+	}
 	EmptyClipboard();
-	const bool copied = copyToClipboard(type, data, len * sizeof(WCHAR));
+	const bool copied = giveToClipboard(type, memory);
 	CloseClipboard();
 	return copied;
 }
@@ -563,10 +578,18 @@ bool EasyKeyHelper::quickConvert() {
 		return false;
 	}
 
+	HGLOBAL html = hasHTML ? clipboardMemory(dataHTML.c_str(), dataHTML.size() + 1) : NULL;
+	HGLOBAL unicode = hasUnicode ? clipboardMemory(dataUnicode.c_str(), (dataUnicode.size() + 1) * sizeof(wchar_t)) : NULL;
+	if ((hasHTML && !html) || (hasUnicode && !unicode)) {
+		if (html) GlobalFree(html);
+		if (unicode) GlobalFree(unicode);
+		CloseClipboard();
+		return false;
+	}
 	EmptyClipboard();
-	bool copied = !hasHTML || copyToClipboard(CF_HTML, dataHTML.c_str(), dataHTML.size() + 1);
+	bool copied = !hasHTML || giveToClipboard(CF_HTML, html);
 	if (hasUnicode)
-		copied = copyToClipboard(CF_UNICODETEXT, dataUnicode.c_str(), (dataUnicode.size() + 1) * sizeof(wchar_t)) && copied;
+		copied = giveToClipboard(CF_UNICODETEXT, unicode) && copied;
 	CloseClipboard();
 	return copied;
 }

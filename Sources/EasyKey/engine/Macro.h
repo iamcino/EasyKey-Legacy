@@ -23,6 +23,7 @@ struct MacroData {
     string macroText; //ex: "ms"
     string macroContent; //ex: "millisecond"
     vector<Uint32> macroContentCode; //converted of macroContent
+    int codeTable = 0; //the table macroContentCode is in
 };
 
 /**
@@ -71,11 +72,6 @@ bool repairStarterMacros();
  * delete macro from memory
  */
 bool deleteMacro(const string& macroText);
-
-/**
- * When table code changed, we have to call this function to reload all macroContentCode
- */
-void onTableCodeChange();
 
 /**
  * Save all macro data to disk. Returns false if the file could not be written.

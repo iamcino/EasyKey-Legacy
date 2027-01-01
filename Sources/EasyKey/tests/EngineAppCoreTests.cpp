@@ -56,15 +56,31 @@ void testConfigStoredCopy() {
     //switching the table later (by hand, or with the app in front) converts
     //the contents again, to TCVN3 and back
     vKeySetConfig(tcvn);
-    onTableCodeChange();
     vector<Uint32> key3 = { (Uint32)KEY_K, (Uint32)KEY_O };
     expectRobust("stored config: a later table change converts the contents",
                  findMacro(key3, codes) && codes.size() == 5 && codes[2] == (Uint32)(CHAR_CODE_MASK | 0xAB));
     vKeySetConfig(vKeyConfig());
-    onTableCodeChange();
     vector<Uint32> key4 = { (Uint32)KEY_K, (Uint32)KEY_O };
     expectRobust("stored config: and back to Unicode",
                  findMacro(key4, codes) && codes.size() == 5 && codes[2] == (Uint32)(CHAR_CODE_MASK | 0xF4));
+    //a name with accents is found in every table, and names that one table
+    //cannot tell apart stay two shortcuts
+    for (const int table : { 0, 1, 2, 3, 4 }) {
+        vKeyConfig typed;
+        typed.codeTable = table;
+        vKeySetConfig(typed);
+        initMacroMap(nullptr, 0);
+        addMacro("\xC3\xB4k", "ok");  //ôk
+        addMacro("\xC3\x94k", "OK!"); //Ôk
+        vKeyConfig later;
+        later.codeTable = (table + 1) % 5;
+        vKeySetConfig(later);
+        vector<Uint32> lower = { (Uint32)KEY_O | TONE_MASK, (Uint32)KEY_K };
+        vector<Uint32> upper = { (Uint32)KEY_O | TONE_MASK | CAPS_MASK, (Uint32)KEY_K };
+        expectRobust("macro name with accents, lower case", findMacro(lower, codes) && codes.size() == 2);
+        expectRobust("macro name with accents, upper case", findMacro(upper, codes) && codes.size() == 3);
+    }
+    vKeySetConfig(vKeyConfig());
     expectRobust("macro file: a path that cannot be written is reported",
                  !saveToFile("no-such-folder-for-this-test/macros.txt"));
     deleteMacro("ko");

@@ -155,9 +155,10 @@ void SettingsExporter::tick() {
 void SettingsExporter::flush() {
 	if (stopped)
 		return;
-	//the process ends after this, and a job still writing with it
-	jobFinished(FLUSH_WAIT);
-	if (!changed)
+	//the process ends after this, and a job still writing with it. A job that takes longer
+	//is stuck on the disk: a second write would wait behind it with no end, or be overwritten
+	//by it. The next start writes the file again
+	if (!jobFinished(FLUSH_WAIT) || !changed)
 		return;
 	changed = false;
 	writeSnapshot(*takeSnapshot());

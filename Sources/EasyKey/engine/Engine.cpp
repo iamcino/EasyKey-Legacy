@@ -1109,7 +1109,7 @@ void checkCorrectVowel(vector<vector<Uint16>>& charset, int& vowelIndex, int& wo
     }
 }
 
-Uint32 getCharacterCode(const Uint32& data) {
+Uint32 getCharacterCode(const Uint32& data, const int& codeTable) {
     capsElem = (data & CAPS_MASK) ? 0 : 1;
     key = data & CHAR_MASK;
     if (data & MARK_MASK) { //has mark
@@ -1148,24 +1148,28 @@ Uint32 getCharacterCode(const Uint32& data) {
         } else if (data & TONEW_MASK) {
             key |= TONEW_MASK;
         }
-        if (_codeTable[vKeyActiveConfig().codeTable].find(key) == _codeTable[vKeyActiveConfig().codeTable].end())
+        if (_codeTable[codeTable].find(key) == _codeTable[codeTable].end())
             return data; //not found
         
-        return _codeTable[vKeyActiveConfig().codeTable][key][markElem] | CHAR_CODE_MASK;
+        return _codeTable[codeTable][key][markElem] | CHAR_CODE_MASK;
     } else { //doesn't has mark
-        if (_codeTable[vKeyActiveConfig().codeTable].find(key) == _codeTable[vKeyActiveConfig().codeTable].end())
+        if (_codeTable[codeTable].find(key) == _codeTable[codeTable].end())
             return data; //not found
         
         if (data & TONE_MASK) {
-            return _codeTable[vKeyActiveConfig().codeTable][key][capsElem] | CHAR_CODE_MASK;
+            return _codeTable[codeTable][key][capsElem] | CHAR_CODE_MASK;
         } else if (data & TONEW_MASK) {
-            return _codeTable[vKeyActiveConfig().codeTable][key][capsElem + 2] | CHAR_CODE_MASK;
+            return _codeTable[codeTable][key][capsElem + 2] | CHAR_CODE_MASK;
         } else {
             return data; //not found
         }
     }
     
     return 0;
+}
+
+Uint32 getCharacterCode(const Uint32& data) {
+    return getCharacterCode(data, vKeyActiveConfig().codeTable);
 }
 
 void findAndCalculateVowel(const bool& forGrammar) {

@@ -49,6 +49,7 @@ public:
 	void createMainDialog();
 	void closeWindow(FluentWindow* window);
 	void closeSettingsWindow();
+	bool isUninstalling() const { return uninstalling; }
 public: //event
 	void onInputMethodChangedFromHotKey();
 	void onInputTypeFromHotKey();

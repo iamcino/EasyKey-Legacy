@@ -1398,7 +1398,13 @@ LRESULT CALLBACK FluentWindow::windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, L
 		SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)window);
 	}
 	FluentWindow* window = (FluentWindow*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-	if (window)
+	if (window && uMsg == WM_NCDESTROY) {
+		//not through destroy(): Windows took this one down with its owner. A notice
+		//waiting for its answer sees that there is none to come
+		SetWindowLongPtr(hWnd, GWLP_USERDATA, 0);
+		window->edits.clear();
+		window->hWnd = NULL;
+	} else if (window)
 		return window->handleMessage(uMsg, wParam, lParam);
 	return DefWindowProc(hWnd, uMsg, wParam, lParam);
 }

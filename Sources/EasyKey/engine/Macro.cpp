@@ -32,7 +32,11 @@ static Uint16 _kChar = 0;
 static Uint32 _charBuff;
 static int _kMacro;
 
-static void convert(const string& str, vector<Uint32>& outData) {
+//Names are always kept in Unicode, whatever table the user types in: the table can
+//change with the app in front, and in some tables two names would become one
+static const int NAME_TABLE = 0;
+
+static void convert(const string& str, vector<Uint32>& outData, const int& codeTable) {
     outData.clear();
     wstring data = utf8ToWideString(str);
     Uint32 t = 0;
@@ -54,7 +58,7 @@ static void convert(const string& str, vector<Uint32>& outData) {
             for (int j = 0; j < it->second.size(); j++) {
                 if ((Uint16)t == it->second[j]) {
                     kSign = 0;
-                    outData.push_back(_codeTable[vKeyActiveConfig().codeTable][it->first][k] | CHAR_CODE_MASK);
+                    outData.push_back(_codeTable[codeTable][it->first][k] | CHAR_CODE_MASK);
                     break;
                 }//end if
                 k++;
@@ -68,6 +72,11 @@ static void convert(const string& str, vector<Uint32>& outData) {
         //find other character
         outData.push_back(t | PURE_CHARACTER_MASK); //mark it as pure character
     }
+}
+
+static void convertContent(MacroData& data) {
+    data.codeTable = vKeyActiveConfig().codeTable;
+    convert(data.macroContent, data.macroContentCode, data.codeTable);
 }
 
 /**
@@ -120,8 +129,8 @@ void initMacroMap(const Byte* pData, const int& size) {
         data.macroContent = macroContent;
         
         vector<Uint32> key;
-        convert(macroText, key);
-        convert(macroContent, data.macroContentCode);
+        convert(macroText, key, NAME_TABLE);
+        convertContent(data);
         
         macroMap[key] = data;
     }
@@ -156,7 +165,7 @@ void getMacroSaveData(vector<Byte>& outData) {
     outData.insert(outData.end(), body.begin(), body.end());
 }
 
-static bool modifyCaseUnicode(Uint32& code, const bool& isUpperCase=true) {
+static bool modifyCaseUnicode(Uint32& code, const int& codeTable, const bool& isUpperCase) {
     _charBuff = code;
     if (!(code & CHAR_CODE_MASK)) { //for normal char
         code &= isUpperCase ? CAPS_MASK :  ~CAPS_MASK;
@@ -164,14 +173,14 @@ static bool modifyCaseUnicode(Uint32& code, const bool& isUpperCase=true) {
     }
     
     //for unicode character
-    for (map<Uint32, vector<Uint16>>::iterator it = _codeTable[vKeyActiveConfig().codeTable].begin(); it != _codeTable[vKeyActiveConfig().codeTable].end(); ++it) {
+    for (map<Uint32, vector<Uint16>>::iterator it = _codeTable[codeTable].begin(); it != _codeTable[codeTable].end(); ++it) {
         for (_kMacro = 0; _kMacro < it->second.size(); _kMacro++) {
             if ((Uint16)code == it->second[_kMacro]) {
                 if (_kMacro % 2 == 0 && !isUpperCase)
                     _kMacro++;
                 else if (_kMacro % 2 != 0 && isUpperCase)
                     _kMacro--;
-                code = _codeTable[vKeyActiveConfig().codeTable][it->first][_kMacro] | CHAR_CODE_MASK;
+                code = _codeTable[codeTable][it->first][_kMacro] | CHAR_CODE_MASK;
                 return code != _charBuff;;
             }//end if
         }
@@ -179,28 +188,36 @@ static bool modifyCaseUnicode(Uint32& code, const bool& isUpperCase=true) {
     return false;
 }
 
+//the table may have changed since the content was converted, by hand or with the app in
+//front. Only the shortcut being typed is converted again, as this runs in the keyboard hook
+static const vector<Uint32>& contentCode(MacroData& data) {
+    if (data.codeTable != vKeyActiveConfig().codeTable)
+        convertContent(data);
+    return data.macroContentCode;
+}
+
 bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode) {
     for (c = 0; c < key.size(); c++) {
-        key[c] = getCharacterCode(key[c]);
+        key[c] = getCharacterCode(key[c], NAME_TABLE);
     }
     auto found = macroMap.find(key);
     if (found != macroMap.end()) {
-        macroContentCode = found->second.macroContentCode;
+        macroContentCode = contentCode(found->second);
         return true;
     }
     if (vKeyActiveConfig().autoCapsMacro) {
         _macroFlag = false;
-        if (key.size() > 1 && modifyCaseUnicode(key[1], false)) {
+        if (key.size() > 1 && modifyCaseUnicode(key[1], NAME_TABLE, false)) {
             _macroFlag = true;
             for (c = 2; c < key.size(); c++) {
-                modifyCaseUnicode(key[c], false);
+                modifyCaseUnicode(key[c], NAME_TABLE, false);
             }
         }
         
-        if (key.size() > 0 && modifyCaseUnicode(key[0], false)) {
+        if (key.size() > 0 && modifyCaseUnicode(key[0], NAME_TABLE, false)) {
             found = macroMap.find(key);
             if (found != macroMap.end()) {
-                macroContentCode = found->second.macroContentCode;
+                macroContentCode = contentCode(found->second);
                 for (c = 0; c < macroContentCode.size(); c++) {
                     if (c == 0 || _macroFlag) {
                         _kChar = keyCodeToCharacter(macroContentCode[c]);
@@ -210,7 +227,7 @@ bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode) {
                             continue;
                         }
                         if (macroContentCode[c] & CHAR_CODE_MASK) {
-                            modifyCaseUnicode(macroContentCode[c]);
+                            modifyCaseUnicode(macroContentCode[c], vKeyActiveConfig().codeTable, true);
                         }
                     }
                 }
@@ -223,7 +240,7 @@ bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode) {
 
 bool hasMacro(const string& macroName) {
     vector<Uint32> key;
-    convert(macroName, key);
+    convert(macroName, key, NAME_TABLE);
     return (macroMap.find(key) != macroMap.end());
 }
 
@@ -245,36 +262,30 @@ bool addMacro(const string& macroText, const string& macroContent) {
         macroContent.size() > (std::numeric_limits<Uint16>::max)())
         return false;
     vector<Uint32> key;
-    convert(macroText, key);
+    convert(macroText, key, NAME_TABLE);
     if (macroMap.find(key) == macroMap.end()) { //add new macro
         if (macroMap.size() >= (std::numeric_limits<Uint16>::max)())
             return false;
         MacroData data;
         data.macroText = macroText;
         data.macroContent = macroContent;
-        convert(macroContent, data.macroContentCode);
+        convertContent(data);
         macroMap[key] = data;
     } else { //edit this macro
         macroMap[key].macroContent = macroContent;
-        convert(macroContent, macroMap[key].macroContentCode);
+        convertContent(macroMap[key]);
     }
     return true;
 }
 
 bool deleteMacro(const string& macroText) {
     vector<Uint32> key;
-    convert(macroText, key);
+    convert(macroText, key, NAME_TABLE);
     if (macroMap.find(key) != macroMap.end()) {
         macroMap.erase(key);
         return true;
     }
     return false;
-}
-
-void onTableCodeChange() {
-    for (std::map<vector<Uint32>, MacroData>::iterator it = macroMap.begin(); it != macroMap.end(); ++it) {
-        convert(it->second.macroContent, it->second.macroContentCode);
-    }
 }
 
 bool saveToFile(const string& path) {
@@ -400,7 +411,7 @@ bool repairStarterMacros() {
     bool repaired = false;
     for (const auto& starter : _starterMacros) {
         vector<Uint32> key;
-        convert(starter[0], key);
+        convert(starter[0], key, NAME_TABLE);
         auto it = macroMap.find(key);
         if (it != macroMap.end() && it->second.macroContent != starter[1] && undoDoubleUtf8(it->second.macroContent) == starter[1])
             repaired = addMacro(it->second.macroText, starter[1]) || repaired;
@@ -504,7 +515,7 @@ void readFromFile(const string& path, const bool& append) {
                 return;
             //a shortcut already there stays, unless an earlier import left it garbled
             vector<Uint32> key;
-            convert(name, key);
+            convert(name, key, NAME_TABLE);
             const auto existing = macroMap.find(key);
             if (existing == macroMap.end() || undoDoubleUtf8(existing->second.macroContent) != existing->second.macroContent)
                 addMacro(name, content);

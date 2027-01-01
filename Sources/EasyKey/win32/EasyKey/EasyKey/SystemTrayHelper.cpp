@@ -74,6 +74,21 @@ static std::vector<GameWindowCandidate> _trayCandidates;
 
 static NOTIFYICONDATA nid;
 static int trayAddTries = 0;
+static bool trayWanted = false;
+
+//also true while the icon is still there: Explorer can announce a new taskbar and keep the icons
+static bool trayIconShown() {
+	return Shell_NotifyIcon(NIM_MODIFY, &nid) || Shell_NotifyIcon(NIM_ADD, &nid);
+}
+
+//right after sign-in, or while Explorer starts again, the taskbar may not take icons yet. Ask
+//again on a timer: the keyboard hook runs on this thread, and sleeping here held up every key
+static void addTrayIcon() {
+	KillTimer(nid.hWnd, TIMER_TRAY_ADD);
+	trayAddTries = 0;
+	if (trayWanted && !trayIconShown())
+		SetTimer(nid.hWnd, TIMER_TRAY_ADD, 1000, NULL);
+}
 
 static LPCTSTR menuText(const UINT& command) {
 	switch (command) {
@@ -137,7 +152,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 			KillTimer(hWnd, TIMER_TRAY_CLICK);
 			AppDelegate::getInstance()->onNextTypingMode();
 			SystemTrayHelper::updateData();
-		} else if (wParam == TIMER_TRAY_ADD && (Shell_NotifyIcon(NIM_ADD, &nid) || ++trayAddTries >= TRAY_ADD_TRIES)) {
+		} else if (wParam == TIMER_TRAY_ADD && (!trayWanted || trayIconShown() || ++trayAddTries >= TRAY_ADD_TRIES)) {
 			KillTimer(hWnd, TIMER_TRAY_ADD);
 		}
 		break;
@@ -324,9 +339,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 	break;
 	default:
 		// if the taskbar is restarted, add the system tray icon again
-		if (message == taskbarCreated && Shell_NotifyIcon(NIM_ADD, &nid)) {
-			KillTimer(hWnd, TIMER_TRAY_ADD);
-		}
+		if (message == taskbarCreated)
+			addTrayIcon();
 		return DefWindowProc(hWnd, message, wParam, lParam);
 	}
 	return 0;
@@ -864,11 +878,8 @@ void SystemTrayHelper::_createSystemTrayIcon(const HINSTANCE& hIns) {
 	loadTrayIcon();
 	nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
 
-	//right after sign-in the taskbar may not take icons yet. Ask again on a timer: the keyboard
-	//hook runs on this thread, and sleeping here held up every key the user typed
-	trayAddTries = 0;
-	if (!Shell_NotifyIcon(NIM_ADD, &nid))
-		SetTimer(hWnd, TIMER_TRAY_ADD, 1000, NULL);
+	trayWanted = true;
+	addTrayIcon();
 }
 
 
@@ -882,6 +893,7 @@ void SystemTrayHelper::createSystemTrayIcon(const HINSTANCE& hIns) {
 }
 
 void SystemTrayHelper::removeSystemTray() {
+	trayWanted = false;
 	KillTimer(nid.hWnd, TIMER_TRAY_ADD);
 	Shell_NotifyIcon(NIM_DELETE, &nid);
 }

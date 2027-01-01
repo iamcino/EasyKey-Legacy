@@ -531,7 +531,6 @@ void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vInputType, 0);
 	APP_SET_DATA(vFreeMark, 0);
 	APP_SET_DATA(vCodeTable, 0);
-	codeTableChanged();
 	APP_SET_DATA(vCheckSpelling, 1);
 	APP_SET_DATA(vUseModernOrthography, 0);
 	APP_SET_DATA(vQuickTelex, 0);
@@ -687,7 +686,6 @@ void AppDelegate::onInputType(const int & type) {
 
 void AppDelegate::onTableCode(const int & code, const bool& showFlyout, const bool& saveToProfile, const string& targetApp) {
 	APP_SET_DATA(vCodeTable, code);
-	codeTableChanged();
 	invalidatePasswordFieldCache();
 	updatePasswordFieldState(GetForegroundWindow());
 	if (settingsWindow) {

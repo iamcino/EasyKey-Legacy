@@ -221,17 +221,6 @@ void syncEngineConfig() {
 	vKeySetConfig(currentEngineConfig());
 }
 
-//the shortcut contents are kept converted to one code table; a change of table,
-//by hand or by the app in front, converts them again. Not from inside the hook
-static int s_macroCodeTable = -1;
-void codeTableChanged() {
-	if (s_macroCodeTable == vCodeTable)
-		return;
-	s_macroCodeTable = vCodeTable;
-	syncEngineConfig();
-	onTableCodeChange();
-}
-
 static bool isKnownCodeTable(const int& code) {
 	return code >= 0 && code < (int)EasyKeyManager::getTableCode().size();
 }
@@ -521,7 +510,6 @@ static void loadLists() {
 	DWORD macroDataSize;
 	BYTE* macroData = EasyKeyHelper::getRegBinary(_T("macroData"), macroDataSize);
 	initMacroMap((Byte*)macroData, (int)macroDataSize);
-	s_macroCodeTable = vCodeTable;
 	bool changed = false;
 	if (EasyKeyHelper::isFirstRun() && !macroData) {
 		//a few common shortcuts to start with, so "ko → không" in Settings works out of the box
@@ -831,6 +819,9 @@ static std::atomic<DWORD> _probePreDelayMs{ 0 };
 //which sends plain backspaces rather than selecting into a page (issue 134)
 static std::atomic<uintptr_t> _chromiumFocusHwnd{ 0 };
 static std::atomic<int> _chromiumFocusVerdict{ (int)ChromiumFocus::Unknown };
+//the probe generation the verdict is for, stored last: a verdict that lands after
+//focus moved on is for an older one and does not count
+static std::atomic<uint64_t> _chromiumFocusGen{ 0 };
 
 static void clearChromiumFocusVerdict() {
 	_chromiumFocusVerdict.store((int)ChromiumFocus::Unknown, std::memory_order_release);
@@ -879,7 +870,8 @@ static bool isKnownWebContentWidgetClass(HWND hwnd) {
 //letters in the TikTok LIVE chat (issue 134)
 static ChromiumFocus chromiumFocusVerdict() {
 	HWND foreground = GetForegroundWindow();
-	if (!foreground || (uintptr_t)foreground != _chromiumFocusHwnd.load(std::memory_order_acquire))
+	if (_chromiumFocusGen.load(std::memory_order_acquire) != _probeGen.load(std::memory_order_acquire) ||
+		!foreground || (uintptr_t)foreground != _chromiumFocusHwnd.load(std::memory_order_acquire))
 		return ChromiumFocus::Unknown;
 	return (ChromiumFocus)_chromiumFocusVerdict.load(std::memory_order_acquire);
 }
@@ -1147,19 +1139,23 @@ static DWORD WINAPI passwordProbeWorkerProc(LPVOID data) {
 			break;
 		}
 
-		uint64_t gen = _probeGen.load(std::memory_order_acquire);
 		DWORD preDelayMs = _probePreDelayMs.exchange(0, std::memory_order_acq_rel);
-		if (preDelayMs > 0) {
-			if (WaitForSingleObject(events->stop, preDelayMs) == WAIT_OBJECT_0) {
-				break;
-			}
-			// Coalesce with any newer probe scheduled during the debounce window
-			gen = _probeGen.load(std::memory_order_acquire);
-		}
+		if (preDelayMs > 0 && WaitForSingleObject(events->stop, preDelayMs) == WAIT_OBJECT_0)
+			break;
 
+		// The newest request, also one scheduled during the debounce window: the generation
+		// it was scheduled as, never the current one, which a move to a field that needs no
+		// probe also advances. Read again after the target, it shows the three belong together
+		const uint64_t gen = _pendingStallGen.load();
 		HWND targetHwnd = (HWND)_probeTargetHwnd.load(std::memory_order_acquire);
 		LONG targetObj = _probeTargetObjectId.load(std::memory_order_acquire);
 		LONG targetChild = _probeTargetChildId.load(std::memory_order_acquire);
+		// Another request is being written (it wakes this thread again), or focus moved on
+		if (_pendingStallGen.load() != gen || gen != _probeGen.load())
+			continue;
+		// Stopped while on its way here: the request is for the worker that came after
+		if (WaitForSingleObject(events->stop, 0) == WAIT_OBJECT_0)
+			break;
 
 		//arm the 60 ms deadline for the generation this attempt is about to run,
 		//not for a generation that was only scheduled. Deadline first, then the
@@ -1230,6 +1226,7 @@ static DWORD WINAPI passwordProbeWorkerProc(LPVOID data) {
 			if (gen == _probeGen.load(std::memory_order_acquire)) {
 				_chromiumFocusVerdict.store((int)focus, std::memory_order_release);
 				_chromiumFocusHwnd.store((uintptr_t)targetHwnd, std::memory_order_release);
+				_chromiumFocusGen.store(gen, std::memory_order_release);
 			}
 		}
 		applyPasswordProbeResultFromWorker(gen, isPass, passSource);
@@ -1268,8 +1265,8 @@ static void startPasswordProbeWorkerIfNeeded() {
 static void stopPasswordProbeWorker() {
 	if (!_probeThread)
 		return;
-	_probeGen.fetch_add(1, std::memory_order_acq_rel); //a late answer is stale
 	SetEvent(_probeEvents->stop);
+	_probeGen.fetch_add(1, std::memory_order_acq_rel); //a late answer is stale
 	WaitForSingleObject(_probeThread, PW_WORKER_SHUTDOWN_TIMEOUT_MS);
 	CloseHandle(_probeThread);
 	_probeThread = NULL;
@@ -1400,8 +1397,17 @@ static HeldResolution heldResolutionNow();
 //so the late answer is stale, then poll raw-flushes. A not-password or
 //password answer is the decision and does not bump.
 static HeldFlush pollHeldKeys(uint64_t now) {
-	if (s_heldKeys.takeRetirementBump(heldResolutionNow(), now))
-		_probeGen.fetch_add(1, std::memory_order_acq_rel);
+	if (s_heldKeys.takeRetirementBump(heldResolutionNow(), now)) {
+		//the word takes the next generation first, so the worker's exchange fails from
+		//here on. When the worker was faster, its password answer stands
+		uint32_t word = _passwordStateWord.load(std::memory_order_acquire);
+		const uint32_t retired = makePasswordStateWord(PW_NORMAL, PW_SRC_NONE, _probeGen.load(std::memory_order_acquire) + 1);
+		bool stillNormal = getPasswordState(word) == PW_NORMAL;
+		while (stillNormal && !_passwordStateWord.compare_exchange_weak(word, retired, std::memory_order_acq_rel))
+			stillNormal = getPasswordState(word) == PW_NORMAL;
+		if (stillNormal)
+			_probeGen.fetch_add(1, std::memory_order_acq_rel);
+	}
 	return s_heldKeys.poll(heldResolutionNow(), now);
 }
 
@@ -1568,9 +1574,11 @@ static bool schedulePasswordProbeIfNeeded(const PasswordFocusKey& key, bool forc
 
 	_lastProbeTick = nowTick;
 	clearChromiumFocusVerdict();
-	_probeTargetHwnd.store((uintptr_t)key.hwnd, std::memory_order_release);
-	_probeTargetObjectId.store(key.idObject, std::memory_order_release);
-	_probeTargetChildId.store(key.idChild, std::memory_order_release);
+	//no request while the target changes: the worker reads this, the target, and this again
+	_pendingStallGen.store(kPasswordPendingNoGeneration);
+	_probeTargetHwnd.store((uintptr_t)key.hwnd);
+	_probeTargetObjectId.store(key.idObject);
+	_probeTargetChildId.store(key.idChild);
 	_probePreDelayMs.store(preDelayMs, std::memory_order_release);
 	//disarm before the bump, so the new generation has no deadline until the
 	//worker begins its attempt. A deadline the worker then stores for the
@@ -1578,7 +1586,6 @@ static bool schedulePasswordProbeIfNeeded(const PasswordFocusKey& key, bool forc
 	_pendingDeadlineGen.store(kPasswordPendingNoGeneration, std::memory_order_release);
 	_pendingDeadlineTick.store(schedule.deadline, std::memory_order_release);
 	//the stall bound starts now, tick first, then the generation it belongs to
-	_pendingStallGen.store(kPasswordPendingNoGeneration, std::memory_order_release);
 	_pendingStallTick.store(passwordStallDeadlineOnSchedule(nowTick, preDelayMs), std::memory_order_release);
 	uint64_t scheduledGen = _probeGen.fetch_add(1, std::memory_order_acq_rel) + 1;
 	_pendingStallGen.store(scheduledGen, std::memory_order_release);
@@ -2773,7 +2780,6 @@ static LRESULT CALLBACK rawInputProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			if (GetForegroundWindow() == fgHwnd)
 				updatePasswordFieldState(fgHwnd, OBJID_WINDOW, CHILDID_SELF, true);
 		}
-		codeTableChanged();
 		EasyKeyHelper::setRegInt(_T("vCodeTable"), vCodeTable);
 		AppDelegate::getInstance()->onInputMethodChangedFromHotKey();
 		SystemTrayHelper::updateData();
@@ -2785,6 +2791,10 @@ static LRESULT CALLBACK rawInputProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 static void registerRawKeyboardDevice(bool enable) {
 	if (!s_rawInputWindow)
 		return;
+	//only the hook counted while the watch was off: start even, or that lead
+	//hides a lost hook for as many keys
+	if (enable)
+		_hookKeyDowns = _rawKeyDowns;
 	RAWINPUTDEVICE device = {};
 	device.usUsagePage = 0x01; //generic desktop
 	device.usUsage = 0x06;     //keyboard
@@ -2813,10 +2823,6 @@ void setRawKeyboardWatch(bool enable) {
 		watchRawKeyboard();
 		return;
 	}
-	//only the hook counted while the watch was off: start even, or that lead
-	//hides a lost hook for as many keys
-	if (enable)
-		_hookKeyDowns = _rawKeyDowns;
 	registerRawKeyboardDevice(enable);
 }
 

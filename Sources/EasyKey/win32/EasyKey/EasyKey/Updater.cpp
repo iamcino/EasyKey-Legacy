@@ -693,6 +693,10 @@ static void finishJobAndAnswer(Job* job) {
 }
 
 static LRESULT CALLBACK messageProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
+	if (message == WM_UPDATER_DONE && AppDelegate::getInstance()->isUninstalling()) {
+		delete (Job*)lParam; //nothing to restart or ask: EasyKey is on its way out
+		return 0;
+	}
 	if (message == WM_UPDATER_DONE) {
 		finishJob((Job*)lParam);
 		return 0;
