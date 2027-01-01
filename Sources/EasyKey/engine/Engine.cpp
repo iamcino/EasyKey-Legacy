@@ -1109,7 +1109,7 @@ void checkCorrectVowel(vector<vector<Uint16>>& charset, int& vowelIndex, int& wo
     }
 }
 
-Uint32 getCharacterCode(const Uint32& data) {
+Uint32 getCharacterCode(const Uint32& data, const int& codeTable) {
     capsElem = (data & CAPS_MASK) ? 0 : 1;
     key = data & CHAR_MASK;
     if (data & MARK_MASK) { //has mark
@@ -1148,24 +1148,28 @@ Uint32 getCharacterCode(const Uint32& data) {
         } else if (data & TONEW_MASK) {
             key |= TONEW_MASK;
         }
-        if (_codeTable[vKeyActiveConfig().codeTable].find(key) == _codeTable[vKeyActiveConfig().codeTable].end())
+        if (_codeTable[codeTable].find(key) == _codeTable[codeTable].end())
             return data; //not found
         
-        return _codeTable[vKeyActiveConfig().codeTable][key][markElem] | CHAR_CODE_MASK;
+        return _codeTable[codeTable][key][markElem] | CHAR_CODE_MASK;
     } else { //doesn't has mark
-        if (_codeTable[vKeyActiveConfig().codeTable].find(key) == _codeTable[vKeyActiveConfig().codeTable].end())
+        if (_codeTable[codeTable].find(key) == _codeTable[codeTable].end())
             return data; //not found
         
         if (data & TONE_MASK) {
-            return _codeTable[vKeyActiveConfig().codeTable][key][capsElem] | CHAR_CODE_MASK;
+            return _codeTable[codeTable][key][capsElem] | CHAR_CODE_MASK;
         } else if (data & TONEW_MASK) {
-            return _codeTable[vKeyActiveConfig().codeTable][key][capsElem + 2] | CHAR_CODE_MASK;
+            return _codeTable[codeTable][key][capsElem + 2] | CHAR_CODE_MASK;
         } else {
             return data; //not found
         }
     }
     
     return 0;
+}
+
+Uint32 getCharacterCode(const Uint32& data) {
+    return getCharacterCode(data, vKeyActiveConfig().codeTable);
 }
 
 void findAndCalculateVowel(const bool& forGrammar) {
@@ -1796,7 +1800,11 @@ void handleMainKey(const Uint16& data, const bool& isCaps) {
     }
     
     keyForAEO = static_cast<Uint16>((vKeyActiveConfig().inputType != vVNI) ? data : ((data == KEY_7 || data == KEY_8 ? KEY_W : (data == KEY_6 ? TypingWord[VEI] : data))));
-    vector<vector<Uint16>>& charset = _vowel[keyForAEO];
+    //look the key up, never add it: in VNI a 6 after a word with no a, e or o
+    //asks for a letter that has no row, and [] would leave an empty one behind
+    static vector<vector<Uint16>> noVowels;
+    const auto vowelRow = _vowel.find(keyForAEO);
+    vector<vector<Uint16>>& charset = vowelRow != _vowel.end() ? vowelRow->second : noVowels;
     isCorect = false;
     isChanged = false;
     k = _index;
@@ -2703,7 +2711,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
                     _toneMidWord = true; //"test" or "casch": settled at the word break
 
             }
-            if (fire) {
+            if (fire && _rawKeys.size() <= MAX_BUFF) { //longer than the buffers it is copied to: leave the word
                 //restore from the raw key history, not KeyStates: a
                 //doubled-mark undo already dropped its key from
                 //KeyStates, and both letters must come back

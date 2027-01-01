@@ -1394,8 +1394,11 @@ void SettingsWindow::doAction(const int& action) {
 		break;
 	case ACT_GAME_APPS:
 		for (const Item& item : items) {
-			if (item.id == ACT_GAME_APPS && item.kind == K_SUBBUTTON)
-				showGameApps(item);
+			if (item.id == ACT_GAME_APPS && item.kind == K_SUBBUTTON) {
+				const Item row = item; //the menu and its notice can rebuild the list
+				showGameApps(row);
+				break;
+			}
 		}
 		break;
 	case ACT_SPELLING_GUIDE:
@@ -1675,7 +1678,7 @@ void SettingsWindow::showGameApps(const Item& item) {
 		ofn.hwndOwner = hWnd;
 		ofn.lpstrFile = file;
 		ofn.nMaxFile = MAX_PATH;
-		ofn.lpstrFilter = (vLanguage == 0) ? kExeFilterVi : kExeFilterEn;
+		ofn.lpstrFilter = EasyKeyHelper::isEnglishUi() ? kExeFilterEn : kExeFilterVi;
 		ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
 		if (GetOpenFileName(&ofn)) {
 			LPCTSTR slash = _tcsrchr(file, '\\');
@@ -1724,7 +1727,8 @@ void SettingsWindow::showGameApps(const Item& item) {
 }
 
 void SettingsWindow::requestRestartAsAdmin() {
-	EasyKeyHelper::registerRunOnStartup(false);
+	//starting with Windows is the same with and without administrator rights
+	EasyKeyHelper::registerRunOnStartup(vRunWithWindows);
 	if (vRunAsAdmin && !IsUserAnAdmin()) {
 		if (MessageWindow::ask(hWnd, T(_T("Khởi động lại EasyKey Legacy?"), _T("Restart EasyKey Legacy?")),
 			T(_T("EasyKey Legacy cần khởi động lại để chạy với quyền Admin."), _T("EasyKey Legacy needs to restart to run as administrator.")),
@@ -1736,8 +1740,6 @@ void SettingsWindow::requestRestartAsAdmin() {
 				AppDelegate::getInstance()->showNotice(T(_T("Không xác minh được chữ ký EasyKey"), _T("Could not verify the EasyKey signature")),
 					T(_T("EasyKey Legacy vẫn chạy không có quyền Admin."), _T("EasyKey Legacy keeps running without administrator rights.")));
 		}
-	} else {
-		EasyKeyHelper::registerRunOnStartup(vRunWithWindows);
 	}
 }
 
@@ -2402,10 +2404,8 @@ LRESULT SettingsWindow::handleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	case WM_SETTINGCHANGE:
 	case WM_THEMECHANGED:
 	case WM_SYSCOLORCHANGE:
-		if (ThemeHelper::isThemeChangedMessage(uMsg, lParam)) {
-			applyTheme();
-			InvalidateRect(hWnd, NULL, FALSE);
-		}
+		if (ThemeHelper::isThemeChangedMessage(uMsg, lParam))
+			fillData(); //a contrast theme turns Glass off, which lays the rows out differently
 		if (uMsg == WM_SETTINGCHANGE && readTextScale())
 			onTextScaleChanged();
 		break;
@@ -2611,7 +2611,7 @@ LRESULT SettingsWindow::handleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		InvalidateRect(hWnd, NULL, FALSE);
 		return 0;
 	case WM_CLOSE:
-		//deletes this window, do not touch members afterwards
+		//the main message loop deletes this window later
 		AppDelegate::getInstance()->closeSettingsWindow();
 		return 0;
 	}

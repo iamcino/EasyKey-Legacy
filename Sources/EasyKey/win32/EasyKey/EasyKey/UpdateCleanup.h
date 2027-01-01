@@ -23,6 +23,10 @@ bool cleanupOldUpdateFile(const std::wstring& path, DWORD attempts = 120, DWORD 
 // name used. On failure path is untouched and error is the Windows error.
 bool moveRunningExeAside(const std::wstring& path, const std::wstring& folder, std::wstring& backup, DWORD& error);
 
+// Gives the backup its old name back, over whatever took that name meanwhile. An antivirus
+// may hold either file for a moment, so it is tried again. On failure both files stay.
+bool putBackupBack(const std::wstring& backup, const std::wstring& path, DWORD attempts = 20, DWORD retryDelayMs = 250);
+
 // Every backup in folder, and new exes an interrupted update left behind (one try
 // each: an update of another Windows account may be using its file right now).
 void cleanupUpdateFiles(const std::wstring& folder, DWORD attempts = 120, DWORD retryDelayMs = 500);

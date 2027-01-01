@@ -193,3 +193,25 @@ bool openVerifiedImage(const std::wstring& path, const BYTE* pinnedDer,
     heldFile = file;
     return true;
 }
+
+std::wstring verifiedImagePath(HANDLE heldFile, const std::wstring& path) {
+    std::wstring real(32768, L'\0');
+    DWORD length = 0;
+    // a volume without a drive letter only has the second name
+    for (DWORD name : { VOLUME_NAME_DOS, VOLUME_NAME_GUID }) {
+        length = GetFinalPathNameByHandleW(heldFile, &real[0], static_cast<DWORD>(real.size()), FILE_NAME_NORMALIZED | name);
+        if (length > 0 && length < real.size())
+            break;
+        length = 0;
+    }
+    real.resize(length);
+    // "\\?\C:\..." or "\\?\UNC\server\...": the plain form, which every program understands, when it fits
+    std::wstring plain = real;
+    if (real.compare(0, 8, L"\\\\?\\UNC\\") == 0)
+        plain = L"\\\\" + real.substr(8);
+    else if (real.compare(0, 4, L"\\\\?\\") == 0 && real.compare(4, 7, L"Volume{") != 0)
+        plain = real.substr(4);
+    if (plain.size() < MAX_PATH)
+        real = plain;
+    return _wcsicmp(real.c_str(), path.c_str()) == 0 ? path : real;
+}

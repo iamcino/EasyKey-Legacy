@@ -133,8 +133,8 @@ void EasyKeyManager::createDesktopShortcut() {
 		if (SUCCEEDED(hres)) {
 			hres = pPersistFile->Save(desktopShortcutPath().c_str(), TRUE);
 			pPersistFile->Release();
-			pShellLink->Release();
 		}
+		pShellLink->Release();
 	}
 	CoUninitialize();
 }

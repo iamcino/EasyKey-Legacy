@@ -59,6 +59,16 @@ bool moveRunningExeAside(const std::wstring& path, const std::wstring& folder, s
     return false;
 }
 
+bool putBackupBack(const std::wstring& backup, const std::wstring& path, DWORD attempts, DWORD retryDelayMs) {
+    for (DWORD i = 0; i < attempts; ++i) {
+        if (MoveFileExW(backup.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
+            return true;
+        if (i + 1 < attempts)
+            Sleep(retryDelayMs);
+    }
+    return false;
+}
+
 // "EasyKey.old.exe", "EasyKey.old.<digits>.exe" and "EasyKey.new.<32 hex digits>.exe"
 static bool isUpdateFile(const std::wstring& name, bool& isNew) {
     if (name.size() < 15 || _wcsnicmp(name.c_str(), L"EasyKey.", 8) != 0 || _wcsicmp(name.c_str() + name.size() - 4, L".exe") != 0)

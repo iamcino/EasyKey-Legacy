@@ -234,6 +234,7 @@ void* vKeyInit();
  * Convert engine character to real character
  */
 Uint32 getCharacterCode(const Uint32& data);
+Uint32 getCharacterCode(const Uint32& data, const int& codeTable);
 
 /**
  * MAIN entry point for each key

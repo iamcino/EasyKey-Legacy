@@ -119,6 +119,8 @@ void ConvertToolWindow::layout() {
 void ConvertToolWindow::showConvertStatus(const wstring& text) {
 	convertStatus = text;
 	relayout();
+	fit(); //the line makes the window taller, or the buttons end up below its edge
+	relayout();
 }
 
 void ConvertToolWindow::onActivate(const int& id) {

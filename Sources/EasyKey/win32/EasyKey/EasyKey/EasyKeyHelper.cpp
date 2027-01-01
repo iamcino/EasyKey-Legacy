@@ -41,6 +41,9 @@ static LPCTSTR sk = LEGACY_SETTINGS_KEY;
 static LPCTSTR _openKeyRegPath = TEXT("SOFTWARE\\TuyenMai\\OpenKey"); //settings of OpenKey, copied once on first run
 static HKEY hKey;
 static bool _firstRun = false;
+//EasyKey was removed from Windows and is about to exit: nothing may put its
+//settings key or startup entry back
+static bool _removed = false;
 static LPCTSTR _runOnStartupKeyPath = _T("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 
 static const char* _noAppYet = "TheEasyKeyProject"; //until the user switches to an app
@@ -88,6 +91,8 @@ void EasyKeyHelper::openRegKey() {
 }
 
 void EasyKeyHelper::setRegInt(LPCTSTR key, const int & val) {
+	if (_removed)
+		return;
 	openRegKey();
 	RegSetValueEx(hKey, key, 0, REG_DWORD, (LPBYTE)&val, sizeof(val));
 	RegCloseKey(hKey);
@@ -95,10 +100,12 @@ void EasyKeyHelper::setRegInt(LPCTSTR key, const int & val) {
 }
 
 int EasyKeyHelper::getRegInt(LPCTSTR key, const int & defaultValue) {
+	if (_removed)
+		return defaultValue;
 	openRegKey();
 	int val = defaultValue;
-	DWORD size = sizeof(val);
-	if (ERROR_SUCCESS != RegQueryValueEx(hKey, key, 0, 0, (LPBYTE)&val, &size)) {
+	DWORD size = sizeof(val), type = 0;
+	if (ERROR_SUCCESS != RegQueryValueEx(hKey, key, 0, &type, (LPBYTE)&val, &size) || type != REG_DWORD || size != sizeof(val)) {
 		val = defaultValue;
 	}
 	RegCloseKey(hKey);
@@ -106,6 +113,8 @@ int EasyKeyHelper::getRegInt(LPCTSTR key, const int & defaultValue) {
 }
 
 void EasyKeyHelper::setRegBinary(LPCTSTR key, const BYTE * pData, const int & size) {
+	if (_removed)
+		return;
 	openRegKey();
 	RegSetValueEx(hKey, key, 0, REG_BINARY, pData, size);
 	RegCloseKey(hKey);
@@ -113,6 +122,9 @@ void EasyKeyHelper::setRegBinary(LPCTSTR key, const BYTE * pData, const int & si
 }
 
 BYTE * EasyKeyHelper::getRegBinary(LPCTSTR key, DWORD& outSize) {
+	outSize = 0;
+	if (_removed)
+		return NULL;
 	openRegKey();
 	if (_regData) {
 		delete[] _regData;
@@ -181,6 +193,8 @@ static void setRunValue(const bool& on) {
 }
 
 void EasyKeyHelper::registerRunOnStartup(const int& val, bool duringInit) {
+	if (_removed)
+		return;
 	//autostart is always the unelevated Run value; the elevated logon task an
 	//older version may have registered is deleted here, on the first run of
 	//this build. Admin mode still starts: the unelevated instance relaunches
@@ -191,7 +205,8 @@ void EasyKeyHelper::registerRunOnStartup(const int& val, bool duringInit) {
 		return;
 	if (duringInit) {
 		// Scheduler RPC can stall hook installation at logon. The worker owns
-		// its COM objects. Join on normal exit so cleanup is never abandoned.
+		// its COM objects. Exit waits for it a little; what it did not get to is
+		// done on the next start.
 		struct StartupCleanup {
 			static DWORD WINAPI run(void*) {
 				deleteAdminTask();
@@ -200,7 +215,7 @@ void EasyKeyHelper::registerRunOnStartup(const int& val, bool duringInit) {
 			HANDLE worker = CreateThread(nullptr, 0, run, nullptr, 0, nullptr);
 			~StartupCleanup() {
 				if (worker) {
-					WaitForSingleObject(worker, INFINITE);
+					WaitForSingleObject(worker, 3000);
 					CloseHandle(worker);
 				}
 			}
@@ -377,23 +392,14 @@ wstring EasyKeyHelper::getClipboardText(const int& type) {
 		return _T("");
 	}
 
-	// Get handle of clipboard object for ANSI text
+	// Every way out below closes the clipboard: no other program can use it while it is open
+	wstring text;
 	HANDLE hData = GetClipboardData(type);
-	if (hData == nullptr) {
-		return _T("");
+	wchar_t * pszText = hData ? static_cast<wchar_t*>(GlobalLock(hData)) : nullptr;
+	if (pszText != nullptr) {
+		text = pszText;
+		GlobalUnlock(hData);
 	}
-
-	// Lock the handle to get the actual text pointer
-	wchar_t * pszText = static_cast<wchar_t*>(GlobalLock(hData));
-	if (pszText == nullptr) {
-		return _T("");
-	}
-
-	// Save text in a string class instance
-	wstring text(pszText);
-	
-	// Release the lock
-	GlobalUnlock(hData);
 
 	// Release the clipboard
 	CloseClipboard();
@@ -402,24 +408,40 @@ wstring EasyKeyHelper::getClipboardText(const int& type) {
 }
 
 // The clipboard owns a handle only after SetClipboardData succeeds.
-static __declspec(noinline) bool copyToClipboard(UINT format, const void* data, SIZE_T bytes) {
+// Made before the clipboard is emptied, so running out of memory loses nothing in it.
+static HGLOBAL clipboardMemory(const void* data, SIZE_T bytes) {
 	HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, bytes);
-	if (!memory) return false;
-	void* locked = GlobalLock(memory);
+	void* locked = memory ? GlobalLock(memory) : nullptr;
 	if (locked) {
 		memcpy(locked, data, bytes);
 		GlobalUnlock(memory);
-		if (SetClipboardData(format, memory)) return true;
+		return memory;
 	}
-	GlobalFree(memory);
+	if (memory) GlobalFree(memory);
+	return NULL;
+}
+
+static bool giveToClipboard(UINT format, HGLOBAL memory) {
+	if (memory && SetClipboardData(format, memory)) return true;
+	if (memory) GlobalFree(memory);
 	return false;
 }
 
-void EasyKeyHelper::setClipboardText(LPCTSTR data, const int & len, const int& type) {
-	if (len <= 0 || data == nullptr || !OpenClipboard(0)) return;
+static __declspec(noinline) bool copyToClipboard(UINT format, const void* data, SIZE_T bytes) {
+	return giveToClipboard(format, clipboardMemory(data, bytes));
+}
+
+bool EasyKeyHelper::setClipboardText(LPCTSTR data, const int & len, const int& type) {
+	HGLOBAL memory = len > 0 && data ? clipboardMemory(data, len * sizeof(WCHAR)) : NULL;
+	if (!memory) return false;
+	if (!OpenClipboard(0)) {
+		GlobalFree(memory);
+		return false;
+	}
 	EmptyClipboard();
-	copyToClipboard(type, data, len * sizeof(WCHAR));
+	const bool copied = giveToClipboard(type, memory);
 	CloseClipboard();
+	return copied;
 }
 
 struct SavedClipboardData {
@@ -427,6 +449,7 @@ struct SavedClipboardData {
 	vector<BYTE> bytes;
 };
 static vector<SavedClipboardData> s_savedClipboard;
+static constexpr size_t SAVED_FORMATS_MAX = 3; //the longest list in saveClipboard
 static bool s_clipboardBorrowed = false;
 static DWORD s_borrowedSequence = 0;
 static UINT_PTR s_clipboardTimer = 0;
@@ -480,19 +503,25 @@ static VOID CALLBACK clipboardTimerProc(HWND, UINT, UINT_PTR, DWORD) {
 }
 
 bool EasyKeyHelper::borrowClipboard(const wstring& text) {
-	if (text.empty() || !OpenClipboard(nullptr))
+	HGLOBAL memory = text.empty() ? NULL : clipboardMemory(text.c_str(), (text.size() + 1) * sizeof(wchar_t));
+	if (!memory)
 		return false;
+	if (!OpenClipboard(nullptr)) {
+		GlobalFree(memory);
+		return false;
+	}
 	//a second shortcut before the first one gave the clipboard back: the content saved then is still the user's
 	if (!s_clipboardBorrowed || GetClipboardSequenceNumber() != s_borrowedSequence) {
 		s_clipboardBorrowed = false;
 		saveClipboard();
 		if (s_savedClipboard.empty() && CountClipboardFormats() > 0) {
 			CloseClipboard();
+			GlobalFree(memory);
 			return false;
 		}
 	}
 	EmptyClipboard();
-	const bool copied = copyToClipboard(CF_UNICODETEXT, text.c_str(), (text.size() + 1) * sizeof(wchar_t));
+	const bool copied = giveToClipboard(CF_UNICODETEXT, memory);
 	markClipboardPrivate();
 	CloseClipboard();
 	s_clipboardBorrowed = true;
@@ -503,13 +532,28 @@ bool EasyKeyHelper::borrowClipboard(const wstring& text) {
 
 void EasyKeyHelper::giveClipboardBack() {
 	if (s_clipboardBorrowed && GetClipboardSequenceNumber() == s_borrowedSequence) {
-		if (!OpenClipboard(nullptr))
-			return; //busy: the timer asks again
-		EmptyClipboard();
-		for (const SavedClipboardData& saved : s_savedClipboard)
-			copyToClipboard(saved.format, saved.bytes.data(), saved.bytes.size());
-		if (!s_savedClipboard.empty())
-			markClipboardPrivate();
+		HGLOBAL memory[SAVED_FORMATS_MAX] = {};
+		const size_t count = s_savedClipboard.size();
+		bool ready = true;
+		for (size_t n = 0; n < count && ready; n++) {
+			memory[n] = clipboardMemory(s_savedClipboard[n].bytes.data(), s_savedClipboard[n].bytes.size());
+			ready = memory[n] != NULL;
+		}
+		ready = ready && OpenClipboard(nullptr);
+		//asked again with the clipboard held: another program may have copied until now
+		const bool ours = ready && GetClipboardSequenceNumber() == s_borrowedSequence;
+		if (ours) {
+			EmptyClipboard();
+			for (size_t n = 0; n < count; n++)
+				giveToClipboard(s_savedClipboard[n].format, memory[n]);
+			if (count > 0)
+				markClipboardPrivate();
+		} else {
+			for (HGLOBAL block : memory)
+				if (block) GlobalFree(block);
+		}
+		if (!ready)
+			return; //no memory, or busy: the timer asks again
 		CloseClipboard();
 	} //else something new was copied meanwhile: that stays
 	s_clipboardBorrowed = false;
@@ -531,34 +575,44 @@ bool EasyKeyHelper::quickConvert() {
 	string dataHTML, dataRTF;
 	wstring dataUnicode;
 
-	char* pHTML = 0;
-	wchar_t* pUnicode = 0;
+	bool hasHTML = false, hasUnicode = false;
 
-	//HTML
+	//HTML: the size is the clipboard's word, a terminator is not promised
 	HANDLE hData = GetClipboardData(CF_HTML);
-	if (hData) {
-		pHTML = static_cast<char*>(GlobalLock(hData));
+	if (const char* pHTML = hData ? static_cast<const char*>(GlobalLock(hData)) : nullptr) {
+		dataHTML.assign(pHTML, strnlen(pHTML, GlobalSize(hData)));
 		GlobalUnlock(hData);
-	}
-	if (pHTML) {
-		dataHTML = pHTML;
 		dataHTML = convertUtil(dataHTML);
+		hasHTML = true;
 	}
 
 	//UNICODE
 	hData = GetClipboardData(CF_UNICODETEXT);
-	if (hData) {
-		pUnicode = static_cast<wchar_t*>(GlobalLock(hData));
+	if (const wchar_t* pUnicode = hData ? static_cast<const wchar_t*>(GlobalLock(hData)) : nullptr) {
+		dataUnicode.assign(pUnicode, wcsnlen(pUnicode, GlobalSize(hData) / sizeof(wchar_t)));
 		GlobalUnlock(hData);
-	}
-	if (pUnicode) {
-		dataUnicode = pUnicode;
 		dataUnicode = utf8ToWideString(convertUtil(wideStringToUtf8(dataUnicode)));
+		hasUnicode = true;
 	}
 
+	//a picture or files: nothing to convert, and the clipboard stays as it is
+	if (!hasHTML && !hasUnicode) {
+		CloseClipboard();
+		return false;
+	}
+
+	HGLOBAL html = hasHTML ? clipboardMemory(dataHTML.c_str(), dataHTML.size() + 1) : NULL;
+	HGLOBAL unicode = hasUnicode ? clipboardMemory(dataUnicode.c_str(), (dataUnicode.size() + 1) * sizeof(wchar_t)) : NULL;
+	if ((hasHTML && !html) || (hasUnicode && !unicode)) {
+		if (html) GlobalFree(html);
+		if (unicode) GlobalFree(unicode);
+		CloseClipboard();
+		return false;
+	}
 	EmptyClipboard();
-	const bool copied = copyToClipboard(CF_HTML, dataHTML.c_str(), dataHTML.size() + 1) &&
-		copyToClipboard(CF_UNICODETEXT, dataUnicode.c_str(), (dataUnicode.size() + 1) * sizeof(wchar_t));
+	bool copied = !hasHTML || giveToClipboard(CF_HTML, html);
+	if (hasUnicode)
+		copied = giveToClipboard(CF_UNICODETEXT, unicode) && copied;
 	CloseClipboard();
 	return copied;
 }
@@ -689,6 +743,7 @@ bool EasyKeyHelper::isWindowElevated(const HWND& hWnd) {
 
 void EasyKeyHelper::removeFromSystem() {
 	registerRunOnStartup(false);
+	_removed = true;
 	TCHAR desktop[MAX_PATH], shortcut[MAX_PATH];
 	if (SUCCEEDED(SHGetFolderPath(NULL, CSIDL_DESKTOP, NULL, 0, desktop))) {
 		wsprintf(shortcut, _T("%s\\%s"), desktop, LEGACY_SHORTCUT_NAME);

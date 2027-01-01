@@ -76,10 +76,17 @@ constexpr int kStatePending = 2;
 constexpr int kSourceNone = 0;
 constexpr int kSourceWin32 = 1;
 
-//state word layout: low byte = state, next byte = source, rest zero
-uint32_t makePasswordStateWord(int state, int source);
+//state word layout: low byte = state, next byte = source, upper half = the
+//low 16 bits of the probe generation the word was written for. The tag makes
+//the word itself say which focus it belongs to: the worker's compare-exchange
+//then fails when focus moved on between its generation check and the exchange,
+//instead of settling the new focus with the old focus's answer
+uint32_t makePasswordStateWord(int state, int source, uint64_t generation = 0);
 int getPasswordState(uint32_t word);
 int getPasswordSource(uint32_t word);
+
+//whether a probe answer for resultGeneration may change this word
+bool passwordWordAcceptsAnswer(uint32_t word, uint64_t resultGeneration);
 
 //a decided transition of the state word; fields the decision does not touch
 //stay false/zero

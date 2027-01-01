@@ -19,7 +19,7 @@ See LICENSE and NOTICE.
 
 class SystemTrayHelper {
 private:
-	static void CALLBACK WaitToCreateFakeWindow(HWND hwnd, UINT uMsg, UINT timerId, DWORD dwTime);
+	static void CALLBACK WaitToCreateFakeWindow(HWND hwnd, UINT uMsg, UINT_PTR timerId, DWORD dwTime);
 	static HWND createFakeWindow(const HINSTANCE& hIns);
 	static void createPopupMenu();
 

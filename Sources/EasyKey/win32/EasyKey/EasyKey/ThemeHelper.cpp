@@ -173,7 +173,8 @@ bool ThemeHelper::applyBackdrop(const HWND& hWnd, const COLORREF& fallbackColor)
 		int backdrop = DWM_BACKDROP_NONE;
 		DwmSetWindowAttribute(hWnd, DWMWA_BACKDROP_TYPE, &backdrop, sizeof(backdrop));
 	}
-	COLORREF caption = mica ? DWMWA_COLOR_DEFAULT : fallbackColor;
+	//a contrast theme picks its own title bar color, and a text color that reads on it
+	COLORREF caption = mica || isHighContrast() ? DWMWA_COLOR_DEFAULT : fallbackColor;
 	DwmSetWindowAttribute(hWnd, DWMWA_CAPTION_COLOR, &caption, sizeof(caption));
 	repaintFrame(hWnd);
 	return mica;

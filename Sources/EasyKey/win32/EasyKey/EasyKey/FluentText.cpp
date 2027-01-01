@@ -283,10 +283,14 @@ void FluentTextBatch::draw(const HDC& dc, const int& width, const int& height) {
 	//pixels, not DIPs: the windows already scale their layout for the screen
 	D2D1_RENDER_TARGET_PROPERTIES properties = D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
 		D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED), USER_DEFAULT_SCREEN_DPI, USER_DEFAULT_SCREEN_DPI);
-	ID2D1DCRenderTarget* target = NULL;
+	//kept between frames, making one takes longer than drawing the text; it is bound to this frame's
+	//layer below, and made anew when Direct2D loses its device
+	static ID2D1DCRenderTarget* target = NULL;
 	RECT whole = { 0, 0, width, height };
 	bool drawn = false;
-	if (drawFactory() && SUCCEEDED(drawFactory()->CreateDCRenderTarget(&properties, &target)) && SUCCEEDED(target->BindDC(layerDC, &whole))) {
+	if (!target && drawFactory())
+		drawFactory()->CreateDCRenderTarget(&properties, &target);
+	if (target && SUCCEEDED(target->BindDC(layerDC, &whole))) {
 		target->BeginDraw();
 		target->Clear(D2D1::ColorF(0, 0));
 		//ClearType needs an opaque background, grayscale works on Mica too
@@ -327,8 +331,10 @@ void FluentTextBatch::draw(const HDC& dc, const int& width, const int& height) {
 			brush->Release();
 		drawn = SUCCEEDED(target->EndDraw());
 	}
-	if (target)
+	if (target && !drawn) {
 		target->Release();
+		target = NULL;
+	}
 	if (drawn) {
 		BLENDFUNCTION blend = { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
 		GdiAlphaBlend(dc, 0, 0, width, height, layerDC, 0, 0, width, height, blend);

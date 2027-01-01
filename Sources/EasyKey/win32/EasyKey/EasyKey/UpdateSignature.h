@@ -25,3 +25,9 @@ bool verifyUpdateSignature(const std::wstring& path, HANDLE file,
 // heldFile is INVALID_HANDLE_VALUE and nothing stays open.
 bool openVerifiedImage(const std::wstring& path, const BYTE* pinnedDer,
     DWORD pinnedSize, HANDLE& heldFile);
+
+// Where the open file really is. The handle keeps the file from being moved, but a
+// junction on the way to it can still be pointed elsewhere, so a verified file is
+// started from here. path itself when there is no junction; empty when Windows cannot
+// tell, and then nothing may be started.
+std::wstring verifiedImagePath(HANDLE heldFile, const std::wstring& path);
