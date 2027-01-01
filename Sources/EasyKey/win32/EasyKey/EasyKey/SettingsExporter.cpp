@@ -136,32 +136,37 @@ static bool jobFinished(const DWORD& wait) {
 	return true;
 }
 
-void SettingsExporter::tick() {
-	const ULONGLONG now = GetTickCount64();
-	if (!changed || stopped || (lastWrite != 0 && now - lastWrite < MIN_WRITE_INTERVAL) || !jobFinished(0))
-		return;
+static void startJob() {
 	//before the snapshot and the job: a later change, or a failed write, sets it again
 	changed = false;
 	std::unique_ptr<SettingsSnapshot> snapshot = takeSnapshot();
 	job = CreateThread(NULL, 0, writeJob, snapshot.get(), 0, NULL);
-	if (!job) {
+	if (job)
+		snapshot.release();
+	else
 		changed = true;
+}
+
+void SettingsExporter::tick() {
+	const ULONGLONG now = GetTickCount64();
+	if (!changed || stopped || (lastWrite != 0 && now - lastWrite < MIN_WRITE_INTERVAL) || !jobFinished(0))
 		return;
-	}
-	snapshot.release();
-	lastWrite = now;
+	startJob();
+	if (job)
+		lastWrite = now;
 }
 
 void SettingsExporter::flush() {
 	if (stopped)
 		return;
-	//the process ends after this, and a job still writing with it. A job that takes longer
-	//is stuck on the disk: a second write would wait behind it with no end, or be overwritten
-	//by it. The next start writes the file again
+	//the process ends after this, and a job still writing with it. One that takes longer is
+	//stuck on the disk, and closing must not wait for that: the next start writes the file again
+	const ULONGLONG start = GetTickCount64();
 	if (!jobFinished(FLUSH_WAIT) || !changed)
 		return;
-	changed = false;
-	writeSnapshot(*takeSnapshot());
+	startJob();
+	const ULONGLONG used = GetTickCount64() - start;
+	jobFinished(used < FLUSH_WAIT ? (DWORD)(FLUSH_WAIT - used) : 0);
 }
 
 //one line at a time; past the limit the older half goes

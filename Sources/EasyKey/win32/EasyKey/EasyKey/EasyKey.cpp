@@ -811,21 +811,29 @@ static uint64_t _lastProbeTick = 0;
 static std::atomic<uintptr_t> _probeTargetHwnd{ 0 };
 static std::atomic<LONG> _probeTargetObjectId{ 0 };
 static std::atomic<LONG> _probeTargetChildId{ 0 };
-static std::atomic<DWORD> _probePreDelayMs{ 0 };
+//when the debounce of the request ends; part of it, so reading it takes nothing away
+static std::atomic<uint64_t> _probeNotBefore{ 0 };
 //where focus sits inside Chromium (app-core/PacketDelivery.h, ChromiumFocus),
 //read by the probe worker from the UIA focused element and cached for the
 //hook, which must never make a cross-process UIA call. The verdict is only
 //for the window it was probed in; a new focus clears it back to Unknown,
 //which sends plain backspaces rather than selecting into a page (issue 134)
-static std::atomic<uintptr_t> _chromiumFocusHwnd{ 0 };
-static std::atomic<int> _chromiumFocusVerdict{ (int)ChromiumFocus::Unknown };
-//the probe generation the verdict is for, stored last: a verdict that lands after
-//focus moved on is for an older one and does not count
-static std::atomic<uint64_t> _chromiumFocusGen{ 0 };
+//One word: the window (a handle has 32 significant bits), the verdict, and the
+//generation of the focus it is for. The worker may only fill in the empty word of
+//its own request, so a late verdict, or a worker already replaced, changes nothing
+static std::atomic<uint64_t> _chromiumFocusWord{ 0 };
 
-static void clearChromiumFocusVerdict() {
-	_chromiumFocusVerdict.store((int)ChromiumFocus::Unknown, std::memory_order_release);
-	_chromiumFocusHwnd.store(0, std::memory_order_release);
+static uint64_t makeChromiumFocusWord(HWND hwnd, ChromiumFocus focus, uint64_t gen) {
+	return (uint64_t)(uint32_t)(uintptr_t)hwnd | ((uint64_t)((int)focus & 0xFF) << 32) | ((gen & 0xFFFFFF) << 40);
+}
+
+static void clearChromiumFocusVerdict(uint64_t gen) {
+	_chromiumFocusWord.store(makeChromiumFocusWord(NULL, ChromiumFocus::Unknown, gen), std::memory_order_release);
+}
+
+static void publishChromiumFocusVerdict(HWND hwnd, ChromiumFocus focus, uint64_t gen) {
+	uint64_t empty = makeChromiumFocusWord(NULL, ChromiumFocus::Unknown, gen);
+	_chromiumFocusWord.compare_exchange_strong(empty, makeChromiumFocusWord(hwnd, focus, gen), std::memory_order_acq_rel);
 }
 
 static void recordNavigationSignal(uint64_t nowTick) {
@@ -870,10 +878,10 @@ static bool isKnownWebContentWidgetClass(HWND hwnd) {
 //letters in the TikTok LIVE chat (issue 134)
 static ChromiumFocus chromiumFocusVerdict() {
 	HWND foreground = GetForegroundWindow();
-	if (_chromiumFocusGen.load(std::memory_order_acquire) != _probeGen.load(std::memory_order_acquire) ||
-		!foreground || (uintptr_t)foreground != _chromiumFocusHwnd.load(std::memory_order_acquire))
+	const uint64_t word = _chromiumFocusWord.load(std::memory_order_acquire);
+	if (!foreground || (uint32_t)(uintptr_t)foreground != (uint32_t)word)
 		return ChromiumFocus::Unknown;
-	return (ChromiumFocus)_chromiumFocusVerdict.load(std::memory_order_acquire);
+	return (ChromiumFocus)((word >> 32) & 0xFF);
 }
 
 static bool isKnownWebBrowserContainerClass(HWND hwnd) {
@@ -1139,23 +1147,33 @@ static DWORD WINAPI passwordProbeWorkerProc(LPVOID data) {
 			break;
 		}
 
-		DWORD preDelayMs = _probePreDelayMs.exchange(0, std::memory_order_acq_rel);
-		if (preDelayMs > 0 && WaitForSingleObject(events->stop, preDelayMs) == WAIT_OBJECT_0)
+		// The newest request, also one scheduled during the debounce: the generation it was
+		// scheduled as, never the current one, which a move to a field that needs no probe
+		// also advances. Read again after the rest, it shows that they belong together
+		uint64_t gen;
+		HWND targetHwnd;
+		LONG targetObj, targetChild;
+		bool stopped = false, current = false;
+		for (;;) {
+			gen = _pendingStallGen.load();
+			targetHwnd = (HWND)_probeTargetHwnd.load();
+			targetObj = _probeTargetObjectId.load();
+			targetChild = _probeTargetChildId.load();
+			const uint64_t notBefore = _probeNotBefore.load();
+			// Another request is being written (it wakes this thread again), or focus moved on
+			current = _pendingStallGen.load() == gen && gen == _probeGen.load();
+			if (!current)
+				break;
+			const uint64_t now = GetTickCount64();
+			// Checked last: after a stop the request is for the worker that came after
+			stopped = WaitForSingleObject(events->stop, now < notBefore ? (DWORD)(notBefore - now) : 0) == WAIT_OBJECT_0;
+			if (stopped || now >= notBefore)
+				break;
+		}
+		if (stopped)
 			break;
-
-		// The newest request, also one scheduled during the debounce window: the generation
-		// it was scheduled as, never the current one, which a move to a field that needs no
-		// probe also advances. Read again after the target, it shows the three belong together
-		const uint64_t gen = _pendingStallGen.load();
-		HWND targetHwnd = (HWND)_probeTargetHwnd.load(std::memory_order_acquire);
-		LONG targetObj = _probeTargetObjectId.load(std::memory_order_acquire);
-		LONG targetChild = _probeTargetChildId.load(std::memory_order_acquire);
-		// Another request is being written (it wakes this thread again), or focus moved on
-		if (_pendingStallGen.load() != gen || gen != _probeGen.load())
+		if (!current)
 			continue;
-		// Stopped while on its way here: the request is for the worker that came after
-		if (WaitForSingleObject(events->stop, 0) == WAIT_OBJECT_0)
-			break;
 
 		//arm the 60 ms deadline for the generation this attempt is about to run,
 		//not for a generation that was only scheduled. Deadline first, then the
@@ -1223,11 +1241,7 @@ static DWORD WINAPI passwordProbeWorkerProc(LPVOID data) {
 		//other field the verdict must be there before the keys it is for
 		if (!isPass && gen == _probeGen.load(std::memory_order_acquire)) {
 			ChromiumFocus focus = queryUIAChromiumFocus(pUIA);
-			if (gen == _probeGen.load(std::memory_order_acquire)) {
-				_chromiumFocusVerdict.store((int)focus, std::memory_order_release);
-				_chromiumFocusHwnd.store((uintptr_t)targetHwnd, std::memory_order_release);
-				_chromiumFocusGen.store(gen, std::memory_order_release);
-			}
+			publishChromiumFocusVerdict(targetHwnd, focus, gen);
 		}
 		applyPasswordProbeResultFromWorker(gen, isPass, passSource);
 	}
@@ -1573,13 +1587,12 @@ static bool schedulePasswordProbeIfNeeded(const PasswordFocusKey& key, bool forc
 	}
 
 	_lastProbeTick = nowTick;
-	clearChromiumFocusVerdict();
 	//no request while the target changes: the worker reads this, the target, and this again
 	_pendingStallGen.store(kPasswordPendingNoGeneration);
 	_probeTargetHwnd.store((uintptr_t)key.hwnd);
 	_probeTargetObjectId.store(key.idObject);
 	_probeTargetChildId.store(key.idChild);
-	_probePreDelayMs.store(preDelayMs, std::memory_order_release);
+	_probeNotBefore.store(nowTick + preDelayMs);
 	//disarm before the bump, so the new generation has no deadline until the
 	//worker begins its attempt. A deadline the worker then stores for the
 	//generation it already loaded does not match this one.
@@ -1588,6 +1601,7 @@ static bool schedulePasswordProbeIfNeeded(const PasswordFocusKey& key, bool forc
 	//the stall bound starts now, tick first, then the generation it belongs to
 	_pendingStallTick.store(passwordStallDeadlineOnSchedule(nowTick, preDelayMs), std::memory_order_release);
 	uint64_t scheduledGen = _probeGen.fetch_add(1, std::memory_order_acq_rel) + 1;
+	clearChromiumFocusVerdict(scheduledGen);
 	_pendingStallGen.store(scheduledGen, std::memory_order_release);
 
 	uint32_t pendingWord = makePasswordStateWord(PW_PENDING, PW_SRC_NONE, scheduledGen);
@@ -1640,9 +1654,8 @@ void invalidatePasswordFieldCache() {
 	_lastProbeTick = 0;
 	_webInputContext = false;
 	clearNavigationSignal();
-	clearChromiumFocusVerdict();
-	_probePreDelayMs.store(0, std::memory_order_release);
 	uint64_t gen = _probeGen.fetch_add(1, std::memory_order_acq_rel) + 1;
+	clearChromiumFocusVerdict(gen);
 	uint32_t normalWord = makePasswordStateWord(PW_NORMAL, PW_SRC_NONE, gen);
 	uint32_t prevWord = _passwordStateWord.exchange(normalWord, std::memory_order_acq_rel);
 	if (getPasswordState(prevWord) != PW_NORMAL) {
@@ -1679,6 +1692,7 @@ void updatePasswordFieldState(HWND hwnd, LONG idObject, LONG idChild, bool isFor
 		_webInputContext = false;
 		clearNavigationSignal();
 		uint64_t gen = _probeGen.fetch_add(1, std::memory_order_acq_rel) + 1;
+		clearChromiumFocusVerdict(gen);
 		uint32_t win32PassWord = makePasswordStateWord(PW_PASSWORD, PW_SRC_WIN32, gen);
 		uint32_t prevWord = _passwordStateWord.exchange(win32PassWord, std::memory_order_acq_rel);
 		if (getPasswordState(prevWord) != PW_PASSWORD) {
@@ -1710,6 +1724,7 @@ void updatePasswordFieldState(HWND hwnd, LONG idObject, LONG idChild, bool isFor
 			//held across this drop flush through the engine
 			uint64_t generationBeforeBump = _probeGen.fetch_add(1, std::memory_order_acq_rel);
 			publishNotPasswordGeneration(passwordFastPathNotPasswordGeneration(generationBeforeBump));
+			clearChromiumFocusVerdict(generationBeforeBump + 1); //it was for the page
 		}
 		return;
 	}
@@ -1734,6 +1749,7 @@ void updatePasswordFieldState(HWND hwnd, LONG idObject, LONG idChild, bool isFor
 	}
 
 	uint64_t leaveGen = _probeGen.fetch_add(1, std::memory_order_acq_rel) + 1;
+	clearChromiumFocusVerdict(leaveGen);
 	uint32_t normalWord = makePasswordStateWord(PW_NORMAL, PW_SRC_NONE, leaveGen);
 	uint32_t prevWord = _passwordStateWord.exchange(normalWord, std::memory_order_acq_rel);
 	if (passwordFocusLeaveMarksDirty(getPasswordState(prevWord))) {

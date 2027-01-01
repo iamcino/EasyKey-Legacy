@@ -501,19 +501,25 @@ static VOID CALLBACK clipboardTimerProc(HWND, UINT, UINT_PTR, DWORD) {
 }
 
 bool EasyKeyHelper::borrowClipboard(const wstring& text) {
-	if (text.empty() || !OpenClipboard(nullptr))
+	HGLOBAL memory = text.empty() ? NULL : clipboardMemory(text.c_str(), (text.size() + 1) * sizeof(wchar_t));
+	if (!memory)
 		return false;
+	if (!OpenClipboard(nullptr)) {
+		GlobalFree(memory);
+		return false;
+	}
 	//a second shortcut before the first one gave the clipboard back: the content saved then is still the user's
 	if (!s_clipboardBorrowed || GetClipboardSequenceNumber() != s_borrowedSequence) {
 		s_clipboardBorrowed = false;
 		saveClipboard();
 		if (s_savedClipboard.empty() && CountClipboardFormats() > 0) {
 			CloseClipboard();
+			GlobalFree(memory);
 			return false;
 		}
 	}
 	EmptyClipboard();
-	const bool copied = copyToClipboard(CF_UNICODETEXT, text.c_str(), (text.size() + 1) * sizeof(wchar_t));
+	const bool copied = giveToClipboard(CF_UNICODETEXT, memory);
 	markClipboardPrivate();
 	CloseClipboard();
 	s_clipboardBorrowed = true;
@@ -524,11 +530,17 @@ bool EasyKeyHelper::borrowClipboard(const wstring& text) {
 
 void EasyKeyHelper::giveClipboardBack() {
 	if (s_clipboardBorrowed && GetClipboardSequenceNumber() == s_borrowedSequence) {
-		if (!OpenClipboard(nullptr))
-			return; //busy: the timer asks again
-		EmptyClipboard();
+		vector<HGLOBAL> memory;
 		for (const SavedClipboardData& saved : s_savedClipboard)
-			copyToClipboard(saved.format, saved.bytes.data(), saved.bytes.size());
+			memory.push_back(clipboardMemory(saved.bytes.data(), saved.bytes.size()));
+		if (find(memory.begin(), memory.end(), (HGLOBAL)NULL) != memory.end() || !OpenClipboard(nullptr)) {
+			for (HGLOBAL block : memory)
+				if (block) GlobalFree(block);
+			return; //no memory, or busy: the timer asks again
+		}
+		EmptyClipboard();
+		for (size_t n = 0; n < memory.size(); n++)
+			giveToClipboard(s_savedClipboard[n].format, memory[n]);
 		if (!s_savedClipboard.empty())
 			markClipboardPrivate();
 		CloseClipboard();
