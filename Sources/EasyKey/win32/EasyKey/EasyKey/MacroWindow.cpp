@@ -448,7 +448,7 @@ void MacroWindow::importFile() {
 	ofn.lpstrFile = file;
 	ofn.nMaxFile = MAX_PATH;
 	ofn.lpstrFilter = TR("Tệp văn bản (*.txt)\0*.txt\0Mọi tệp (*.*)\0*.*\0", "Text files (*.txt)\0*.txt\0All files (*.*)\0*.*\0");
-	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
+	ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
 	if (!GetOpenFileName(&ofn))
 		return;
 	bool append = true;
@@ -477,9 +477,14 @@ void MacroWindow::exportFile() {
 	ofn.nMaxFile = MAX_PATH;
 	ofn.lpstrFilter = TR("Tệp văn bản (*.txt)\0*.txt\0", "Text files (*.txt)\0*.txt\0");
 	ofn.lpstrDefExt = _T("txt");
-	ofn.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT;
+	ofn.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_NOCHANGEDIR;
 	if (!GetSaveFileName(&ofn))
 		return;
-	saveToFile(wideStringToUtf8(file));
+	if (!saveToFile(wideStringToUtf8(file))) {
+		MessageWindow::notice(hWnd, TR("Chưa xuất được bảng gõ tắt", "Shortcuts were not exported"),
+			TR("Không ghi được vào file này. Hãy chọn thư mục khác, hoặc đóng chương trình đang mở file.",
+				"This file could not be written. Choose another folder, or close the program that has the file open."));
+		return;
+	}
 	AppDelegate::getInstance()->showNotice(TR("Đã xuất bảng gõ tắt", "Shortcuts exported"), file);
 }

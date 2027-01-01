@@ -26,7 +26,12 @@ private:
 	SettingsWindow* settingsWindow = NULL;
 	FlyoutWindow* flyout = NULL;
 	FluentWindow* aboutWindow = NULL, *macroWindow = NULL, *convertWindow = NULL;
+	//closed, deleted by the main message loop once none of their code is running
+	vector<FluentWindow*> closedWindows;
+	vector<SettingsWindow*> closedSettings;
+	bool uninstalling = false;
 private:
+	void deleteClosedWindows();
 	//once at start: a welcome notice, what is new after an update, other Vietnamese keyboards
 	void greet();
 	void warnOtherKeyboard(const wstring& name);

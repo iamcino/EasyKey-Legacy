@@ -168,11 +168,26 @@ int AppDelegate::run(HINSTANCE instance) {
 		}
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
+		deleteClosedWindows();
 	}
 	return 0;
 }
 
+//a window can be closed from inside its own code: a button of it opens a notice, and the notice
+//runs its own message loop. The object must last until that code has returned, which it has
+//whenever the main loop, under no window at all, gets to run
+void AppDelegate::deleteClosedWindows() {
+	for (FluentWindow* window : closedWindows)
+		delete window;
+	closedWindows.clear();
+	for (SettingsWindow* window : closedSettings)
+		delete window;
+	closedSettings.clear();
+}
+
 void AppDelegate::createMainDialog() {
+	if (uninstalling)
+		return;
 	if (settingsWindow == NULL) {
 		settingsWindow = new SettingsWindow(hInstance);
 		settingsWindow->show();
@@ -189,14 +204,15 @@ void AppDelegate::closeWindow(FluentWindow* window) {
 		macroWindow = NULL;
 	else if (convertWindow == window)
 		convertWindow = NULL;
-	delete window;
+	closedWindows.push_back(window);
 }
 
 void AppDelegate::closeSettingsWindow() {
 	if (settingsWindow) {
-		settingsWindow->destroy();
-		delete settingsWindow;
+		SettingsWindow* window = settingsWindow;
 		settingsWindow = NULL;
+		window->destroy();
+		closedSettings.push_back(window);
 	}
 }
 
@@ -445,7 +461,7 @@ bool AppDelegate::askWhichToUse() {
 
 void AppDelegate::watchForSuccessor() {
 	static bool asking = false; //the timer fires again while the notice is up
-	if (asking)
+	if (asking || uninstalling)
 		return;
 	MoveState state = readMoveState();
 	bool choose = state == MOVE_UNSET && !moveQuestionShown && !Updater::isBusy();
@@ -485,6 +501,17 @@ void AppDelegate::onMoveOfferSwitch(const bool& enabled, const bool& updaterBusy
 }
 
 void AppDelegate::onUninstall() {
+	if (uninstalling)
+		return;
+	//the notice below still runs messages: leave nothing to click that would write the
+	//settings, the startup entry or the shortcut back
+	uninstalling = true;
+	closeSettingsWindow();
+	FluentWindow* windows[] = { aboutWindow, macroWindow, convertWindow };
+	for (FluentWindow* window : windows)
+		if (window)
+			closeWindow(window);
+	SystemTrayHelper::removeSystemTray();
 	EasyKeyManager::freeEngine();
 	EasyKeyHelper::removeFromSystem();
 	//one literal per language: _T() only widens the first piece of a concatenated string
@@ -493,7 +520,6 @@ void AppDelegate::onUninstall() {
 			"It no longer starts with Windows, and its shortcut and settings are gone. The folder with the program file opens next, so you can delete it if you like."));
 	wstring select = L"/select,\"" + EasyKeyHelper::getFullPath() + L"\"";
 	ShellExecute(NULL, L"open", L"explorer.exe", select.c_str(), NULL, SW_SHOWNORMAL);
-	SystemTrayHelper::removeSystemTray();
 	PostQuitMessage(0);
 }
 
@@ -505,6 +531,7 @@ void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vInputType, 0);
 	APP_SET_DATA(vFreeMark, 0);
 	APP_SET_DATA(vCodeTable, 0);
+	codeTableChanged();
 	APP_SET_DATA(vCheckSpelling, 1);
 	APP_SET_DATA(vUseModernOrthography, 0);
 	APP_SET_DATA(vQuickTelex, 0);
@@ -660,6 +687,7 @@ void AppDelegate::onInputType(const int & type) {
 
 void AppDelegate::onTableCode(const int & code, const bool& showFlyout, const bool& saveToProfile, const string& targetApp) {
 	APP_SET_DATA(vCodeTable, code);
+	codeTableChanged();
 	invalidatePasswordFieldCache();
 	updatePasswordFieldState(GetForegroundWindow());
 	if (settingsWindow) {

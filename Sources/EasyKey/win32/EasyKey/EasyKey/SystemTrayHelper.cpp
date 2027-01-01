@@ -31,6 +31,8 @@ See LICENSE and NOTICE.
 #endif
 #define TRAY_ICONUID 100
 #define TIMER_TRAY_CLICK 1
+#define TIMER_TRAY_ADD 2
+#define TRAY_ADD_TRIES 30 //a second apart
 
 #define POPUP_VIET_ON_OFF 900
 #define POPUP_MIXED 901
@@ -71,6 +73,7 @@ static HMENU menuGameMode;
 static std::vector<GameWindowCandidate> _trayCandidates;
 
 static NOTIFYICONDATA nid;
+static int trayAddTries = 0;
 
 static LPCTSTR menuText(const UINT& command) {
 	switch (command) {
@@ -105,6 +108,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 		taskbarCreated = RegisterWindowMessage(_T("TaskbarCreated"));
 		break;
 	case WM_SETTINGCHANGE:
+	case WM_THEMECHANGED:
+	case WM_SYSCOLORCHANGE:
 		//taskbar switched between light and dark
 		if (ThemeHelper::isThemeChangedMessage(message, lParam)) {
 			ThemeHelper::applyMenuTheme();
@@ -132,6 +137,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 			KillTimer(hWnd, TIMER_TRAY_CLICK);
 			AppDelegate::getInstance()->onNextTypingMode();
 			SystemTrayHelper::updateData();
+		} else if (wParam == TIMER_TRAY_ADD && (Shell_NotifyIcon(NIM_ADD, &nid) || ++trayAddTries >= TRAY_ADD_TRIES)) {
+			KillTimer(hWnd, TIMER_TRAY_ADD);
 		}
 		break;
 	case WM_TRAYMESSAGE: {
@@ -227,7 +234,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 				ofn.hwndOwner = hWnd;
 				ofn.lpstrFile = file;
 				ofn.nMaxFile = MAX_PATH;
-				ofn.lpstrFilter = (vLanguage == 0) ? kExeFilterVi : kExeFilterEn;
+				ofn.lpstrFilter = EasyKeyHelper::isEnglishUi() ? kExeFilterEn : kExeFilterVi;
 				ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
 				if (GetOpenFileName(&ofn)) {
 					LPCTSTR slash = _tcsrchr(file, '\\');
@@ -317,8 +324,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 	break;
 	default:
 		// if the taskbar is restarted, add the system tray icon again
-		if (message == taskbarCreated) {
-			Shell_NotifyIcon(NIM_ADD, &nid);
+		if (message == taskbarCreated && Shell_NotifyIcon(NIM_ADD, &nid)) {
+			KillTimer(hWnd, TIMER_TRAY_ADD);
 		}
 		return DefWindowProc(hWnd, message, wParam, lParam);
 	}
@@ -414,8 +421,9 @@ static int trayIconSize() {
 static HICON createTrayIcon(const int& size, const int& letters, const COLORREF& tileTopColor, const COLORREF& tileColor,
 							const COLORREF& letterColor, const bool& glass, const bool& darkTaskbar) {
 	vector<BYTE> tile, letter;
-	int tileTop, tileBottom;
-	drawTrayGlyph(size, letters, tile, letter, tileTop, tileBottom);
+	int tileTop = 0, tileBottom = 0;
+	if (!glass) //shadeTrayGlass draws its own
+		drawTrayGlyph(size, letters, tile, letter, tileTop, tileBottom);
 	BITMAPINFO bmi = {};
 	bmi.bmiHeader.biSize = sizeof(bmi.bmiHeader);
 	bmi.bmiHeader.biWidth = size;
@@ -833,6 +841,7 @@ static HINSTANCE ins;
 static int recreateCount = 0;
 
 void SystemTrayHelper::_createSystemTrayIcon(const HINSTANCE& hIns) {
+	ins = hIns;
 	HWND hWnd = createFakeWindow(ins);
 	
 	if (hWnd == NULL) { //Use timer to create
@@ -840,8 +849,7 @@ void SystemTrayHelper::_createSystemTrayIcon(const HINSTANCE& hIns) {
 			PostQuitMessage(0);
 			return;
 		}
-		ins = hIns;
-		SetTimer(NULL, 0, 1000 * 3, (TIMERPROC)&WaitToCreateFakeWindow);
+		SetTimer(NULL, 0, 1000 * 3, &WaitToCreateFakeWindow);
 		++recreateCount;
 		return;
 	}
@@ -854,23 +862,19 @@ void SystemTrayHelper::_createSystemTrayIcon(const HINSTANCE& hIns) {
 	nid.uVersion = NOTIFYICON_VERSION;
 	nid.uCallbackMessage = WM_TRAYMESSAGE;
 	loadTrayIcon();
-	LoadString(ins, IDS_APP_TITLE, nid.szTip, 128);
 	nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
 
-	// Shell_NotifyIcon may fail if the system tray icon is not fully initialized
-	const int maxRetries = 5;
-	for (int attempt = 0; attempt < maxRetries; ++attempt) {
-		if (Shell_NotifyIcon(NIM_ADD, &nid)) {
-			break;
-		}
-		Sleep(1000);
-	}
+	//right after sign-in the taskbar may not take icons yet. Ask again on a timer: the keyboard
+	//hook runs on this thread, and sleeping here held up every key the user typed
+	trayAddTries = 0;
+	if (!Shell_NotifyIcon(NIM_ADD, &nid))
+		SetTimer(hWnd, TIMER_TRAY_ADD, 1000, NULL);
 }
 
 
-void CALLBACK SystemTrayHelper::WaitToCreateFakeWindow(HWND /*hwnd*/, UINT /*uMsg*/, UINT timerId, DWORD /*dwTime*/) {
-	_createSystemTrayIcon(ins);
+void CALLBACK SystemTrayHelper::WaitToCreateFakeWindow(HWND /*hwnd*/, UINT /*uMsg*/, UINT_PTR timerId, DWORD /*dwTime*/) {
 	KillTimer(0, timerId);
+	_createSystemTrayIcon(ins);
 }
 
 void SystemTrayHelper::createSystemTrayIcon(const HINSTANCE& hIns) {
@@ -878,5 +882,6 @@ void SystemTrayHelper::createSystemTrayIcon(const HINSTANCE& hIns) {
 }
 
 void SystemTrayHelper::removeSystemTray() {
+	KillTimer(nid.hWnd, TIMER_TRAY_ADD);
 	Shell_NotifyIcon(NIM_DELETE, &nid);
 }

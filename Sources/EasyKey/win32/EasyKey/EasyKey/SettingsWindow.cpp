@@ -1394,8 +1394,11 @@ void SettingsWindow::doAction(const int& action) {
 		break;
 	case ACT_GAME_APPS:
 		for (const Item& item : items) {
-			if (item.id == ACT_GAME_APPS && item.kind == K_SUBBUTTON)
-				showGameApps(item);
+			if (item.id == ACT_GAME_APPS && item.kind == K_SUBBUTTON) {
+				const Item row = item; //the menu and its notice can rebuild the list
+				showGameApps(row);
+				break;
+			}
 		}
 		break;
 	case ACT_SPELLING_GUIDE:
@@ -1580,6 +1583,7 @@ void SettingsWindow::showDropDown(const Item& item) {
 		return;
 
 	APP_SET_DATA(vCodeTable, command - 1);
+	codeTableChanged();
 	invalidatePasswordFieldCache();
 	updatePasswordFieldState(GetForegroundWindow());
 	if (vRememberCode) {
@@ -1675,7 +1679,7 @@ void SettingsWindow::showGameApps(const Item& item) {
 		ofn.hwndOwner = hWnd;
 		ofn.lpstrFile = file;
 		ofn.nMaxFile = MAX_PATH;
-		ofn.lpstrFilter = (vLanguage == 0) ? kExeFilterVi : kExeFilterEn;
+		ofn.lpstrFilter = EasyKeyHelper::isEnglishUi() ? kExeFilterEn : kExeFilterVi;
 		ofn.Flags = OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
 		if (GetOpenFileName(&ofn)) {
 			LPCTSTR slash = _tcsrchr(file, '\\');
@@ -2402,10 +2406,8 @@ LRESULT SettingsWindow::handleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	case WM_SETTINGCHANGE:
 	case WM_THEMECHANGED:
 	case WM_SYSCOLORCHANGE:
-		if (ThemeHelper::isThemeChangedMessage(uMsg, lParam)) {
-			applyTheme();
-			InvalidateRect(hWnd, NULL, FALSE);
-		}
+		if (ThemeHelper::isThemeChangedMessage(uMsg, lParam))
+			fillData(); //a contrast theme turns Glass off, which lays the rows out differently
 		if (uMsg == WM_SETTINGCHANGE && readTextScale())
 			onTextScaleChanged();
 		break;
@@ -2611,7 +2613,7 @@ LRESULT SettingsWindow::handleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		InvalidateRect(hWnd, NULL, FALSE);
 		return 0;
 	case WM_CLOSE:
-		//deletes this window, do not touch members afterwards
+		//the main message loop deletes this window later
 		AppDelegate::getInstance()->closeSettingsWindow();
 		return 0;
 	}

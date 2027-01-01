@@ -146,7 +146,7 @@ void FluentWindow::destroy() {
 }
 
 void FluentWindow::onClosed() {
-	//deletes this window
+	//the main message loop deletes this window later
 	AppDelegate::getInstance()->closeWindow(this);
 }
 
@@ -310,8 +310,8 @@ void FluentWindow::relayout() {
 		hot = -1;
 	if (pressed >= (int)controls.size())
 		pressed = -1;
-	if (focus >= (int)controls.size())
-		focus = -1;
+	if (focus >= (int)controls.size() || (focus >= 0 && !isFocusable(controls[focus])))
+		focus = -1; //also a button that was just turned off: Enter must not press it
 	if (accessible)
 		NotifyWinEvent(EVENT_OBJECT_REORDER, hWnd, OBJID_CLIENT, CHILDID_SELF);
 	InvalidateRect(hWnd, NULL, FALSE);
@@ -867,6 +867,8 @@ void FluentWindow::activate(const int& index) {
 		return;
 	//copy, the handlers below can rebuild the controls
 	Control c = controls[index];
+	if (!c.enabled)
+		return;
 	switch (c.kind) {
 	case F_SWITCH:
 		onToggle(c.id);
@@ -1500,13 +1502,16 @@ LRESULT FluentWindow::handleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	case WM_SETTINGCHANGE:
 	case WM_THEMECHANGED:
 	case WM_SYSCOLORCHANGE:
-		if (ThemeHelper::isThemeChangedMessage(uMsg, lParam))
+		if (ThemeHelper::isThemeChangedMessage(uMsg, lParam)) {
 			applyTheme();
+			relayout(); //the texts carry the color they were laid out with
+		}
 		if (uMsg == WM_SETTINGCHANGE && readTextScale())
 			onTextScaleChanged();
 		break;
 	case WM_DWMCOLORIZATIONCOLORCHANGED:
 		applyTheme(); //the accent color changed
+		relayout();
 		break;
 	case WM_CTLCOLOREDIT:
 	case WM_CTLCOLORSTATIC:
@@ -1689,7 +1694,7 @@ LRESULT FluentWindow::handleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	}
 	case WM_CLOSE:
 		endCapture();
-		//may delete this window, do not touch members afterwards
+		//the window is gone afterwards
 		onClosed();
 		return 0;
 	}
