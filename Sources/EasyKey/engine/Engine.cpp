@@ -1796,7 +1796,11 @@ void handleMainKey(const Uint16& data, const bool& isCaps) {
     }
     
     keyForAEO = static_cast<Uint16>((vKeyActiveConfig().inputType != vVNI) ? data : ((data == KEY_7 || data == KEY_8 ? KEY_W : (data == KEY_6 ? TypingWord[VEI] : data))));
-    vector<vector<Uint16>>& charset = _vowel[keyForAEO];
+    //look the key up, never add it: in VNI a 6 after a word with no a, e or o
+    //asks for a letter that has no row, and [] would leave an empty one behind
+    static vector<vector<Uint16>> noVowels;
+    const auto vowelRow = _vowel.find(keyForAEO);
+    vector<vector<Uint16>>& charset = vowelRow != _vowel.end() ? vowelRow->second : noVowels;
     isCorect = false;
     isChanged = false;
     k = _index;
@@ -2703,7 +2707,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
                     _toneMidWord = true; //"test" or "casch": settled at the word break
 
             }
-            if (fire) {
+            if (fire && _rawKeys.size() <= MAX_BUFF) { //longer than the buffers it is copied to: leave the word
                 //restore from the raw key history, not KeyStates: a
                 //doubled-mark undo already dropped its key from
                 //KeyStates, and both letters must come back

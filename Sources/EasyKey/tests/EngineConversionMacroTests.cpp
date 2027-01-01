@@ -38,6 +38,12 @@ void testVNI() {
     expectTyping("VNI EV la2", "la2 ", L"l\u00e0 ");
     expectTyping("VNI EV user_id", "user_id ", L"user_id ");
     testCfg().mixedEnglish = 0;
+    //a 6 with no a, e or o before it looks for a letter that has no vowel row;
+    //looking it up must not add an empty row to the table
+    const size_t rows = _vowel.size();
+    expectTyping("VNI ui6 stays raw", "ui6 ", L"ui6 ");
+    expectTyping("VNI 6 alone", "6 ", L"6 ");
+    expectRobust("VNI: a key without a vowel row leaves the table alone", _vowel.size() == rows);
 }
 
 static void expectConvert(const char* name, const string& input, const string& expected) {

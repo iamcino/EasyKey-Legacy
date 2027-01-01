@@ -567,6 +567,31 @@ static void runSilentKeyCells() {
     }
 }
 
+//A word longer than the buffers, with spell check off: a mark put on, taken
+//off and then followed by a vowel asks for the raw keys back, and they do
+//not fit. The word stays as it is and nothing is written past the buffers.
+static void runLongWordRestoreCells() {
+    for (int type : { vTelex, vSimpleTelex1 }) {
+        for (int mixed : { 0, 1 }) {
+            for (const string& keys : { string(29, 'n') + "asse", string(32, 'n') + "asse", string(36, 'o') + "ejja" }) {
+                vKeyConfig cfg{};
+                cfg.inputType = type;
+                cfg.checkSpelling = 0;
+                cfg.mixedEnglish = mixed;
+                isolateRow(cfg);
+                driveKeys(keys, cfg);
+                total++;
+                if (_index > MAX_BUFF || _stateIndex > MAX_BUFF) {
+                    failures++;
+                    printf("FAIL [long word restore, type %d, mixed %d, %zu keys]: _index %d, _stateIndex %d\n",
+                           type, mixed, keys.size(), (int)_index, (int)_stateIndex);
+                }
+                isolateRow(cfg);
+            }
+        }
+    }
+}
+
 #endif //_WIN32
 
 int main() {
@@ -577,6 +602,7 @@ int main() {
     runDooStateCells();
     runT0BufferStateCells();
     runSilentKeyCells();
+    runLongWordRestoreCells();
     printf("%d/%d engine state tests passed\n", total - failures, total);
     return failures ? 1 : 0;
 #else

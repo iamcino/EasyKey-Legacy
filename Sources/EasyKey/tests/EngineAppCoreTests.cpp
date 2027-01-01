@@ -53,6 +53,20 @@ void testConfigStoredCopy() {
     vector<Uint32> key2 = { (Uint32)KEY_K, (Uint32)KEY_O };
     expectRobust("stored config: the same load under defaults gives Unicode",
                  findMacro(key2, codes) && codes.size() == 5 && codes[2] == (Uint32)(CHAR_CODE_MASK | 0xF4));
+    //switching the table later (by hand, or with the app in front) converts
+    //the contents again, to TCVN3 and back
+    vKeySetConfig(tcvn);
+    onTableCodeChange();
+    vector<Uint32> key3 = { (Uint32)KEY_K, (Uint32)KEY_O };
+    expectRobust("stored config: a later table change converts the contents",
+                 findMacro(key3, codes) && codes.size() == 5 && codes[2] == (Uint32)(CHAR_CODE_MASK | 0xAB));
+    vKeySetConfig(vKeyConfig());
+    onTableCodeChange();
+    vector<Uint32> key4 = { (Uint32)KEY_K, (Uint32)KEY_O };
+    expectRobust("stored config: and back to Unicode",
+                 findMacro(key4, codes) && codes.size() == 5 && codes[2] == (Uint32)(CHAR_CODE_MASK | 0xF4));
+    expectRobust("macro file: a path that cannot be written is reported",
+                 !saveToFile("no-such-folder-for-this-test/macros.txt"));
     deleteMacro("ko");
     vKeySetConfig(testCfg());
 }

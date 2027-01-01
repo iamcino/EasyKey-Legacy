@@ -183,10 +183,9 @@ bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode) {
     for (c = 0; c < key.size(); c++) {
         key[c] = getCharacterCode(key[c]);
     }
-    if (macroMap.find(key) != macroMap.end()) {
-        macroContentCode.clear();
-        MacroData data = macroMap[key];
-        macroContentCode = data.macroContentCode;
+    auto found = macroMap.find(key);
+    if (found != macroMap.end()) {
+        macroContentCode = found->second.macroContentCode;
         return true;
     }
     if (vKeyActiveConfig().autoCapsMacro) {
@@ -199,10 +198,9 @@ bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode) {
         }
         
         if (key.size() > 0 && modifyCaseUnicode(key[0], false)) {
-            if (macroMap.find(key) != macroMap.end()) {
-                macroContentCode.clear();
-                MacroData data = macroMap[key];
-                macroContentCode = data.macroContentCode;
+            found = macroMap.find(key);
+            if (found != macroMap.end()) {
+                macroContentCode = found->second.macroContentCode;
                 for (c = 0; c < macroContentCode.size(); c++) {
                     if (c == 0 || _macroFlag) {
                         _kChar = keyCodeToCharacter(macroContentCode[c]);
@@ -279,15 +277,15 @@ void onTableCodeChange() {
     }
 }
 
-void saveToFile(const string& path) {
+bool saveToFile(const string& path) {
 #ifdef _WIN32
     FILE* myfile = NULL;
     if (_wfopen_s(&myfile, utf8ToWideString(path).c_str(), L"w") != 0 || !myfile)
-        return;
+        return false;
 #else
     FILE* myfile = fopen(path.c_str(), "w");
     if (!myfile)
-        return;
+        return false;
 #endif
 
     fputs(";Compatible OpenKey Macro Data file for UniKey*** version=1 ***\n", myfile);
@@ -297,7 +295,9 @@ void saveToFile(const string& path) {
         fputs(it->second.macroContent.c_str(), myfile);
         fputc('\n', myfile);
     }
-    fclose(myfile);
+    //a full disk shows up here: the writes above only fill a buffer
+    const bool written = ferror(myfile) == 0;
+    return fclose(myfile) == 0 && written;
 }
 
 //The byte a character stands for in a Windows code page: 1252 (Western) or 1258

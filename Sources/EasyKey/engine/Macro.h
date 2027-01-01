@@ -78,9 +78,9 @@ bool deleteMacro(const string& macroText);
 void onTableCodeChange();
 
 /**
- * Save all macro data to disk
+ * Save all macro data to disk. Returns false if the file could not be written.
  */
-void saveToFile(const string& path);
+bool saveToFile(const string& path);
 
 /**
  * Load macro data from disk
