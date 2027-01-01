@@ -66,6 +66,13 @@ static bool verify(const std::wstring& path, const std::vector<BYTE>& pin) {
     return ok;
 }
 
+// the long form of a path, without 8.3 names
+static std::wstring realPath(const std::wstring& path) {
+    wchar_t text[MAX_PATH] = {};
+    const DWORD length = GetLongPathNameW(path.c_str(), text, MAX_PATH);
+    return length > 0 && length < MAX_PATH ? text : path;
+}
+
 int wmain(int argc, wchar_t** argv) {
     for (int i = 1; i < argc; ++i)
         if (std::wcscmp(argv[i], L"--relaunch-probe") == 0)
@@ -171,6 +178,27 @@ int wmain(int argc, wchar_t** argv) {
                 "openVerifiedImage accepts the signed fixture");
             check(verified != INVALID_HANDLE_VALUE, "openVerifiedImage returns the held handle");
             if (verified != INVALID_HANDLE_VALUE) {
+                check(verifiedImagePath(verified, copy) == copy || _wcsicmp(verifiedImagePath(verified, copy).c_str(), realPath(copy).c_str()) == 0,
+                    "a file without a junction keeps its path");
+                // the folder is a junction that is pointed elsewhere after the check
+                const std::wstring link = std::wstring(copy) + L".link";
+                const std::wstring whole = realPath(copy);
+                const size_t slash = whole.find_last_of(L'\\');
+                const std::wstring folder = whole.substr(0, slash), leaf = whole.substr(slash + 1);
+                if (_wsystem((L"mklink /J \"" + link + L"\" \"" + folder + L"\" >nul").c_str()) == 0) {
+                    HANDLE through = INVALID_HANDLE_VALUE;
+                    check(openVerifiedImage(link + L"\\" + leaf, pin.data(), static_cast<DWORD>(pin.size()), through),
+                        "a signed file is verified through a junction");
+                    if (through != INVALID_HANDLE_VALUE) {
+                        RemoveDirectoryW(link.c_str());
+                        check(_wcsicmp(verifiedImagePath(through, link + L"\\" + leaf).c_str(), whole.c_str()) == 0,
+                            "the verified file is started from where it is, not through the junction");
+                        CloseHandle(through);
+                    }
+                    RemoveDirectoryW(link.c_str());
+                } else {
+                    check(false, "junction made");
+                }
                 check(!MoveFileExW(copy, movedPath.c_str(), MOVEFILE_REPLACE_EXISTING),
                     "elevation handle denies rename before exec");
                 CloseHandle(verified);

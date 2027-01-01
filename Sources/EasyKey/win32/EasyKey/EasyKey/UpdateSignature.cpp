@@ -193,3 +193,18 @@ bool openVerifiedImage(const std::wstring& path, const BYTE* pinnedDer,
     heldFile = file;
     return true;
 }
+
+std::wstring verifiedImagePath(HANDLE heldFile, const std::wstring& path) {
+    std::wstring real(32768, L'\0');
+    const DWORD length = GetFinalPathNameByHandleW(heldFile, &real[0], static_cast<DWORD>(real.size()),
+        FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+    if (length == 0 || length >= real.size())
+        return path;
+    real.resize(length);
+    // "\\?\C:\..." or "\\?\UNC\server\...": the plain form, which every program understands, when it fits
+    if (real.size() < MAX_PATH && real.compare(0, 8, L"\\\\?\\UNC\\") == 0)
+        real = L"\\\\" + real.substr(8);
+    else if (real.size() < MAX_PATH && real.compare(0, 4, L"\\\\?\\") == 0)
+        real = real.substr(4);
+    return _wcsicmp(real.c_str(), path.c_str()) == 0 ? path : real;
+}

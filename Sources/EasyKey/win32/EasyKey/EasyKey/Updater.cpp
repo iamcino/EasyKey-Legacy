@@ -309,6 +309,26 @@ static bool isBlockedByAntivirus(DWORD error) {
 	return error == ERROR_VIRUS_INFECTED || error == ERROR_VIRUS_DELETED;
 }
 
+//held while the program file is being replaced, and for good once the app is closing
+static const HANDLE installLock = CreateMutex(NULL, FALSE, NULL);
+
+struct InstallLock {
+	InstallLock() { WaitForSingleObject(installLock, INFINITE); }
+	~InstallLock() { ReleaseMutex(installLock); }
+};
+
+void Updater::finishInstall() {
+	WaitForSingleObject(installLock, 20000);
+}
+
+//the running exe gets its name back after a new one could not take its place
+static int undoInstall(const wstring& oldPath, const wstring& path, const int& result) {
+	if (putBackupBack(oldPath, path))
+		return result;
+	logStep(L"could not put back " + oldPath + L" error=" + to_wstring(GetLastError()));
+	return UPDATE_FILE_REMOVED; //not one to try again with another host
+}
+
 static int install(const string& exe, wstring& path, HANDLE& heldFile, DWORD& error) {
 	error = ERROR_SUCCESS;
 	heldFile = INVALID_HANDLE_VALUE;
@@ -353,6 +373,7 @@ static int install(const string& exe, wstring& path, HANDLE& heldFile, DWORD& er
 	}
 	//Windows lets a running exe be renamed but not overwritten, so the old one steps aside
 	//first, under a name nothing holds: a backup that is still locked must not stop the update
+	InstallLock lock;
 	bool swapped = moveRunningExeAside(path, folder, oldPath, error);
 	const DWORD nameBytes = static_cast<DWORD>(path.size() * sizeof(wchar_t));
 	std::vector<BYTE> renameBuffer(offsetof(FILE_RENAME_INFO, FileName) + nameBytes + sizeof(wchar_t));
@@ -363,7 +384,7 @@ static int install(const string& exe, wstring& path, HANDLE& heldFile, DWORD& er
 	std::memcpy(rename->FileName, path.data(), nameBytes);
 	if (swapped && !SetFileInformationByHandle(file, FileRenameInfo, rename, static_cast<DWORD>(renameBuffer.size()))) {
 		error = GetLastError();
-		MoveFileEx(oldPath.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING);
+		undoInstall(oldPath, path, UPDATE_INSTALL_FAILED);
 		swapped = false;
 	}
 	if (!swapped) {
@@ -385,20 +406,18 @@ static int install(const string& exe, wstring& path, HANDLE& heldFile, DWORD& er
 	//an antivirus may hold the file for a moment here, or take it away: without a new
 	//exe in place the old one goes back, or the next start would find nothing
 	for (int i = 0; i < 40 && !openVerifiedImage(path, pin, pinSize, reopened); i++) {
-		if (isGone(path)) {
-			MoveFileEx(oldPath.c_str(), path.c_str(), 0);
-			return UPDATE_FILE_REMOVED;
-		}
+		if (isGone(path))
+			return undoInstall(oldPath, path, UPDATE_FILE_REMOVED);
 		Sleep(250);
 	}
-	if (reopened != INVALID_HANDLE_VALUE) {
-		if (!heldFileMatches(reopened, exe)) {
-			CloseHandle(reopened);
-			MoveFileEx(oldPath.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING);
-			return UPDATE_MISMATCH;
-		}
-		guard.file = reopened;
+	//still not the signed file, or nobody may read it: never leave it there to be started
+	if (reopened == INVALID_HANDLE_VALUE)
+		return undoInstall(oldPath, path, UPDATE_FILE_REMOVED);
+	if (!heldFileMatches(reopened, exe)) {
+		CloseHandle(reopened);
+		return undoInstall(oldPath, path, UPDATE_MISMATCH);
 	}
+	guard.file = reopened;
 	replacedExe = oldPath;
 	//the handle stays with the job until restartAs has executed the file
 	heldFile = guard.release();
@@ -510,20 +529,24 @@ void Updater::restartAs(const wstring& path, HANDLE heldFile) {
 	//the hooks go first: starting a new exe makes antivirus scan it while this thread waits,
 	//and input would wait with it. CreateProcess, unlike ShellExecute, does not run the shell
 	EasyKeyManager::freeEngine();
-	wstring commandLine = L"\"" + path + L"\" " UPDATED_ARGUMENT;
+	const wstring image = verifiedImagePath(heldFile, path);
+	wstring commandLine = L"\"" + image + L"\" " UPDATED_ARGUMENT;
 	STARTUPINFO startup = { sizeof(startup) };
 	PROCESS_INFORMATION process = {};
 	//heldFile stays open across CreateProcess: share-read denies writers and
 	//deleters, so nothing can swap the verified file before the loader maps it
-	bool started = CreateProcess(path.c_str(), &commandLine[0], NULL, NULL, FALSE, 0, NULL, folderOf(path).c_str(), &startup, &process) != FALSE;
+	bool started = CreateProcess(image.c_str(), &commandLine[0], NULL, NULL, FALSE, 0, NULL, folderOf(image).c_str(), &startup, &process) != FALSE;
 	const DWORD startError = started ? ERROR_SUCCESS : GetLastError();
 	CloseHandle(heldFile);
 	if (!started) {
 		logStep(L"start of the new exe failed error=" + to_wstring(startError));
 		//taken away before it could start: the old exe gets its name back, or nothing
 		//would be there at the next start
-		if (!replacedExe.empty() && isGone(path) && MoveFileEx(replacedExe.c_str(), path.c_str(), 0)) {
-			replacedExe.clear();
+		if (!replacedExe.empty() && isGone(path)) {
+			if (putBackupBack(replacedExe, path, 4))
+				replacedExe.clear();
+			else
+				logStep(L"could not put back " + replacedExe);
 			EasyKeyManager::initEngine();
 			AppDelegate::getInstance()->onUpdateStage(UPDATE_STAGE_FAILED, available);
 			Job removed;
@@ -569,7 +592,8 @@ bool Updater::launchElevatedVerified() {
 	SHELLEXECUTEINFO info = { sizeof(info) };
 	info.fMask = SEE_MASK_NOCLOSEPROCESS;
 	info.lpVerb = L"runas";
-	info.lpFile = path.c_str();
+	const wstring image = verifiedImagePath(heldFile, path);
+	info.lpFile = image.c_str();
 	info.nShow = SW_SHOWNORMAL;
 	//the verified handle stays open until ShellExecuteEx returns: the elevated
 	//process exists by then and its image is mapped, so the verify-to-exec

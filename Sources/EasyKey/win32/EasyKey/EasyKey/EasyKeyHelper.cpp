@@ -205,7 +205,8 @@ void EasyKeyHelper::registerRunOnStartup(const int& val, bool duringInit) {
 		return;
 	if (duringInit) {
 		// Scheduler RPC can stall hook installation at logon. The worker owns
-		// its COM objects. Join on normal exit so cleanup is never abandoned.
+		// its COM objects. Exit waits for it a little; what it did not get to is
+		// done on the next start.
 		struct StartupCleanup {
 			static DWORD WINAPI run(void*) {
 				deleteAdminTask();
@@ -214,7 +215,7 @@ void EasyKeyHelper::registerRunOnStartup(const int& val, bool duringInit) {
 			HANDLE worker = CreateThread(nullptr, 0, run, nullptr, 0, nullptr);
 			~StartupCleanup() {
 				if (worker) {
-					WaitForSingleObject(worker, INFINITE);
+					WaitForSingleObject(worker, 3000);
 					CloseHandle(worker);
 				}
 			}

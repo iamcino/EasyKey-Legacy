@@ -107,6 +107,21 @@ int main() {
     check(!moveRunningExeAside(exe, folder, backup, error) && error == ERROR_SHARING_VIOLATION && exists(L"EasyKey Legacy.exe"),
         "an exe that cannot be renamed stays, with its error");
     CloseHandle(running);
+    auto size = [&](const wchar_t* leaf) {
+        WIN32_FILE_ATTRIBUTE_DATA data = {};
+        return GetFileAttributesExW((folder + leaf).c_str(), GetFileExInfoStandard, &data) ? (int)data.nFileSizeLow : -1;
+    };
+    const std::wstring good = folder + L"EasyKey.old.7.exe";
+    HANDLE goodFile = make(L"EasyKey.old.7.exe", 0);
+    DWORD written = 0;
+    WriteFile(goodFile, "good", 4, &written, nullptr);
+    CloseHandle(goodFile);
+    HANDLE foreign = make(L"EasyKey Legacy.exe", FILE_SHARE_READ);
+    check(!putBackupBack(good, exe, 2, 1) && size(L"EasyKey.old.7.exe") == 4 && size(L"EasyKey Legacy.exe") == 0,
+        "a backup that cannot go back is kept");
+    CloseHandle(foreign);
+    check(putBackupBack(good, exe, 2, 1) && size(L"EasyKey.old.7.exe") == -1 && size(L"EasyKey Legacy.exe") == 4,
+        "a backup goes back over a file that took its name");
     CloseHandle(make(L"EasyKey.new.0123456789abcdef0123456789abcdef.exe", 0));
     CloseHandle(make(L"EasyKey.new.mine.exe", 0));
     CloseHandle(make(L"EasyKey.old.copy.exe", 0));

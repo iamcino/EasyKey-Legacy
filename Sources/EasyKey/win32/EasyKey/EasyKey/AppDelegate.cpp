@@ -105,9 +105,6 @@ AppDelegate * AppDelegate::getInstance() {
 int AppDelegate::run(HINSTANCE instance) {
 	this->hInstance = instance;
 
-	//after an update the previous EasyKey is still closing
-	Updater::finishPreviousUpdate();
-
 	//check app has already run or not
 	HWND previousInstance = FindWindow(APP_CLASS, NULL);
 	if (previousInstance) {
@@ -170,6 +167,7 @@ int AppDelegate::run(HINSTANCE instance) {
 		DispatchMessage(&msg);
 		deleteClosedWindows();
 	}
+	Updater::finishInstall();
 	return 0;
 }
 
@@ -472,6 +470,9 @@ void AppDelegate::watchForSuccessor() {
 		onEasyKeyExit();
 		return;
 	}
+	//the Run value went before the question; the user stayed with Legacy
+	if (!choose)
+		EasyKeyHelper::registerRunOnStartup(vRunWithWindows);
 	asking = false;
 }
 

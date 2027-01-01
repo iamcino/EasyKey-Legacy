@@ -57,6 +57,9 @@ public:
 	static void finishPreviousUpdate();
 	//once the engine and tray are up: delete the old exes in the background
 	static void cleanupPreviousUpdate();
+	//before the process ends: an install that is changing the program file is let finish,
+	//and none begins after this. Stopped halfway, no file would have the program's name
+	static void finishInstall();
 	//start the EasyKey at path, which waits for this one, and exit.
 	//heldFile is the verified install handle, kept open across
 	//CreateProcess so the file cannot be swapped between verify and

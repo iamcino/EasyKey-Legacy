@@ -1727,7 +1727,8 @@ void SettingsWindow::showGameApps(const Item& item) {
 }
 
 void SettingsWindow::requestRestartAsAdmin() {
-	EasyKeyHelper::registerRunOnStartup(false);
+	//starting with Windows is the same with and without administrator rights
+	EasyKeyHelper::registerRunOnStartup(vRunWithWindows);
 	if (vRunAsAdmin && !IsUserAnAdmin()) {
 		if (MessageWindow::ask(hWnd, T(_T("Khởi động lại EasyKey Legacy?"), _T("Restart EasyKey Legacy?")),
 			T(_T("EasyKey Legacy cần khởi động lại để chạy với quyền Admin."), _T("EasyKey Legacy needs to restart to run as administrator.")),
@@ -1739,8 +1740,6 @@ void SettingsWindow::requestRestartAsAdmin() {
 				AppDelegate::getInstance()->showNotice(T(_T("Không xác minh được chữ ký EasyKey"), _T("Could not verify the EasyKey signature")),
 					T(_T("EasyKey Legacy vẫn chạy không có quyền Admin."), _T("EasyKey Legacy keeps running without administrator rights.")));
 		}
-	} else {
-		EasyKeyHelper::registerRunOnStartup(vRunWithWindows);
 	}
 }
 
