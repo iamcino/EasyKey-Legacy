@@ -448,6 +448,7 @@ struct SavedClipboardData {
 	vector<BYTE> bytes;
 };
 static vector<SavedClipboardData> s_savedClipboard;
+static constexpr size_t SAVED_FORMATS_MAX = 3; //the longest list in saveClipboard
 static bool s_clipboardBorrowed = false;
 static DWORD s_borrowedSequence = 0;
 static UINT_PTR s_clipboardTimer = 0;
@@ -530,19 +531,28 @@ bool EasyKeyHelper::borrowClipboard(const wstring& text) {
 
 void EasyKeyHelper::giveClipboardBack() {
 	if (s_clipboardBorrowed && GetClipboardSequenceNumber() == s_borrowedSequence) {
-		vector<HGLOBAL> memory;
-		for (const SavedClipboardData& saved : s_savedClipboard)
-			memory.push_back(clipboardMemory(saved.bytes.data(), saved.bytes.size()));
-		if (find(memory.begin(), memory.end(), (HGLOBAL)NULL) != memory.end() || !OpenClipboard(nullptr)) {
+		HGLOBAL memory[SAVED_FORMATS_MAX] = {};
+		const size_t count = s_savedClipboard.size();
+		bool ready = true;
+		for (size_t n = 0; n < count && ready; n++) {
+			memory[n] = clipboardMemory(s_savedClipboard[n].bytes.data(), s_savedClipboard[n].bytes.size());
+			ready = memory[n] != NULL;
+		}
+		ready = ready && OpenClipboard(nullptr);
+		//asked again with the clipboard held: another program may have copied until now
+		const bool ours = ready && GetClipboardSequenceNumber() == s_borrowedSequence;
+		if (ours) {
+			EmptyClipboard();
+			for (size_t n = 0; n < count; n++)
+				giveToClipboard(s_savedClipboard[n].format, memory[n]);
+			if (count > 0)
+				markClipboardPrivate();
+		} else {
 			for (HGLOBAL block : memory)
 				if (block) GlobalFree(block);
-			return; //no memory, or busy: the timer asks again
 		}
-		EmptyClipboard();
-		for (size_t n = 0; n < memory.size(); n++)
-			giveToClipboard(s_savedClipboard[n].format, memory[n]);
-		if (!s_savedClipboard.empty())
-			markClipboardPrivate();
+		if (!ready)
+			return; //no memory, or busy: the timer asks again
 		CloseClipboard();
 	} //else something new was copied meanwhile: that stays
 	s_clipboardBorrowed = false;

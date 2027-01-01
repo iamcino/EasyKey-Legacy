@@ -836,6 +836,13 @@ static void publishChromiumFocusVerdict(HWND hwnd, ChromiumFocus focus, uint64_t
 	_chromiumFocusWord.compare_exchange_strong(empty, makeChromiumFocusWord(hwnd, focus, gen), std::memory_order_acq_rel);
 }
 
+//focus is back in the field being typed in, with no new probe. A verdict already there
+//stays; one the worker still has on its way is for the field focus just left
+static void dropPendingChromiumFocusVerdict() {
+	if ((uint32_t)_chromiumFocusWord.load(std::memory_order_acquire) == 0)
+		clearChromiumFocusVerdict(_probeGen.load(std::memory_order_acquire) + 1);
+}
+
 static void recordNavigationSignal(uint64_t nowTick) {
 	_hadNavigationSignal = true;
 	_lastNavigationTick = nowTick;
@@ -1725,6 +1732,8 @@ void updatePasswordFieldState(HWND hwnd, LONG idObject, LONG idChild, bool isFor
 			uint64_t generationBeforeBump = _probeGen.fetch_add(1, std::memory_order_acq_rel);
 			publishNotPasswordGeneration(passwordFastPathNotPasswordGeneration(generationBeforeBump));
 			clearChromiumFocusVerdict(generationBeforeBump + 1); //it was for the page
+		} else {
+			dropPendingChromiumFocusVerdict();
 		}
 		return;
 	}
