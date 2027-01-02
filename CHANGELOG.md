@@ -2,6 +2,20 @@
 
 **Tiếng Việt** · [English](CHANGELOG.en.md)
 
+## 1.6.11 - 2027-01-02
+
+### Sửa lỗi
+
+- Từ dài hơn 32 phím không còn làm ứng dụng có thể bị treo; từ như vậy giữ nguyên như đã gõ.
+- Tên gõ tắt có dấu vẫn dùng được sau khi đổi bảng mã, và hai tên mà một bảng mã không phân biệt được không còn nhập làm một.
+- Câu trả lời muộn về một ô mật khẩu không còn bị áp cho ô tiếp theo.
+- Clipboard luôn được đóng sau khi dùng, giữ nguyên hình và file, và chỉ bị xoá khi nội dung mới đã sẵn sàng.
+- Gỡ cài đặt đóng các cửa sổ và ngừng ghi cài đặt trước; một bản cập nhật xong đúng lúc đó không khởi động lại ứng dụng.
+- Icon ở khay hệ thống được thử lại theo hẹn giờ, kể cả sau khi Explorer khởi động lại, và theo thay đổi giao diện sáng/tối.
+- File mới không kiểm chứng được sau khi đặt vào chỗ thì bản cũ được trả lại; đóng ứng dụng chờ lúc file đang được thay để file chương trình không bị mất.
+- Bật chế độ quản trị viên, hoặc quay lại Legacy từ thông báo của EasyKey mới, không còn làm mất mục khởi động cùng Windows.
+- Trong chế độ Anh-Việt, "days", "deer", "lets", "rows" và "seen" giữ nguyên sau từ tiếng Việt.
+
 ## 1.6.10 - 2026-12-27
 
 ### Sửa lỗi

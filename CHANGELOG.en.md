@@ -2,6 +2,20 @@
 
 [Tiếng Việt](CHANGELOG.md) · **English**
 
+## 1.6.11 - 2027-01-02
+
+### Fixed
+
+- A word of more than 32 keys can no longer make the app crash; such a word stays as typed.
+- Shortcut names with accents still work after the code table changes, and two names that one table cannot tell apart no longer become one.
+- A late answer about one password field can no longer be applied to the next one.
+- The clipboard is always closed after use, keeps pictures and files, and is emptied only once the new content is ready.
+- Uninstall closes the windows and stops writing settings first; an update that finishes meanwhile does not restart the app.
+- The tray icon is tried again on a timer, also after Explorer restarts, and follows theme changes.
+- A new exe that does not verify once it is in place is replaced by the old one; closing the app waits while the exe is being swapped, so the program file is not left missing.
+- Turning administrator mode on, or going back to Legacy from the new EasyKey's notice, no longer loses the startup entry.
+- In Mixed mode, "days", "deer", "lets", "rows" and "seen" stay as typed after a Vietnamese word.
+
 ## 1.6.10 - 2026-12-27
 
 ### Fixed
